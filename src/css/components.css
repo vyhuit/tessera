@@ -1,0 +1,273 @@
+/* ── Thành phần nền (CSS thuần — dùng được không cần JS) ───────────
+   Sắc thái (tone) dùng chung: class --ok/--warn/--bad/--info/--accent đặt biến --tone,
+   nền nhạt tự trộn từ --tone. App muốn màu khác chỉ cần đặt style="--tone: …". */
+@layer tessera.components {
+  .tess-tone-ok, [class*="tess-"][class*="--ok"] { --tone: var(--tess-color-ok); }
+  .tess-tone-warn, [class*="tess-"][class*="--warn"] { --tone: var(--tess-color-warn); }
+  .tess-tone-bad, [class*="tess-"][class*="--bad"] { --tone: var(--tess-color-bad); }
+  .tess-tone-info, [class*="tess-"][class*="--info"] { --tone: var(--tess-color-info); }
+  .tess-tone-accent, [class*="tess-"][class*="--accent"] { --tone: var(--tess-color-accent); }
+
+  /* ── Thẻ ── */
+  .tess-card {
+    background: var(--tess-color-surface); border-radius: var(--tess-radius-lg);
+    box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
+    min-width: 0; overflow: hidden;
+  }
+  .tess-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--tess-space-3); padding: var(--tess-space-4) var(--tess-space-4) 0; }
+  .tess-card__title { font-weight: var(--tess-weight-semibold); }
+  .tess-card__body { padding: var(--tess-space-4); }
+  .tess-card__foot { padding: var(--tess-space-3) var(--tess-space-4); border-top: 1px solid var(--tess-color-line); }
+  .tess-card--flat { box-shadow: none; background: var(--tess-color-surface-2); }
+  a.tess-card, button.tess-card { display: block; text-align: inherit; border: 0; color: inherit; transition: transform var(--tess-motion-fast) var(--tess-motion-ease), box-shadow var(--tess-motion-base); }
+  a.tess-card:active, button.tess-card:active { transform: scale(.985); }
+
+  /* ── Danh sách nhóm (inset grouped) ──
+     <ul class="tess-list"><li><a class="tess-item">…</a></li></ul>  hoặc  <div class="tess-list"><button class="tess-item">…</button></div> */
+  .tess-list { background: var(--tess-color-surface); border-radius: var(--tess-radius-lg); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); overflow: hidden; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .tess-list > * { position: relative; }
+  .tess-list > * + *::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: var(--tess-item-inset, var(--tess-space-4)); border-top: 1px solid var(--tess-color-line); pointer-events: none; }
+  .tess-list--avatars { --tess-item-inset: 68px; }
+  .tess-list--plain { background: none; box-shadow: none; border-radius: 0; }
+  .tess-card > .tess-list { box-shadow: none; border-radius: 0; }
+
+  .tess-item {
+    display: flex; align-items: center; gap: var(--tess-space-3); width: 100%; min-height: 52px;
+    padding: var(--tess-space-3) var(--tess-space-4); background: transparent; border: 0; color: inherit; text-align: left; font: inherit;
+  }
+  .tess-item > * { min-width: 0; }
+  a.tess-item, button.tess-item, label.tess-item { cursor: pointer; transition: background-color var(--tess-motion-fast); }
+  @media (hover: hover) { a.tess-item:hover, button.tess-item:hover, label.tess-item:hover { background: color-mix(in oklab, var(--tess-color-surface-2) 60%, transparent); } }
+  a.tess-item:active, button.tess-item:active, label.tess-item:active { background: var(--tess-color-surface-2); }
+  .tess-item:focus-visible { outline-offset: -2px; border-radius: 0; }
+  .tess-item__lead { flex: none; display: grid; place-items: center; color: var(--tess-color-ink-2); }
+  .tess-item__main { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .tess-item__title { font-weight: var(--tess-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-item__sub { font-size: var(--tess-text-sm); color: var(--tess-color-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-item--wrap .tess-item__title, .tess-item--wrap .tess-item__sub { white-space: normal; }
+  .tess-item__end { flex: none; display: flex; align-items: center; gap: var(--tess-space-2); color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); text-align: right; font-variant-numeric: tabular-nums; }
+  .tess-item--nav::after, .tess-item__chev {
+    content: ""; flex: none; width: 8px; height: 8px; margin: 0 2px 0 var(--tess-space-1);
+    border: solid var(--tess-color-ink-3); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .7;
+  }
+  .tess-item--danger { color: var(--tess-color-bad); }
+  .tess-item--accent { color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); }
+  .tess-item--accent .tess-item__title, .tess-item--danger .tess-item__title { font-weight: inherit; }
+
+  /* ── Nút ── */
+  .tess-btn {
+    --btn-bg: var(--tess-color-accent); --btn-ink: var(--tess-color-accent-ink);
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--tess-space-2);
+    min-height: var(--tess-size-control); padding: 0 var(--tess-space-5); border: 0; border-radius: var(--tess-radius-md);
+    background: var(--btn-bg); color: var(--btn-ink); font-weight: var(--tess-weight-semibold); font-size: var(--tess-text-md); line-height: 1.2;
+    white-space: nowrap; text-decoration: none; user-select: none; -webkit-user-select: none;
+    transition: transform var(--tess-motion-fast) var(--tess-motion-ease), background-color var(--tess-motion-fast), box-shadow var(--tess-motion-fast), opacity var(--tess-motion-fast);
+  }
+  @media (hover: hover) { .tess-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--btn-bg) 88%, var(--tess-color-ink)); } }
+  .tess-btn:active:not(:disabled) { transform: scale(.97); }
+  .tess-btn:disabled, .tess-btn[aria-disabled="true"] { opacity: .4; }
+  .tess-btn > tess-icon, .tess-btn > svg { width: 18px; height: 18px; margin-inline: -2px; }
+  .tess-btn--secondary { --btn-bg: var(--tess-color-surface-2); --btn-ink: var(--tess-color-ink); }
+  .tess-btn--tinted { --btn-bg: color-mix(in oklab, var(--tess-color-accent) 14%, transparent); --btn-ink: var(--tess-color-accent); }
+  .tess-btn--ghost { --btn-bg: transparent; --btn-ink: var(--tess-color-accent); }
+  @media (hover: hover) { .tess-btn--ghost:hover:not(:disabled) { background: color-mix(in oklab, var(--tess-color-accent) 10%, transparent); } }
+  .tess-btn--danger { --btn-bg: var(--tess-color-bad); --btn-ink: #fff; }
+  .tess-btn--danger-soft { --btn-bg: color-mix(in oklab, var(--tess-color-bad) 12%, transparent); --btn-ink: var(--tess-color-bad); }
+  .tess-btn--outline { --btn-bg: transparent; --btn-ink: var(--tess-color-ink); box-shadow: inset 0 0 0 1px var(--tess-color-line-strong); }
+  .tess-btn--sm { min-height: var(--tess-size-control-sm); padding: 0 var(--tess-space-3); font-size: var(--tess-text-sm); border-radius: var(--tess-radius-sm); }
+  .tess-btn--lg { min-height: 54px; padding: 0 var(--tess-space-6); font-size: var(--tess-text-lg); border-radius: var(--tess-radius-lg); }
+  .tess-btn--block { display: flex; width: 100%; }
+  .tess-btn--pill { border-radius: var(--tess-radius-full); }
+  .tess-btn.is-busy { pointer-events: none; color: transparent; position: relative; }
+  .tess-btn.is-busy::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--btn-ink); border-right-color: transparent; animation: tess-spin .7s linear infinite; }
+
+  .tess-icon-btn {
+    display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--tess-radius-full);
+    background: var(--tess-color-surface); color: var(--tess-color-ink); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
+    transition: transform var(--tess-motion-fast) var(--tess-motion-ease), background-color var(--tess-motion-fast);
+  }
+  .tess-icon-btn > tess-icon, .tess-icon-btn > svg { width: 20px; height: 20px; }
+  @media (hover: hover) { .tess-icon-btn:hover { background: var(--tess-color-surface-2); } }
+  .tess-icon-btn:active { transform: scale(.94); }
+  .tess-icon-btn--plain { background: transparent; box-shadow: none; color: var(--tess-color-ink-2); }
+  .tess-icon-btn--sm { width: 32px; height: 32px; }
+  .tess-icon-btn.is-spinning > * { animation: tess-spin .8s linear infinite; }
+
+  /* ── Ô nhập ── */
+  .tess-field { display: grid; gap: 6px; min-width: 0; }
+  .tess-field__label { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-medium); color: var(--tess-color-ink-2); }
+  .tess-field__hint { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); }
+  .tess-field__error { font-size: var(--tess-text-xs); color: var(--tess-color-bad); font-weight: var(--tess-weight-medium); }
+  .tess-input, .tess-select, .tess-textarea {
+    width: 100%; min-height: var(--tess-size-control); padding: 0 var(--tess-space-3);
+    background: var(--tess-color-surface); color: var(--tess-color-ink); border: 1px solid var(--tess-color-line-strong); border-radius: var(--tess-radius-md);
+    font-size: max(16px, var(--tess-text-md)); /* < 16px thì iOS tự phóng to */
+    transition: border-color var(--tess-motion-fast), box-shadow var(--tess-motion-fast); outline: none; -webkit-appearance: none; appearance: none;
+  }
+  .tess-input::placeholder, .tess-textarea::placeholder { color: var(--tess-color-ink-3); }
+  .tess-input:focus, .tess-select:focus, .tess-textarea:focus { border-color: var(--tess-color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 18%, transparent); }
+  .tess-input[aria-invalid="true"], .tess-textarea[aria-invalid="true"] { border-color: var(--tess-color-bad); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-bad) 14%, transparent); }
+  .tess-textarea { padding: var(--tess-space-3); min-height: 96px; resize: vertical; line-height: var(--tess-leading-normal); }
+  .tess-select {
+    padding-right: 36px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c6c74' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; background-size: 18px;
+  }
+  .tess-input--filled { background: var(--tess-color-surface-2); border-color: transparent; }
+  .tess-search { position: relative; display: block; }
+  .tess-search > .tess-input { padding-left: 40px; background: var(--tess-color-surface-2); border-color: transparent; border-radius: var(--tess-radius-md); }
+  .tess-search > .tess-input:focus { background: var(--tess-color-surface); border-color: var(--tess-color-accent); }
+  .tess-search::before {
+    content: ""; position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; pointer-events: none; background: var(--tess-color-ink-3);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* Ô nhập nằm trong một dòng danh sách (kiểu Cài đặt iOS): nhãn trái, giá trị phải */
+  .tess-inline-input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; text-align: right; font-size: max(16px, var(--tess-text-md)); color: var(--tess-color-ink-2); padding: 6px 0; -webkit-appearance: none; appearance: none; }
+  .tess-inline-input:focus { color: var(--tess-color-ink); }
+  .tess-inline-input::placeholder { color: var(--tess-color-ink-3); }
+  select.tess-inline-input { cursor: pointer; text-align-last: right; padding-right: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c6c74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center / 14px; }
+
+  /* Công tắc: <input type="checkbox" role="switch" class="tess-switch"> */
+  .tess-switch {
+    -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; cursor: pointer;
+    border-radius: var(--tess-radius-full); background: var(--tess-color-surface-3); transition: background-color var(--tess-motion-base) var(--tess-motion-ease);
+  }
+  .tess-switch::before {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .04); transition: transform var(--tess-motion-base) var(--tess-motion-spring);
+  }
+  .tess-switch:checked { background: var(--tess-switch-on, var(--tess-color-accent)); }
+  .tess-switch:checked::before { transform: translateX(20px); }
+  .tess-switch:active::before { width: 31px; }
+  .tess-switch:checked:active::before { transform: translateX(16px); }
+  .tess-switch:disabled { opacity: .45; cursor: default; }
+
+  /* Ô chọn */
+  .tess-check {
+    -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; cursor: pointer; display: inline-grid; place-items: center;
+    border-radius: 7px; border: 1.5px solid var(--tess-color-line-strong); background: var(--tess-color-surface); transition: background-color var(--tess-motion-fast), border-color var(--tess-motion-fast);
+  }
+  .tess-check[type="radio"] { border-radius: 50%; }
+  .tess-check::before { content: ""; width: 12px; height: 12px; scale: 0; transition: scale var(--tess-motion-fast) var(--tess-motion-spring); background: var(--tess-color-accent-ink);
+    clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); }
+  .tess-check[type="radio"]::before { clip-path: circle(50%); width: 9px; height: 9px; }
+  .tess-check:checked { background: var(--tess-color-accent); border-color: var(--tess-color-accent); }
+  .tess-check:checked::before { scale: 1; }
+
+  /* Chọn đoạn (segmented): <div class="tess-seg" role="group"><button aria-pressed="true">…  — hoặc <tess-segmented> */
+  .tess-seg, tess-segmented {
+    display: inline-flex; gap: 2px; padding: 3px; max-width: 100%; border-radius: var(--tess-radius-md);
+    background: var(--tess-color-surface-2); box-shadow: inset 0 0 0 1px var(--tess-color-line);
+  }
+  .tess-seg > button, tess-segmented > button {
+    flex: 1 0 auto; min-width: 0; min-height: 32px; padding: 4px var(--tess-space-3); border: 0; border-radius: calc(var(--tess-radius-md) - 3px);
+    background: transparent; color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background-color var(--tess-motion-fast), color var(--tess-motion-fast), box-shadow var(--tess-motion-fast);
+  }
+  .tess-seg > button[aria-pressed="true"], .tess-seg > button.is-on, tess-segmented > button[aria-pressed="true"] {
+    background: var(--tess-color-raised); color: var(--tess-color-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 .5px rgba(0, 0, 0, .04);
+  }
+  .tess-seg--block, tess-segmented[block] { display: flex; width: 100%; }
+  .tess-seg--block > button, tess-segmented[block] > button { flex: 1 1 0; }
+
+  /* ── Huy hiệu, chấm trạng thái ── */
+  .tess-badge {
+    --tone: var(--tess-color-ink-2);
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; min-height: 22px; border-radius: var(--tess-radius-full); vertical-align: middle;
+    background: color-mix(in oklab, var(--tone) 13%, transparent); color: var(--tone);
+    font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold); line-height: 1.3; white-space: nowrap;
+  }
+  .tess-badge--neutral { --tone: var(--tess-color-ink-2); background: var(--tess-color-surface-2); }
+  .tess-badge--solid { background: var(--tone); color: #fff; }
+  .tess-badge > .tess-dot { width: 6px; height: 6px; box-shadow: none; }
+
+  .tess-dot { --tone: var(--tess-color-ink-3); flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone) 20%, transparent); }
+  .tess-dot--idle { box-shadow: none; opacity: .6; }
+  .tess-dot--pulse { animation: tess-pulse 1.8s var(--tess-motion-ease) infinite; }
+
+  /* ── Thanh đo: <div class="tess-meter tess-meter--warn" style="--value: 72%"></div> ── */
+  .tess-meter { --tone: var(--tess-color-accent); position: relative; height: 6px; border-radius: var(--tess-radius-full); background: var(--tess-color-surface-2); overflow: hidden; }
+  .tess-meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: clamp(2px, var(--value, 0%), 100%); border-radius: inherit; background: var(--tone); transition: width var(--tess-motion-slow) var(--tess-motion-ease); }
+  .tess-meter--lg { height: 10px; }
+
+  /* ── Số liệu (KPI) ── */
+  .tess-stats { display: grid; gap: var(--tess-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+  .tess-stat { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 14px var(--tess-space-4); background: var(--tess-color-surface); border-radius: var(--tess-radius-lg); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); }
+  .tess-stat__label { font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); font-weight: var(--tess-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-stat__value { font-size: var(--tess-text-2xl); font-weight: var(--tess-weight-bold); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-stat__sub { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-stat--plain { background: none; box-shadow: none; padding: var(--tess-space-3) var(--tess-space-4); border-radius: 0; }
+  .tess-stat-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .tess-stat-row > .tess-stat + .tess-stat { border-left: 1px solid var(--tess-color-line); }
+
+  /* ── Thông báo trong trang ── */
+  .tess-banner {
+    --tone: var(--tess-color-info);
+    display: flex; align-items: flex-start; gap: var(--tess-space-3); padding: var(--tess-space-3) var(--tess-space-4); border-radius: var(--tess-radius-md);
+    background: color-mix(in oklab, var(--tone) 11%, var(--tess-color-surface)); color: var(--tess-color-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 22%, transparent); font-size: var(--tess-text-sm);
+  }
+  .tess-banner > tess-icon, .tess-banner > svg { color: var(--tone); width: 20px; height: 20px; margin-top: 1px; }
+  .tess-banner__main { flex: 1; min-width: 0; }
+  .tess-banner__title { font-weight: var(--tess-weight-semibold); }
+  .tess-banner > .tess-btn { align-self: center; }
+
+  /* ── Trạng thái trống ── */
+  .tess-empty { display: grid; justify-items: center; gap: var(--tess-space-2); padding: var(--tess-space-10) var(--tess-space-5); text-align: center; color: var(--tess-color-ink-2); }
+  .tess-empty__icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--tess-space-2); border-radius: var(--tess-radius-lg); background: var(--tess-color-surface-2); color: var(--tess-color-ink-3); }
+  .tess-empty__icon > * { width: 26px; height: 26px; }
+  .tess-empty__title { font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink); font-size: var(--tess-text-md); }
+  .tess-empty__text { font-size: var(--tess-text-sm); max-width: 36ch; color: var(--tess-color-ink-3); }
+  .tess-empty .tess-btn { margin-top: var(--tess-space-2); }
+
+  /* ── Khung chờ ── */
+  .tess-skeleton {
+    display: block; min-height: 16px; border-radius: var(--tess-radius-sm);
+    background: linear-gradient(90deg, var(--tess-color-surface-2) 25%, color-mix(in oklab, var(--tess-color-surface-2) 40%, var(--tess-color-surface)) 50%, var(--tess-color-surface-2) 75%) 0 0 / 300% 100%;
+    animation: tess-shimmer 1.4s ease-in-out infinite;
+  }
+  .tess-spinner { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 2.2px solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: tess-spin .7s linear infinite; }
+
+  /* ── Ảnh đại diện ── */
+  .tess-avatar {
+    --size: 40px; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%;
+    background: var(--tess-avatar-bg, var(--tess-color-accent)); color: #fff; font-size: calc(var(--size) * .38); font-weight: var(--tess-weight-semibold); letter-spacing: .01em; overflow: hidden; user-select: none;
+  }
+  .tess-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+  .tess-avatar--sm { --size: 32px; }
+  .tess-avatar--lg { --size: 72px; }
+  .tess-avatar--xl { --size: 96px; }
+
+  /* ── Mã, phím ── */
+  .tess-code { font-family: var(--tess-font-mono); font-size: .88em; padding: 1px 6px; border-radius: var(--tess-radius-xs); background: var(--tess-color-surface-2); overflow-wrap: anywhere; }
+  .tess-pre { margin: 0; padding: var(--tess-space-4); overflow-x: auto; border-radius: var(--tess-radius-md); background: var(--tess-color-surface-2); font: 13px/1.6 var(--tess-font-mono); tab-size: 2; }
+  .tess-kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; text-align: center; font: var(--tess-weight-semibold) 12px/1.5 var(--tess-font-mono); background: var(--tess-color-surface); box-shadow: inset 0 -1.5px 0 var(--tess-color-line-strong), inset 0 0 0 1px var(--tess-color-line-strong); }
+  .tess-secret { display: block; padding: var(--tess-space-3); border-radius: var(--tess-radius-md); background: color-mix(in oklab, var(--tess-color-accent) 10%, transparent); font: 13px/1.5 var(--tess-font-mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+
+  /* ── Biểu đồ cột nhỏ: <div class="tess-bars"><i style="--value:40%"></i>… ── */
+  .tess-bars { display: flex; align-items: flex-end; gap: 3px; height: 112px; }
+  .tess-bars > i { flex: 1; min-width: 0; height: max(2px, var(--value, 0%)); border-radius: 4px 4px 2px 2px; background: var(--tess-bars-color, var(--tess-color-accent)); opacity: .55; transition: opacity var(--tess-motion-fast); }
+  .tess-bars > i.is-on, .tess-bars > i:last-child { opacity: 1; }
+  @media (hover: hover) { .tess-bars > i:hover { opacity: 1; } }
+  .tess-axis { display: flex; justify-content: space-between; gap: var(--tess-space-2); margin-top: 6px; font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); white-space: nowrap; }
+
+  /* ── Ô lưới chức năng (launcher) ── */
+  .tess-tiles { display: grid; gap: var(--tess-space-2); grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .tess-tile {
+    position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: var(--tess-space-3) var(--tess-space-2);
+    border-radius: var(--tess-radius-lg); background: var(--tess-color-surface); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
+    text-align: center; font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); line-height: 1.2; transition: transform var(--tess-motion-fast) var(--tess-motion-ease), box-shadow var(--tess-motion-base);
+  }
+  @media (hover: hover) { .tess-tile:hover { box-shadow: var(--tess-shadow-md), inset 0 0 0 1px var(--tess-color-line); } }
+  .tess-tile:active { transform: scale(.96); }
+  .tess-tile__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px; line-height: 1;
+    background: color-mix(in oklab, var(--tone, var(--tess-color-accent)) 13%, transparent); color: var(--tone, var(--tess-color-accent)); }
+  .tess-tile__icon > * { width: 22px; height: 22px; }
+  .tess-tile__corner { position: absolute; top: 8px; right: 8px; }
+  .tess-tile__tag { position: absolute; top: 7px; left: 8px; font-size: 10px; font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-3); }
+
+  @keyframes tess-spin { to { rotate: 360deg; } }
+  @keyframes tess-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+  @keyframes tess-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--tone) 0%, transparent); } 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--tone) 45%, transparent); } }
+}

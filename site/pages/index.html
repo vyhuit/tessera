@@ -1,0 +1,114 @@
+<!-- Tessera — Design system dùng chung | Tessera: token, CSS nền và Web Components dùng chung cho mọi ứng dụng — Svelte, React hay HTML thuần. Mỗi app giữ bản sắc riêng, cập nhật một chỗ là mọi app đẹp lên. | home -->
+<section class="hero">
+  <div class="hero__in">
+    <div>
+      <h1>Một bộ khung cho mọi ứng dụng.</h1>
+      <p class="lead">Tessera là design system dùng chung: token màu và chữ, CSS nền, Web Components chạy được trong Svelte, React hay HTML thuần. App nào dùng cũng đẹp như nhau, mà mỗi app vẫn giữ màu riêng của mình.</p>
+      <div class="cta">
+        <a class="tess-btn tess-btn--lg" href="/start">Bắt đầu dùng <tess-icon name="arrow-right"></tess-icon></a>
+        <a class="tess-btn tess-btn--lg tess-btn--outline" href="/components">Xem thành phần</a>
+      </div>
+      <div class="facts"><span><b>v{{version}}</b> · tự cập nhật trong /v1/</span><span><b>~20 KB</b> gzip cả CSS lẫn JS</span><span><b>MIT</b> · dùng thoải mái</span></div>
+    </div>
+    <div class="mosaic" aria-hidden="true">
+      <div class="m1">
+        <div class="tess-stat tess-stat--plain" style="padding:0"><div class="tess-stat__label">Người dùng hôm nay</div><div class="tess-stat__value">1.284</div><div class="tess-stat__sub">+12% so với tuần trước</div></div>
+        <div class="tess-meter" style="--value:72%;margin-top:12px"></div>
+      </div>
+      <div class="m2">
+        <div class="tess-spread"><span style="font-weight:600">Thông báo</span><input class="tess-switch" type="checkbox" role="switch" checked tabindex="-1"></div>
+        <div class="tess-cluster" style="margin-top:12px"><span class="tess-badge tess-badge--ok"><span class="tess-dot"></span>Đang chạy</span><span class="tess-badge tess-badge--warn">Sắp hết hạn</span></div>
+      </div>
+      <div class="m3">
+        <div class="tess-seg tess-seg--block"><button aria-pressed="true" tabindex="-1">Ngày</button><button aria-pressed="false" tabindex="-1">Tuần</button><button aria-pressed="false" tabindex="-1">Tháng</button></div>
+        <div class="tess-bars" style="height:72px;margin-top:14px"><i style="--value:30%"></i><i style="--value:55%"></i><i style="--value:42%"></i><i style="--value:70%"></i><i style="--value:48%"></i><i style="--value:86%"></i><i style="--value:62%"></i><i style="--value:94%"></i></div>
+      </div>
+      <div class="m4"><tess-icon name="tessera"></tess-icon></div>
+      <div class="m5">
+        <ul class="tess-list tess-list--avatars" style="box-shadow:none;border-radius:0">
+          <li><div class="tess-item"><span class="tess-avatar" style="--tess-avatar-bg:#e8590c">LA</span><span class="tess-item__main"><span class="tess-item__title">Lan Anh <span class="tess-badge tess-badge--accent">Pro</span></span><span class="tess-item__sub">lan.anh@example.com</span></span><span class="tess-item__chev"></span></div></li>
+          <li><div class="tess-item"><span class="tess-avatar" style="--tess-avatar-bg:#2f9e44">MK</span><span class="tess-item__main"><span class="tess-item__title">Minh Khang</span><span class="tess-item__sub">minh.khang@example.com</span></span><span class="tess-item__chev"></span></div></li>
+        </ul>
+      </div>
+      <div class="m6"><tess-icon name="check-circle"></tess-icon>Đã cấp gói Pro<span class="undo">Hoàn tác</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="band__in">
+    <div class="kicker">Cài trong một phút</div>
+    <h2>Dán hai dòng, app có ngay giao diện chuẩn.</h2>
+    <p class="intro">App không có bước build thì nhúng thẳng. App có bundler thì cài như một gói. Đường <code class="tess-code">/v1/</code> luôn trỏ bản 1.x mới nhất, nên Tessera sửa một chỗ là mọi app được cập nhật theo.</p>
+    <div class="install">
+      <tess-segmented id="inst" value="html"><button value="html">HTML thuần</button><button value="npm">npm / git</button><button value="cdn">jsDelivr</button></tess-segmented>
+      <div data-inst="html">
+```html
+<link rel="stylesheet" href="https://tessera.trustedhub.qzz.io/v1/tessera.css">
+<script src="https://tessera.trustedhub.qzz.io/v1/tessera.js" defer></script>
+```
+      </div>
+      <div data-inst="npm" hidden>
+```js
+// npm i github:vyhuit/tessera#v{{version}}
+import "@vyhuit/tessera/tessera.css";
+import "@vyhuit/tessera";           // đăng ký <tess-*> và window.Tessera
+```
+      </div>
+      <div data-inst="cdn" hidden>
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vyhuit/tessera@1/dist/tessera.css">
+<script src="https://cdn.jsdelivr.net/gh/vyhuit/tessera@1/dist/tessera.js" defer></script>
+```
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <div class="band__in">
+    <div class="kicker">Kiến trúc</div>
+    <h2>Ba tầng, app cần tầng nào lấy tầng đó.</h2>
+    <p class="intro">Không bắt app nào viết lại. Có app chỉ cần màu và chữ, có app cần cả sheet lẫn hộp thoại. Ba tầng chồng lên nhau, tầng sau dùng lại tầng trước.</p>
+    <div class="layers">
+      <div class="layer"><div class="layer__ic" style="background:#1f3fd1"><tess-icon name="palette"></tess-icon></div><h3>Token</h3>
+        <p>Màu, cỡ chữ, khoảng cách, bo góc, bóng, chuyển động. Một file JSON chuẩn W3C sinh ra biến CSS, tự đổi theo sáng và tối.</p>
+        <pre class="tess-pre">color: var(--tess-color-ink-2);
+padding: var(--tess-space-4);</pre></div>
+      <div class="layer"><div class="layer__ic" style="background:#e2553a"><tess-icon name="layers"></tess-icon></div><h3>CSS nền</h3>
+        <p>Nút, thẻ, danh sách, ô nhập, công tắc, huy hiệu, thanh tab. Chỉ cần class, không cần JavaScript, nằm trong cascade layer nên CSS của app luôn thắng.</p>
+        <pre class="tess-pre">&lt;button class="tess-btn"&gt;Lưu&lt;/button&gt;</pre></div>
+      <div class="layer"><div class="layer__ic" style="background:#18a876"><tess-icon name="package"></tess-icon></div><h3>Web Components</h3>
+        <p>Sheet kéo để đóng, hộp thoại thay confirm/prompt, toast, segmented, icon. Là chuẩn của trình duyệt nên chạy được trong mọi framework.</p>
+        <pre class="tess-pre">await Tessera.confirm("Xoá gói?")</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="band__in">
+    <div class="kicker">Bản sắc</div>
+    <h2>Cùng một khung, mỗi app một màu.</h2>
+    <p class="intro">App chỉ đổi hai biến là có bản sắc riêng. Khoảng cách, cỡ chữ, cách sheet trượt hay toast hiện thì vẫn giống nhau, nên người dùng chuyển app không thấy lạ tay.</p>
+    <div class="flavors">
+      <div class="flavor" style="--tess-color-accent:light-dark(#4d7c0f,#c8f169);--tess-color-accent-ink:light-dark(#fff,#10140b)"><div class="flavor__name"><span class="flavor__chip"></span>Billing</div><div class="tess-stat"><div class="tess-stat__label">Gói trả phí</div><div class="tess-stat__value">38</div></div><button class="tess-btn tess-btn--block" type="button" tabindex="-1">Cấp gói</button></div>
+      <div class="flavor" style="--tess-color-accent:light-dark(#2563eb,#5b9cff);--tess-color-accent-ink:light-dark(#fff,#071a3a)"><div class="flavor__name"><span class="flavor__chip"></span>Ops</div><div class="tess-stat"><div class="tess-stat__label">Web sống</div><div class="tess-stat__value">15/15</div></div><button class="tess-btn tess-btn--block" type="button" tabindex="-1">Tải lại</button></div>
+      <div class="flavor" style="--tess-color-accent:light-dark(#7c3aed,#a98bff);--tess-color-accent-ink:light-dark(#fff,#170a33)"><div class="flavor__name"><span class="flavor__chip"></span>Play</div><div class="tess-stat"><div class="tess-stat__label">Ván hôm nay</div><div class="tess-stat__value">7</div></div><button class="tess-btn tess-btn--block" type="button" tabindex="-1">Chơi tiếp</button></div>
+      <div class="flavor" style="--tess-color-accent:light-dark(#0f8a5f,#34d399);--tess-color-accent-ink:light-dark(#fff,#04241a)"><div class="flavor__name"><span class="flavor__chip"></span>Mow</div><div class="tess-stat"><div class="tess-stat__label">Chi tháng này</div><div class="tess-stat__value">8,4tr</div></div><button class="tess-btn tess-btn--block" type="button" tabindex="-1">Thêm giao dịch</button></div>
+    </div>
+    <p style="margin-top:24px"><a class="tess-link" href="/themes">Thử bản sắc cho app của bạn →</a></p>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <div class="band__in">
+    <div class="kicker">Luật chơi</div>
+    <h2>Bốn luật để kho chung không thành bãi rác.</h2>
+    <div class="rules">
+      <div class="rule"><tess-icon name="palette"></tess-icon><h3>Token là luật</h3><p>Không ghi cứng màu, cỡ chữ, khoảng cách. Mọi giá trị đi qua <code class="tess-code">var(--tess-*)</code>. Bảng theo dõi đếm từng chỗ còn ghi cứng.</p></div>
+      <div class="rule"><tess-icon name="users"></tess-icon><h3>Quy tắc hai app</h3><p>Mới một app cần thì làm trong app đó, nhưng dựng trên token. Đến app thứ hai cần thì đưa vào Tessera, tổng quát hoá rồi viết tài liệu.</p></div>
+      <div class="rule"><tess-icon name="check-circle"></tess-icon><h3>Chuẩn mỗi thành phần</h3><p>Sáng và tối, chạy tốt trên iPhone, đạt tương phản WCAG AA, dùng được bằng bàn phím, song ngữ Việt/Anh, có ảnh chụp so sánh.</p></div>
+      <div class="rule"><tess-icon name="shield"></tess-icon><h3>Cập nhật không làm vỡ</h3><p>Phiên bản theo semver. <code class="tess-code">/v1/</code> chỉ nhận bản sửa lỗi và bản thêm mới. Thay đổi phá vỡ phải lên <code class="tess-code">/v2/</code>, báo trước ít nhất một bản, và lùi bản cũ được bằng một lệnh.</p></div>
+    </div>
+  </div>
+</section>

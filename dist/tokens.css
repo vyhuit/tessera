@@ -1,0 +1,94 @@
+/*! Tessera 1.0.0 — tokens · MIT License · https://tessera.trustedhub.qzz.io */
+@layer tessera.tokens, tessera.reset, tessera.base, tessera.components;
+@layer tessera.tokens {
+:root, :host {
+  --tess-color-canvas: light-dark(#f4f4f1, #0d0d0f);
+  --tess-color-surface: light-dark(#ffffff, #17171a);
+  --tess-color-surface-2: light-dark(#ecebe7, #222226);
+  --tess-color-surface-3: light-dark(#e2e1dc, #2d2d32);
+  --tess-color-raised: light-dark(#ffffff, #3a3a40);
+  --tess-color-line: light-dark(rgba(24, 22, 16, 0.09), rgba(255, 255, 255, 0.08));
+  --tess-color-line-strong: light-dark(rgba(24, 22, 16, 0.18), rgba(255, 255, 255, 0.16));
+  --tess-color-ink: light-dark(#16161a, #f3f3f4);
+  --tess-color-ink-2: light-dark(#55555d, #a9a9b2);
+  --tess-color-ink-3: light-dark(#6c6c74, #8d8d96);
+  --tess-color-accent: light-dark(#2f54eb, #7b93ff);
+  --tess-color-accent-ink: light-dark(#ffffff, #0b1033);
+  --tess-color-ok: light-dark(#16804a, #4cc97f);
+  --tess-color-warn: light-dark(#9e5d00, #f2b24c);
+  --tess-color-bad: light-dark(#d4301f, #ff6d61);
+  --tess-color-info: light-dark(#0b72b5, #5cb8f2);
+  --tess-color-scrim: light-dark(rgba(16, 16, 20, 0.36), rgba(0, 0, 0, 0.6));
+  --tess-color-toast: light-dark(rgba(24, 24, 28, 0.94), rgba(244, 244, 246, 0.96));
+  --tess-color-toast-ink: light-dark(#ffffff, #16161a);
+  --tess-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --tess-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --tess-text-2xs: 11px;
+  --tess-text-xs: 12px;
+  --tess-text-sm: 14px;
+  --tess-text-md: 16px;
+  --tess-text-lg: 18px;
+  --tess-text-xl: 22px;
+  --tess-text-2xl: 28px;
+  --tess-text-3xl: 34px;
+  --tess-text-4xl: 44px;
+  --tess-leading-tight: 1.15;
+  --tess-leading-snug: 1.3;
+  --tess-leading-normal: 1.5;
+  --tess-weight-regular: 400;
+  --tess-weight-medium: 500;
+  --tess-weight-semibold: 600;
+  --tess-weight-bold: 700;
+  --tess-space-1: 4px;
+  --tess-space-2: 8px;
+  --tess-space-3: 12px;
+  --tess-space-4: 16px;
+  --tess-space-5: 20px;
+  --tess-space-6: 24px;
+  --tess-space-8: 32px;
+  --tess-space-10: 40px;
+  --tess-space-12: 48px;
+  --tess-space-16: 64px;
+  --tess-radius-xs: 6px;
+  --tess-radius-sm: 9px;
+  --tess-radius-md: 12px;
+  --tess-radius-lg: 16px;
+  --tess-radius-xl: 22px;
+  --tess-radius-full: 999px;
+  --tess-motion-fast: 140ms;
+  --tess-motion-base: 220ms;
+  --tess-motion-slow: 360ms;
+  --tess-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tess-motion-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --tess-size-tap: 44px;
+  --tess-size-control: 44px;
+  --tess-size-control-sm: 34px;
+  --tess-size-appbar: 56px;
+  --tess-size-tabbar: 58px;
+  --tess-size-page: 1080px;
+  --tess-size-page-narrow: 680px;
+  --tess-z-bar: 10;
+  --tess-z-overlay: 100;
+  --tess-z-toast: 200;
+  --tess-shadow-sm: 0 1px 2px rgba(24, 22, 16, 0.06);
+  --tess-shadow-md: 0 1px 2px rgba(24, 22, 16, 0.05), 0 4px 14px rgba(24, 22, 16, 0.07);
+  --tess-shadow-lg: 0 2px 6px rgba(24, 22, 16, 0.06), 0 18px 48px rgba(24, 22, 16, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]), :host {
+    --tess-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --tess-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.45);
+    --tess-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 22px 56px rgba(0, 0, 0, 0.6);
+  }
+}
+:root[data-theme="dark"], .tess-dark {
+  --tess-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --tess-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.45);
+  --tess-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 22px 56px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="light"], .tess-light {
+  --tess-shadow-sm: 0 1px 2px rgba(24, 22, 16, 0.06);
+  --tess-shadow-md: 0 1px 2px rgba(24, 22, 16, 0.05), 0 4px 14px rgba(24, 22, 16, 0.07);
+  --tess-shadow-lg: 0 2px 6px rgba(24, 22, 16, 0.06), 0 18px 48px rgba(24, 22, 16, 0.16);
+}
+}

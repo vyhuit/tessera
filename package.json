@@ -1,0 +1,33 @@
+{
+  "name": "@vyhuit/tessera",
+  "version": "1.0.0",
+  "description": "Tessera — design system dùng chung: design token, CSS nền và Web Components chạy được trong mọi framework (Svelte, React, HTML thuần).",
+  "license": "MIT",
+  "author": "vyhuit",
+  "homepage": "https://tessera.trustedhub.qzz.io",
+  "repository": { "type": "git", "url": "git+https://github.com/vyhuit/tessera.git" },
+  "keywords": ["design-system", "design-tokens", "web-components", "css", "ui"],
+  "type": "module",
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "exports": {
+    ".": "./dist/tessera.js",
+    "./tessera.css": "./dist/tessera.css",
+    "./tessera.js": "./dist/tessera.js",
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./fonts/*": "./dist/fonts/*"
+  },
+  "style": "dist/tessera.css",
+  "sideEffects": true,
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/build-site.mjs",
+    "dev": "node scripts/build.mjs && node scripts/build-site.mjs && node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/build.mjs && node scripts/build-site.mjs && node scripts/check.mjs && playwright test",
+    "test:update": "node scripts/build.mjs && node scripts/build-site.mjs && playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "engines": { "node": ">=20" }
+}

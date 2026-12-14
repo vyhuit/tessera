@@ -1,0 +1,46 @@
+<!-- Bản sắc app — Tessera | Chọn màu nhận diện cho app, xem trước trên điện thoại ở cả sáng lẫn tối, kiểm tra tương phản và lấy đoạn CSS. | themes -->
+<div class="doc" style="grid-template-columns:minmax(0,1fr)">
+  <header class="doc-head">
+    <div class="kicker">Bản sắc app</div>
+    <h1>Hai biến màu là có bản sắc riêng.</h1>
+    <p>Chọn sẵn một app hoặc tự chọn màu cho chế độ sáng và tối. Bản xem trước đổi ngay, tương phản được kiểm tra ngay, có sẵn đoạn CSS để dán.</p>
+  </header>
+  <div class="play" id="play">
+    <div class="tess-stack tess-stack--loose">
+      <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Có sẵn</h2></div>
+        <div class="presets">
+          <button class="preset" type="button" aria-pressed="true" style="--c:#2f54eb" data-l="#2f54eb" data-d="#7b93ff"><i></i>Tessera</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#4d7c0f" data-l="#4d7c0f" data-d="#c8f169"><i></i>Billing</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#2563eb" data-l="#2563eb" data-d="#5b9cff"><i></i>Ops</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#7c3aed" data-l="#7c3aed" data-d="#a98bff"><i></i>Play</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#0f8a5f" data-l="#0f8a5f" data-d="#34d399"><i></i>Mow</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#c2410c" data-l="#c2410c" data-d="#fb8b5b"><i></i>Cam đất</button>
+          <button class="preset" type="button" aria-pressed="false" style="--c:#be185d" data-l="#be185d" data-d="#f472b6"><i></i>Hồng sen</button>
+        </div></section>
+      <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Tự chọn</h2></div>
+        <div class="pickers">
+          <label class="picker"><input type="color" id="acc-light" value="#2f54eb"><span><b>Chế độ sáng</b><code id="acc-light-v"></code><br><span id="acc-light-c"></span></span></label>
+          <label class="picker"><input type="color" id="acc-dark" value="#7b93ff"><span><b>Chế độ tối</b><code id="acc-dark-v"></code><br><span id="acc-dark-c"></span></span></label>
+        </div>
+        <p class="tess-section__note">Tương phản đo chữ accent trên nền thẻ (sáng: trắng, tối: #17171a). Màu chữ trên nút accent được chọn tự động.</p></section>
+      <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Dán vào app (sau tessera.css)</h2><button class="tess-btn tess-btn--ghost tess-btn--sm" type="button" onclick="Tessera.copy(document.getElementById('play-css').textContent, 'CSS bản sắc')"><tess-icon name="copy"></tess-icon>Copy</button></div>
+        <pre class="tess-pre" id="play-css"></pre></section>
+      <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Xem trước ở chế độ</h2></div>
+        <tess-segmented id="play-mode" value="auto"><button value="auto">Theo trang</button><button value="light">Sáng</button><button value="dark">Tối</button></tess-segmented></section>
+    </div>
+    <div class="phone-wrap"><div class="phone"><div class="phone__screen" id="play-preview">
+      <div class="phone__status"><span>9:41</span><i></i><span>●●●</span></div>
+      <div class="scroll"><div class="tess-page tess-stack">
+        <div class="tess-spread"><div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="wallet"></tess-icon></span><b>App của bạn</b></div><button class="tess-icon-btn tess-icon-btn--sm" aria-label="Thêm"><tess-icon name="plus"></tess-icon></button></div>
+        <h1 class="tess-title">Tổng quan</h1>
+        <div class="tess-stats" style="grid-template-columns:1fr 1fr"><div class="tess-stat"><div class="tess-stat__label">Hôm nay</div><div class="tess-stat__value">2,4M</div><div class="tess-stat__sub">31 người</div></div><div class="tess-stat"><div class="tess-stat__label">Trả phí</div><div class="tess-stat__value">38</div><div class="tess-stat__sub">+3 tuần này</div></div></div>
+        <div class="tess-card"><div class="tess-card__body"><div class="tess-bars" style="height:80px"><i style="--value:30%"></i><i style="--value:52%"></i><i style="--value:44%"></i><i style="--value:68%"></i><i style="--value:50%"></i><i style="--value:82%"></i><i style="--value:60%"></i><i style="--value:96%"></i></div></div></div>
+        <tess-segmented block value="d"><button value="d">Ngày</button><button value="w">Tuần</button><button value="m">Tháng</button></tess-segmented>
+        <div class="tess-list"><label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Thông báo</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label><a class="tess-item tess-item--nav" href="#play"><span class="tess-item__title">Gói Pro</span><span class="tess-item__end"><span class="tess-badge tess-badge--accent">99k/tháng</span></span></a></div>
+        <button class="tess-btn tess-btn--block">Nâng cấp</button>
+        <button class="tess-btn tess-btn--block tess-btn--tinted">Xem gói</button>
+      </div></div>
+      <nav class="tess-tabbar"><a class="tess-tabbar__item" aria-current="page" href="#play"><tess-icon name="home"></tess-icon>Tổng quan</a><a class="tess-tabbar__item" href="#play"><tess-icon name="users"></tess-icon>Người dùng</a><a class="tess-tabbar__item" href="#play"><tess-icon name="settings"></tess-icon>Cài đặt</a></nav>
+    </div></div></div>
+  </div>
+</div>

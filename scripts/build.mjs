@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// Build Tessera → dist/  (không phụ thuộc gì ngoài Node ≥ 20)
+//   dist/tessera.css   token + reset + nền + thành phần (cascade layers)
+//   dist/tessera.js    Web Components + API window.Tessera (script thường, chạy cả <script defer> lẫn import)
+//   dist/tokens.css    chỉ token (cho app chỉ muốn tầng 1)
+//   dist/tokens.json   token gốc (DTCG)
+//   dist/fonts/        Be Vietnam Pro (OFL)
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const src = (p) => join(root, "src", p);
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const VERSION = pkg.version;
+const out = join(root, "dist");
+
+const banner = (kind) => `/*! Tessera ${VERSION} — ${kind} · MIT License · https://tessera.trustedhub.qzz.io */\n`;
+
+// ── token → CSS ─────────────────────────────────────────────
+const tokens = JSON.parse(readFileSync(src("tokens/tokens.json"), "utf8"));
+const flat = []; // [name, value]
+(function walk(node, path) {
+  for (const [k, v] of Object.entries(node)) {
+    if (k.startsWith("$")) continue;
+    if (v && typeof v === "object" && "$value" in v) flat.push([[...path, k].join("-"), v.$value]);
+    else if (v && typeof v === "object") walk(v, [...path, k]);
+  }
+})(tokens, []);
+
+const isColorPair = (name, v) => typeof v === "object" && name.startsWith("color-");
+const light = [], dark = [], plain = [];
+for (const [name, v] of flat) {
+  const prop = `--tess-${name}`;
+  if (typeof v !== "object") plain.push(`  ${prop}: ${v};`);
+  else if (isColorPair(name, v)) plain.push(`  ${prop}: light-dark(${v.light}, ${v.dark});`);
+  else { light.push(`  ${prop}: ${v.light};`); dark.push(`  ${prop}: ${v.dark};`); }
+}
+// light-dark() chỉ nhận màu → bóng đổ (shadow) đổi theo selector
+const tokensCss = `@layer tessera.tokens {
+:root, :host {
+${plain.join("\n")}
+${light.join("\n")}
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]), :host {
+${dark.map((l) => "  " + l).join("\n")}
+  }
+}
+:root[data-theme="dark"], .tess-dark {
+${dark.join("\n")}
+}
+:root[data-theme="light"], .tess-light {
+${light.join("\n")}
+}
+}
+`;
+
+// ── gom CSS ─────────────────────────────────────────────────
+const LAYERS = "@layer tessera.tokens, tessera.reset, tessera.base, tessera.components;\n";
+const cssParts = ["base.css", "layout.css", "components.css", "chrome.css", "overlays.css"].map((f) => readFileSync(src("css/" + f), "utf8"));
+const fonts = readFileSync(src("fonts/fonts.css"), "utf8");
+const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
+
+// ── gom JS (thứ tự = phụ thuộc) ─────────────────────────────
+const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "dialog.js", "controls.js", "index.js"];
+const js = banner("JS") + `(() => {
+"use strict";
+const VERSION = ${JSON.stringify(VERSION)};
+if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] đã nạp " + window.Tessera.version + ", bỏ qua bản " + VERSION); return; }
+${jsOrder.map((f) => `// ─── ${f} ───\n` + readFileSync(src("js/" + f), "utf8")).join("\n")}
+})();
+`;
+
+// ── ghi ─────────────────────────────────────────────────────
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, "fonts"), { recursive: true });
+writeFileSync(join(out, "tessera.css"), css);
+writeFileSync(join(out, "tessera.js"), js);
+writeFileSync(join(out, "tokens.css"), banner("tokens") + LAYERS + tokensCss);
+writeFileSync(join(out, "tokens.json"), JSON.stringify(tokens, null, 2) + "\n");
+for (const f of readdirSync(src("fonts"))) if (f.endsWith(".woff2") || f === "OFL.txt") cpSync(src("fonts/" + f), join(out, "fonts", f));
+
+const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1) + " KB";
+const gz = (s) => (gzipSync(s).length / 1024).toFixed(1) + " KB gzip";
+console.log(`Tessera ${VERSION} → dist/`);
+console.log(`  tessera.css  ${kb(css)} (${gz(css)})`);
+console.log(`  tessera.js   ${kb(js)} (${gz(js)})`);
+console.log(`  ${flat.length} token`);

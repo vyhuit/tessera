@@ -1,0 +1,115 @@
+<!-- Bắt đầu — Tessera | Cách đưa Tessera vào một ứng dụng: nhúng /v1/, cài qua npm, dùng trong Svelte, React, HTML thuần; quy tắc phiên bản và đóng góp. | start -->
+<div class="doc">
+  <header class="doc-head">
+    <div class="kicker">Bắt đầu</div>
+    <h1>Đưa Tessera vào app trong năm phút.</h1>
+    <p>Chọn cách nạp hợp với app. Sau đó thay dần CSS tự viết bằng class <code class="tess-code">tess-*</code>. Không cần làm hết một lần, vì CSS của app luôn thắng CSS của Tessera.</p>
+  </header>
+  <nav class="toc" aria-label="Mục lục"><a href="#load">Nạp vào app</a><a href="#proxy">Cùng origin</a><a href="#frameworks">Svelte & React</a><a href="#brand">Bản sắc riêng</a><a href="#migrate">Chuyển từ CSS cũ</a><a href="#versions">Phiên bản & cập nhật</a><a href="#contribute">Đóng góp</a></nav>
+  <div class="doc-body">
+    <nav class="toc-chips" aria-label="Mục lục"><a href="#load">Nạp</a><a href="#proxy">Cùng origin</a><a href="#frameworks">Svelte & React</a><a href="#brand">Bản sắc</a><a href="#migrate">Chuyển đổi</a><a href="#versions">Phiên bản</a><a href="#contribute">Đóng góp</a></nav>
+
+    <section id="load">
+      <h2><a class="anchor" href="#load">Nạp vào app</a></h2>
+      <h3>App không có bước build (HTML thuần, trang do Go/Rust/Node phục vụ)</h3>
+```html
+<link rel="stylesheet" href="https://tessera.trustedhub.qzz.io/v1/tessera.css">
+<!-- CSS riêng của app đặt SAU Tessera -->
+<link rel="stylesheet" href="/app.css">
+<script src="https://tessera.trustedhub.qzz.io/v1/tessera.js" defer></script>
+```
+      <p><code>/v1/</code> luôn là bản 1.x mới nhất, nên Tessera phát hành bản mới là app nhận ngay, không cần deploy lại. Muốn đứng yên một bản thì ghim: <code>/releases/{{version}}/tessera.css</code>.</p>
+      <h3>App có bundler (Vite, SvelteKit, Next…)</h3>
+```js
+// npm i github:vyhuit/tessera#v{{version}}
+import "@vyhuit/tessera/tessera.css";
+import "@vyhuit/tessera";   // chỉ cần nếu dùng <tess-*> hoặc Tessera.sheet/confirm/toast
+```
+      <p>Font nằm trong <code>dist/fonts/</code> và được CSS gọi bằng đường dẫn tương đối, nên bundler tự chép theo. Ngoài ra có thể lấy qua jsDelivr: <code>https://cdn.jsdelivr.net/gh/vyhuit/tessera@1/dist/tessera.css</code>.</p>
+    </section>
+
+    <section id="proxy">
+      <h2><a class="anchor" href="#proxy">Phục vụ cùng origin (app nội bộ, PWA chạy offline)</a></h2>
+      <p>App chỉ chạy trong mạng nội bộ, hoặc cần mở được khi mất Internet, thì không nên phụ thuộc vào CDN công khai. Khi đó cho chính server của app chuyển tiếp <code>/tessera/</code> tới máy chủ Tessera trong mạng nội bộ và giữ một bản dự phòng. Trang vẫn tự cập nhật theo <code>/v1/</code>, CSP vẫn giữ được <code>'self'</code>, và service worker cache được như file của chính app.</p>
+```nginx
+# nginx của app: chuyển /tessera/ → máy chủ Tessera (resolver để nginx khởi động được cả khi Tessera đang tắt)
+resolver 127.0.0.11 valid=30s ipv6=off;
+location /tessera/ {
+  set $tessera http://tessera:80;
+  rewrite ^/tessera/(.*)$ /v1/$1 break;
+  proxy_pass $tessera;
+  proxy_cache tessera; proxy_cache_valid 200 5m;
+  proxy_cache_use_stale error timeout updating http_502 http_503 http_504;   # Tessera tắt → dùng bản cũ
+}
+```
+      <p>App Node tự phục vụ thì làm tương tự: lấy <code>/v1/…</code> rồi giữ trong bộ nhớ. Tessera không trả lời được thì trả lại bản đã giữ.</p>
+    </section>
+
+    <section id="frameworks">
+      <h2><a class="anchor" href="#frameworks">Dùng trong Svelte & React</a></h2>
+      <p>Class CSS dùng như bình thường. Web Components là phần tử HTML chuẩn, nên Svelte và React 19 dùng thẳng được, không cần lớp bọc.</p>
+```html
+<!-- Svelte -->
+<script>
+  let range = $state("7d");
+  async function remove() {
+    if (await Tessera.confirm({ title: "Xoá mục này?", tone: "danger", confirmLabel: "Xoá" })) { /* … */ }
+  }
+</script>
+<tess-segmented value={range} onchange={(e) => (range = e.detail.value)}>
+  <button value="24h">24 giờ</button><button value="7d">7 ngày</button>
+</tess-segmented>
+<button class="tess-btn tess-btn--danger-soft" onclick={remove}>Xoá</button>
+```
+```js
+// React 19 — custom element nhận thuộc tính & sự kiện trực tiếp
+export function Range({ value, onChange }) {
+  return (
+    <tess-segmented value={value} onchange={(e) => onChange(e.detail.value)}>
+      <button value="24h">24 giờ</button>
+      <button value="7d">7 ngày</button>
+    </tess-segmented>
+  );
+}
+```
+    </section>
+
+    <section id="brand">
+      <h2><a class="anchor" href="#brand">Bản sắc riêng của app</a></h2>
+      <p>Chỉ ghi đè <strong>token</strong>, không ghi đè thành phần. Đặt khối dưới đây <em>sau</em> <code>tessera.css</code>. Thường chỉ cần màu accent và màu chữ trên accent. Muốn đổi cả nền thì ghi đè thêm <code>--tess-color-canvas</code>/<code>surface</code>. <a class="tess-link" href="/themes">Thử màu và lấy đoạn CSS →</a></p>
+```css
+:root {
+  --tess-color-accent: light-dark(#4d7c0f, #c8f169);
+  --tess-color-accent-ink: light-dark(#ffffff, #10140b);
+}
+```
+      <p>Ép một chế độ màu: <code>&lt;html data-theme="dark"&gt;</code>. Cho người dùng chọn: <code>Tessera.theme.set("light" | "dark" | "auto")</code>. Hàm này tự lưu lựa chọn, và <code>Tessera.theme.restore()</code> khôi phục lại khi mở app.</p>
+    </section>
+
+    <section id="migrate">
+      <h2><a class="anchor" href="#migrate">Chuyển từ CSS cũ</a></h2>
+      <ul class="plain">
+        <li><strong>Nạp Tessera trước, CSS của app sau.</strong> Tessera nằm trong <code>@layer</code> nên CSS của app luôn thắng. Giao diện cũ giữ nguyên, sau đó gỡ dần từng phần.</li>
+        <li><strong>Đổi biến trước, đổi markup sau.</strong> Ánh xạ biến cũ (<code>--bg</code>, <code>--accent</code>…) sang token là cả app đổi theo, mà chưa phải sửa dòng HTML nào.</li>
+        <li><strong>Thay phần tự viết trùng</strong>: sheet, toast, segmented, công tắc, <code>confirm()</code>/<code>prompt()</code>. Đây là nơi lỗi hay lặp lại, chuyển sang thành phần chung lợi nhất.</li>
+        <li><strong>Thành phần thuần nghiệp vụ</strong> (biểu đồ riêng, bàn cờ game…) ở lại trong app, nhưng dựng trên token.</li>
+      </ul>
+    </section>
+
+    <section id="versions">
+      <h2><a class="anchor" href="#versions">Phiên bản & cập nhật</a></h2>
+      <div class="api-wrap"><table class="api"><thead><tr><th>Loại</th><th>Ví dụ</th><th>Ý nghĩa</th></tr></thead><tbody>
+        <tr><td>patch 1.0.x</td><td>sửa lỗi hiển thị</td><td>Vào <code>/v1/</code> ngay. App không cần làm gì.</td></tr>
+        <tr><td>minor 1.x.0</td><td>thêm thành phần, thêm token</td><td>Vào <code>/v1/</code> ngay. Không đổi hay xoá thứ đang có.</td></tr>
+        <tr><td>major 2.0.0</td><td>đổi tên class, đổi hành vi</td><td>Ra ở <code>/v2/</code>. App tự chọn lúc chuyển, theo hướng dẫn nâng cấp trong <a class="tess-link" href="/changelog">nhật ký thay đổi</a>.</td></tr>
+      </tbody></table></div>
+      <p>Trước mỗi lần phát hành, Tessera tự kiểm tra: tương phản WCAG AA cho mọi cặp màu, không có màu ghi cứng, và so ảnh chụp từng thành phần ở sáng/tối × điện thoại/máy tính. Lệch một điểm ảnh ngoài ngưỡng là không phát hành. Bản lỗi lọt ra thì lùi về bản trước bằng một lệnh, mọi app nhận lại bản cũ ngay.</p>
+      <p>Thành phần sắp bỏ được đánh dấu <em>deprecated</em> và cảnh báo trong console ít nhất một bản minor rồi mới xoá ở bản major.</p>
+    </section>
+
+    <section id="contribute">
+      <h2><a class="anchor" href="#contribute">Đóng góp</a></h2>
+      <p>Theo <strong>quy tắc hai app</strong>: mới một app cần thì làm trong app đó, dựng trên token. Đến khi app thứ hai cần thì đưa vào Tessera, kèm demo trên trang này, hỗ trợ sáng/tối, bàn phím, tiếng Việt và tiếng Anh, và ảnh chụp so sánh. Quy trình chi tiết ở <a class="tess-link" href="https://github.com/vyhuit/tessera/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+    </section>
+  </div>
+</div>

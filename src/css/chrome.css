@@ -1,0 +1,69 @@
+/* ── Khung app: thanh trên, thanh tab dưới (điện thoại), tab viên thuốc (máy tính) ── */
+@layer tessera.components {
+  .tess-appbar {
+    position: sticky; top: 0; z-index: var(--tess-z-bar);
+    padding-top: env(safe-area-inset-top);
+    background: color-mix(in oklab, var(--tess-color-canvas) 84%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+    box-shadow: 0 1px 0 var(--tess-color-line);
+  }
+  .tess-appbar__in {
+    display: flex; align-items: center; gap: var(--tess-space-3); height: var(--tess-size-appbar);
+    max-width: var(--tess-size-page); margin-inline: auto;
+    padding-inline: max(var(--tess-space-4), env(safe-area-inset-left)) max(var(--tess-space-4), env(safe-area-inset-right));
+  }
+  .tess-appbar__in > * { min-width: 0; }
+  .tess-appbar--narrow .tess-appbar__in { max-width: var(--tess-size-page-narrow); }
+  .tess-appbar__title { font-size: var(--tess-text-lg); font-weight: var(--tess-weight-semibold); letter-spacing: -.01em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-appbar__sub { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-appbar__tabs { max-width: var(--tess-size-page); margin-inline: auto; padding: 0 var(--tess-space-4) var(--tess-space-2); }
+  .tess-appbar--flush { box-shadow: none; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* Nhãn hiệu: ô màu + tên */
+  .tess-brand { display: flex; align-items: center; gap: var(--tess-space-3); min-width: 0; }
+  .tess-brand__mark {
+    flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    background: var(--tess-color-accent); color: var(--tess-color-accent-ink);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 8px color-mix(in oklab, var(--tess-color-accent) 35%, transparent);
+  }
+  .tess-brand__mark > * { width: 20px; height: 20px; }
+
+  /* Thanh tab dưới — điện thoại. Thêm class tess-has-tabbar vào <body> để chừa chỗ. */
+  .tess-tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: var(--tess-z-bar);
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: center;
+    padding: 0 max(env(safe-area-inset-left), var(--tess-space-2)) env(safe-area-inset-bottom) max(env(safe-area-inset-right), var(--tess-space-2));
+    background: color-mix(in oklab, var(--tess-color-surface) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+    box-shadow: 0 -1px 0 var(--tess-color-line);
+  }
+  .tess-tabbar__item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: var(--tess-size-tabbar);
+    max-width: 180px; justify-self: center; width: 100%; border: 0; background: none; padding: 0;
+    color: var(--tess-color-ink-3); font-size: 11px; font-weight: var(--tess-weight-semibold); letter-spacing: -.005em; white-space: nowrap;
+    transition: color var(--tess-motion-fast);
+  }
+  .tess-tabbar__item > tess-icon, .tess-tabbar__item > svg { width: 25px; height: 25px; transition: transform var(--tess-motion-base) var(--tess-motion-spring); }
+  .tess-tabbar__item:active > tess-icon, .tess-tabbar__item:active > svg { transform: scale(.88); }
+  .tess-tabbar__item[aria-current="page"], .tess-tabbar__item[aria-selected="true"], .tess-tabbar__item.is-on { color: var(--tess-color-accent); }
+  body.tess-has-tabbar { padding-bottom: calc(var(--tess-size-tabbar) + env(safe-area-inset-bottom)); }
+
+  /* Tab viên thuốc — máy tính / màn rộng */
+  .tess-tabs { display: flex; gap: var(--tess-space-1); overflow-x: auto; scrollbar-width: none; }
+  .tess-tabs::-webkit-scrollbar { display: none; }
+  .tess-tabs__item {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; background: none; border-radius: var(--tess-radius-full);
+    color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); white-space: nowrap; transition: background-color var(--tess-motion-fast), color var(--tess-motion-fast);
+  }
+  @media (hover: hover) { .tess-tabs__item:hover { color: var(--tess-color-ink); background: color-mix(in oklab, var(--tess-color-surface-2) 70%, transparent); } }
+  .tess-tabs__item[aria-current="page"], .tess-tabs__item[aria-selected="true"], .tess-tabs__item.is-on {
+    background: var(--tess-color-surface); color: var(--tess-color-ink); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
+  }
+
+  /* Tự đổi: < 760px dùng tabbar, ≥ 760px dùng tabs */
+  @media (min-width: 760px) {
+    .tess-tabbar--auto { display: none; }
+    body.tess-has-tabbar:has(.tess-tabbar--auto) { padding-bottom: 0; }
+  }
+  @media (max-width: 759.98px) { .tess-tabs--auto { display: none; } }
+}

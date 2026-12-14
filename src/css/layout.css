@@ -1,0 +1,56 @@
+/* ── Bố cục & chữ ─────────────────────────────────────────────── */
+@layer tessera.components {
+  /* Trang: lề an toàn tai thỏ, tối đa --tess-size-page */
+  .tess-page {
+    width: 100%; max-width: var(--tess-size-page); margin-inline: auto;
+    padding-inline: max(var(--tess-space-4), env(safe-area-inset-left)) max(var(--tess-space-4), env(safe-area-inset-right));
+    padding-block: var(--tess-space-4) var(--tess-space-10);
+  }
+  .tess-page--narrow { max-width: var(--tess-size-page-narrow); }
+
+  .tess-stack { display: grid; gap: var(--tess-space-4); align-content: start; }
+  .tess-stack > * { min-width: 0; }
+  .tess-stack--tight { gap: var(--tess-space-2); }
+  .tess-stack--loose { gap: var(--tess-space-6); }
+  .tess-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tess-space-2); }
+  .tess-cluster > * { min-width: 0; }
+  .tess-spread { display: flex; align-items: center; justify-content: space-between; gap: var(--tess-space-3); }
+  .tess-spread > * { min-width: 0; }
+  .tess-spacer { flex: 1; }
+  .tess-grid { display: grid; gap: var(--tess-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tess-grid-min, 280px)), 1fr)); }
+  .tess-grid > * { min-width: 0; }
+  @media (min-width: 900px) {
+    .tess-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .tess-grid--2 > .tess-span { grid-column: 1 / -1; }
+  }
+
+  /* Chữ */
+  .tess-display { font-size: var(--tess-text-4xl); font-weight: var(--tess-weight-bold); line-height: 1.05; letter-spacing: -.03em; }
+  .tess-title { font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.025em; }
+  .tess-h1 { font-size: var(--tess-text-2xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.02em; }
+  .tess-h2 { font-size: var(--tess-text-xl); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.015em; }
+  .tess-h3 { font-size: var(--tess-text-lg); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.01em; }
+  .tess-lead { font-size: var(--tess-text-lg); color: var(--tess-color-ink-2); line-height: var(--tess-leading-normal); }
+  .tess-small { font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); }
+  .tess-caption { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); }
+  .tess-muted { color: var(--tess-color-ink-3); }
+  .tess-mono { font-family: var(--tess-font-mono); font-size: .9em; }
+  .tess-num { font-variant-numeric: tabular-nums; }
+  .tess-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-link { color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); text-underline-offset: 3px; }
+  .tess-link:hover { text-decoration: underline; }
+
+  /* Tiêu đề trang lớn kiểu iOS + hàng hành động */
+  .tess-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--tess-space-3); margin: var(--tess-space-2) 0 var(--tess-space-4); }
+  .tess-page-head > * { min-width: 0; }
+
+  /* Nhóm có nhãn: <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">… */
+  .tess-section { display: grid; gap: var(--tess-space-2); min-width: 0; }
+  .tess-section > * { min-width: 0; }
+  .tess-section__head { display: flex; align-items: center; justify-content: space-between; gap: var(--tess-space-3); min-height: 32px; padding-inline: var(--tess-space-1); }
+  .tess-section__title { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-2); letter-spacing: 0; }
+  .tess-section__note { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); padding-inline: var(--tess-space-1); }
+
+  .tess-divider { height: 1px; background: var(--tess-color-line); border: 0; margin: 0; }
+  .tess-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}

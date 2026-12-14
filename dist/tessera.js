@@ -1,0 +1,570 @@
+/*! Tessera 1.0.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+(() => {
+"use strict";
+const VERSION = "1.0.0";
+if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] đã nạp " + window.Tessera.version + ", bỏ qua bản " + VERSION); return; }
+// ─── util.js ───
+// ── Tiện ích dùng chung + chữ song ngữ ──
+// Ngôn ngữ lấy từ <html lang>: "en…" → tiếng Anh, còn lại tiếng Việt. Ghi đè: Tessera.strings.vi.close = "…".
+const STRINGS = {
+  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống" },
+  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required" },
+};
+const t = (k) => {
+  const lang = (document.documentElement.lang || "vi").toLowerCase().startsWith("en") ? "en" : "vi";
+  return STRINGS[lang][k] ?? STRINGS.vi[k] ?? k;
+};
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Nội dung: Node → giữ nguyên; chuỗi → HTML (app tự escape dữ liệu người dùng bằng Tessera.esc).
+function toNode(c) {
+  if (c == null || c === false) return document.createDocumentFragment();
+  if (c instanceof Node) return c;
+  const tpl = document.createElement("template");
+  tpl.innerHTML = String(c);
+  return tpl.content;
+}
+
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion() ? 0 : ms));
+let uid = 0;
+const nextId = (p) => `${p}-${++uid}`;
+
+// Khoá cuộn trang khi có lớp phủ (đếm lồng nhau)
+const scrollLock = {
+  n: 0,
+  on() { if (this.n++ === 0) document.documentElement.classList.add("tess-locked"); },
+  off() { this.n = Math.max(0, this.n - 1); if (!this.n) document.documentElement.classList.remove("tess-locked"); },
+};
+
+// Bàn phím ảo (iOS): bám visualViewport để sheet không bị bàn phím che
+function trackKeyboard(el) {
+  const vv = window.visualViewport;
+  if (!vv) return () => {};
+  const f = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    el.style.setProperty("--tess-kb", kb > 80 ? `${kb}px` : "0px");
+  };
+  vv.addEventListener("resize", f);
+  vv.addEventListener("scroll", f);
+  f();
+  return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); el.style.removeProperty("--tess-kb"); };
+}
+
+// Ảnh đại diện chữ cái: màu ổn định theo seed
+const AVATAR_COLORS = ["#e8590c", "#2f9e44", "#1c7ed6", "#9c36b5", "#d6336c", "#0c8599", "#e67700", "#5f3dc4", "#c2255c", "#2b8a3e"];
+function initials(name) {
+  const n = String(name || "?").trim();
+  const p = n.split(/[\s@._-]+/).filter(Boolean);
+  return ((p.length > 1 ? p[0][0] + p[p.length - 1][0] : n.slice(0, 2)) || "?").toUpperCase();
+}
+function avatarColor(seed) {
+  let h = 0;
+  for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function avatar(name, { seed = name, size = "", img = "" } = {}) {
+  const cls = size ? ` tess-avatar--${size}` : "";
+  const inner = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc(initials(name));
+  return `<span class="tess-avatar${cls}" style="--tess-avatar-bg:${avatarColor(seed)}" aria-hidden="true">${inner}</span>`;
+}
+
+// ─── icons.js ───
+// ── Bộ icon Tessera: lưới 24, nét 2px, đầu tròn. Tự vẽ, MIT. ──
+// Dùng: <tess-icon name="refresh"></tess-icon>  ·  Tessera.icon("refresh") → chuỗi <svg>
+// Thêm icon: một dòng trong ICONS (chuỗi bên trong <svg>); `fill:` ở đầu = icon tô đặc.
+const ICONS = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  "chevron-right": '<path d="M9 6l6 6-6 6"/>',
+  "chevron-left": '<path d="M15 6l-6 6 6 6"/>',
+  "chevron-down": '<path d="M6 9l6 6 6-6"/>',
+  "chevron-up": '<path d="M6 15l6-6 6 6"/>',
+  "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  "arrow-left": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/>',
+  home: '<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  chart: '<path d="M5 20v-8M12 20V5M19 20v-5"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.7 2.8 2.4 3 5.2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 3.9-6.5 8-6.5s7.2 2.5 8 6.5"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  network: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.3L6.2 16.8M13 7.3l4.8 9.5M7.5 19h9"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 7l2.5 2.5M13.5 9.5l2 2"/>',
+  logout: '<path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3M15 16l4-4-4-4M19 12H9"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v6M14 11v6"/>',
+  edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  more: 'fill:<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>',
+  alert: '<path d="M10.3 4.3L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2v.2"/>',
+  "alert-circle": '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.2"/>',
+  "check-circle": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/>',
+  "x-circle": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  server: '<rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/>',
+  bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  shield: '<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  package: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/>',
+  wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16.5" height="11" rx="2.5"/><path d="M16 13.5h.01"/>',
+  sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7h2.2a4 4 0 0 0 4-4c0-3.9-3.8-6.8-8.5-6.8z"/><path d="M7.5 12h.01M9.5 8h.01M14 7.5h.01"/>',
+  tessera: 'fill:<rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2.2" opacity=".55"/><rect x="13.6" y="13.6" width="6.8" height="6.8" rx="1.8" transform="rotate(12 17 17)"/>',
+};
+
+function icon(name, attrs = "") {
+  const raw = ICONS[name];
+  if (raw == null) return "";
+  const fill = raw.startsWith("fill:");
+  const body = fill ? raw.slice(5) : raw;
+  const paint = fill
+    ? 'fill="currentColor" stroke="none"'
+    : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  return `<svg viewBox="0 0 24 24" ${paint} aria-hidden="true" focusable="false" ${attrs}>${body}</svg>`;
+}
+
+class TessIcon extends HTMLElement {
+  static observedAttributes = ["name", "label"];
+  connectedCallback() { this.#render(); }
+  attributeChangedCallback() { if (this.isConnected) this.#render(); }
+  #render() {
+    const label = this.getAttribute("label");
+    this.innerHTML = icon(this.getAttribute("name"));
+    if (label) { this.setAttribute("role", "img"); this.setAttribute("aria-label", label); }
+    else this.setAttribute("aria-hidden", "true");
+  }
+}
+
+// ─── toast.js ───
+// ── Toast: thông báo ngắn tự tắt ──
+//   Tessera.toast("Đã lưu")  ·  Tessera.toast("Lỗi mạng", { tone: "bad" })
+//   Tessera.toast("Đã xoá", { action: { label: "Hoàn tác", onClick: undo } })
+// Nằm ở lớp trên cùng (popover) nên hiện cả khi sheet/dialog đang mở.
+let toaster = null;
+const TOAST_ICON = { ok: "check-circle", bad: "x-circle", warn: "alert-circle", info: "info" };
+
+function ensureToaster() {
+  if (toaster?.isConnected) return toaster;
+  toaster = document.createElement("div");
+  toaster.className = "tess-toaster";
+  toaster.setAttribute("role", "status");
+  toaster.setAttribute("aria-live", "polite");
+  if ("popover" in HTMLElement.prototype) toaster.popover = "manual";
+  document.body.append(toaster);
+  return toaster;
+}
+function raise(el) {
+  if (!el.popover) return;
+  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* trình duyệt cũ: vẫn hiện dạng fixed */ }
+}
+
+function toast(message, { tone = "", icon: ic = "", duration = 2400, action = null } = {}) {
+  const host = ensureToaster();
+  const el = document.createElement("div");
+  el.className = `tess-toast${tone ? ` tess-toast--${tone}` : ""}`;
+  const name = ic || TOAST_ICON[tone];
+  el.innerHTML = `${name ? `<tess-icon name="${esc(name)}"></tess-icon>` : ""}<span class="tess-toast__text"></span>`;
+  el.querySelector(".tess-toast__text").textContent = message;
+  if (action) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tess-toast__action"; b.textContent = action.label;
+    b.addEventListener("click", () => { action.onClick?.(); dismiss(); });
+    el.append(b);
+  }
+  while (host.children.length >= 3) host.firstElementChild.remove();
+  host.append(el);
+  raise(host);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
+  let timer = setTimeout(dismiss, action ? Math.max(duration, 5000) : duration);
+  el.addEventListener("pointerenter", () => clearTimeout(timer));
+  el.addEventListener("pointerleave", () => { timer = setTimeout(dismiss, 1200); });
+  async function dismiss() {
+    clearTimeout(timer);
+    el.classList.remove("is-in");
+    await wait(260);
+    el.remove();
+    if (!host.children.length && host.popover) { try { host.hidePopover(); } catch { /* bỏ qua */ } }
+  }
+  return { dismiss };
+}
+
+// ─── sheet.js ───
+// ── Sheet: bảng trượt từ dưới (điện thoại) / thẻ giữa màn (máy tính) ──
+// Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
+// Khai báo:    <tess-sheet id="x" heading="Tiêu đề">…<button slot="actions">Lưu</button></tess-sheet>
+//              <button data-tess-open="x">Mở</button>   ·   document.getElementById("x").open()
+const mqSheetMobile = matchMedia("(max-width: 719.98px)");
+
+class Sheet {
+  constructor({ title = "", content = "", actions = null, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "" } = {}) {
+    this.keep = keep;
+    this.onClose = onClose;
+    this.dismissible = dismissible;
+    const d = document.createElement("dialog");
+    const tid = nextId("tess-sheet-title");
+    d.className = `tess-sheet ${className}`.trim();
+    d.setAttribute("aria-labelledby", tid);
+    d.innerHTML = `<div class="tess-sheet__panel">
+      <div class="tess-sheet__grab" aria-hidden="true"></div>
+      <div class="tess-sheet__bar"><span class="tess-sheet__start"></span><h2 class="tess-sheet__title" id="${tid}" tabindex="-1" autofocus></h2><span class="tess-sheet__end"></span></div>
+      <div class="tess-sheet__body"></div></div>`;
+    this.el = d;
+    this.panel = d.querySelector(".tess-sheet__panel");
+    this.body = d.querySelector(".tess-sheet__body");
+    this.titleEl = d.querySelector(".tess-sheet__title");
+    this.startEl = d.querySelector(".tess-sheet__start");
+    this.endEl = d.querySelector(".tess-sheet__end");
+    if (dismissible) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tess-btn tess-btn--ghost"; b.textContent = closeLabel;
+      b.addEventListener("click", () => this.close());
+      this.startEl.append(b);
+    }
+    this.setTitle(title);
+    this.setContent(content);
+    this.setActions(actions);
+    d.addEventListener("cancel", (e) => { e.preventDefault(); if (this.dismissible) this.close(); });
+    d.addEventListener("click", (e) => { if (e.target === d && this.dismissible) this.close(); });
+    this.#drag();
+    mount.append(d);
+    this.closed = new Promise((r) => { this._resolve = r; });
+  }
+
+  setTitle(title) { this.titleEl.textContent = title || ""; return this; }
+  setContent(content) { this.body.replaceChildren(toNode(content)); return this; }
+  // actions: Node | chuỗi HTML | [{ label, onClick, primary, tone }]
+  setActions(actions) {
+    this.endEl.replaceChildren();
+    if (Array.isArray(actions)) {
+      for (const a of actions) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `tess-btn tess-btn--ghost${a.tone === "danger" ? " tess-btn--danger-soft" : ""}`;
+        if (a.primary !== false) b.style.fontWeight = "700";
+        b.textContent = a.label;
+        b.addEventListener("click", () => a.onClick?.(this));
+        this.endEl.append(b);
+      }
+    } else if (actions) this.endEl.append(toNode(actions));
+    return this;
+  }
+
+  open() {
+    if (this.el.open) return this;
+    this._untrack = trackKeyboard(this.el);
+    scrollLock.on();
+    this.el.showModal();
+    this.body.scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => this.el.classList.add("is-open")));
+    this.el.dispatchEvent(new CustomEvent("tess-open", { bubbles: true }));
+    return this;
+  }
+
+  async close(result) {
+    if (!this.el.open || this._closing) return;
+    this._closing = true;
+    this.el.classList.remove("is-open", "is-dragging");
+    await wait(360);
+    this.el.close();
+    this.el.style.removeProperty("--tess-drag");
+    this._untrack?.();
+    scrollLock.off();
+    this._closing = false;
+    this.el.dispatchEvent(new CustomEvent("tess-close", { bubbles: true, detail: { result } }));
+    this.onClose?.(result);
+    this._resolve?.(result);
+    this.closed = new Promise((r) => { this._resolve = r; });
+    if (!this.keep) this.el.remove();
+  }
+
+  // Kéo xuống để đóng (chỉ khi là sheet dưới đáy): từ thanh tiêu đề, hoặc từ nội dung khi đã cuộn lên đỉnh
+  #drag() {
+    const d = this.el, body = this.body;
+    let y0 = null, dy = 0, t0 = 0, active = false;
+    this.panel.addEventListener("touchstart", (e) => {
+      if (!mqSheetMobile.matches || !this.dismissible || e.touches.length !== 1) return;
+      const onBar = !!e.target.closest(".tess-sheet__bar, .tess-sheet__grab");
+      if (!onBar && (body.scrollTop > 0 || e.target.closest("input, textarea, select, [contenteditable], .tess-no-drag"))) return;
+      y0 = e.touches[0].clientY; dy = 0; t0 = e.timeStamp; active = false;
+    }, { passive: true });
+    this.panel.addEventListener("touchmove", (e) => {
+      if (y0 == null) return;
+      const raw = e.touches[0].clientY - y0;
+      if (!active) {
+        if (raw < -4) { y0 = null; return; }   // kéo lên = cuộn nội dung
+        if (raw < 8) return;
+        active = true; d.classList.add("is-dragging");
+      }
+      dy = Math.max(0, raw - 8);
+      d.style.setProperty("--tess-drag", `${dy}px`);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    const end = (e) => {
+      if (y0 == null) return;
+      y0 = null;
+      if (!active) return;
+      active = false;
+      const v = dy / Math.max(1, e.timeStamp - t0);
+      d.classList.remove("is-dragging");
+      if (dy > 120 || v > 0.7) this.close();
+      else d.style.removeProperty("--tess-drag");
+    };
+    this.panel.addEventListener("touchend", end);
+    this.panel.addEventListener("touchcancel", end);
+  }
+}
+
+const sheet = (opts) => new Sheet(opts).open();
+
+class TessSheet extends HTMLElement {
+  static observedAttributes = ["open", "heading"];
+  connectedCallback() {
+    if (this.sheet) return;
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", () => this.connectedCallback(), { once: true }); return; }
+    const actions = this.querySelector(':scope > [slot="actions"]');
+    actions?.removeAttribute("slot");
+    const content = document.createDocumentFragment();
+    for (const n of [...this.childNodes]) if (n !== actions) content.append(n);
+    this.sheet = new Sheet({
+      title: this.getAttribute("heading") || "", content, actions,
+      dismissible: !this.hasAttribute("persistent"), keep: true, mount: this,
+      onClose: () => { if (this.hasAttribute("open")) this.removeAttribute("open"); },
+    });
+    if (this.hasAttribute("open")) this.sheet.open();
+  }
+  attributeChangedCallback(name, _, v) {
+    if (!this.sheet) return;
+    if (name === "heading") this.sheet.setTitle(v);
+    if (name === "open") v == null ? this.sheet.close() : this.sheet.open();
+  }
+  open() { this.setAttribute("open", ""); }
+  close() { this.removeAttribute("open"); }
+  get body() { return this.sheet?.body; }
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-tess-open]");
+  if (!b) return;
+  const el = document.getElementById(b.dataset.tessOpen);
+  if (el?.open) el.open();
+});
+
+// ─── dialog.js ───
+// ── Dialog: thay window.alert / confirm / prompt (đẹp, không chặn luồng, có hiệu ứng) ──
+//   if (await Tessera.confirm({ title: "Huỷ gói?", text: "…", confirmLabel: "Huỷ gói", tone: "danger" })) …
+//   const v = await Tessera.prompt({ title: "Hạn mức", label: "Token / ngày", inputmode: "numeric", validate: (v) => … });
+//   await Tessera.alert("Đã lưu");
+// Bấm Esc / ra ngoài = huỷ (confirm → false, prompt → null).
+const TONE_ICON = { danger: ["bad", "alert"], warn: ["warn", "alert-circle"], ok: ["ok", "check-circle"], info: ["info", "info"] };
+
+function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false }) {
+  return new Promise((resolve) => {
+    const d = document.createElement("dialog");
+    const tid = nextId("tess-dlg");
+    d.className = "tess-dialog";
+    d.setAttribute("aria-labelledby", tid);
+    d.setAttribute("role", tone === "danger" ? "alertdialog" : "dialog");
+    const [toneVar, toneIcon] = TONE_ICON[tone] || [];
+    const ic = icon === false ? "" : icon || toneIcon;
+    d.innerHTML = `<form class="tess-dialog__panel" method="dialog" novalidate ${toneVar ? `style="--tone:var(--tess-color-${toneVar})"` : ""}>
+      ${ic ? `<div class="tess-dialog__icon">${icon_(ic)}</div>` : ""}
+      <h2 class="tess-dialog__title" id="${tid}" tabindex="-1">${esc(title)}</h2>
+      ${text ? `<p class="tess-dialog__text">${esc(text)}</p>` : ""}
+      ${input ? `<label class="tess-field tess-dialog__field">${input.label ? `<span class="tess-field__label">${esc(input.label)}</span>` : ""}
+        <input class="tess-input" name="v" autocomplete="off" type="${esc(input.type || "text")}" ${input.inputmode ? `inputmode="${esc(input.inputmode)}"` : ""}
+          placeholder="${esc(input.placeholder || "")}" value="${esc(input.value ?? "")}">
+        <span class="tess-field__error" hidden></span>${input.hint ? `<span class="tess-field__hint">${esc(input.hint)}</span>` : ""}</label>` : ""}
+      <div class="tess-dialog__actions${stack ? " tess-dialog__actions--stack" : ""}"></div></form>`;
+    const form = d.querySelector("form");
+    const inp = d.querySelector("input");
+    const err = d.querySelector(".tess-field__error");
+    const box = d.querySelector(".tess-dialog__actions");
+    let settled = false;
+    const finish = async (value) => {
+      if (settled) return;
+      settled = true;
+      d.classList.remove("is-open");
+      await wait(160);
+      d.close(); d.remove(); scrollLock.off();
+      resolve(value);
+    };
+    for (const a of actions) {
+      const b = document.createElement("button");
+      b.type = a.submit ? "submit" : "button";
+      b.className = `tess-btn ${a.className || "tess-btn--secondary"}`;
+      b.textContent = a.label;
+      if (!a.submit) b.addEventListener("click", () => finish(a.value));
+      box.append(b);
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sub = actions.find((a) => a.submit);
+      if (!sub) return;
+      if (inp) {
+        const v = inp.value;
+        const msg = input.required && !v.trim() ? t("required") : input.validate?.(v) || "";
+        if (msg) { err.textContent = msg; err.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
+        finish(v);
+      } else finish(sub.value);
+    });
+    inp?.addEventListener("input", () => { err.hidden = true; inp.removeAttribute("aria-invalid"); });
+    d.addEventListener("cancel", (e) => { e.preventDefault(); finish(actions.find((a) => a.cancel)?.value ?? null); });
+    d.addEventListener("click", (e) => { if (e.target === d) finish(actions.find((a) => a.cancel)?.value ?? null); });
+    document.body.append(d);
+    scrollLock.on();
+    d.showModal();
+    (inp || d.querySelector(`#${tid}`)).focus();
+    if (inp) inp.select();
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("is-open")));
+  });
+}
+const icon_ = (n) => icon(n);
+const asOpts = (o) => (typeof o === "string" ? { title: o } : o || {});
+
+function alert_(o) {
+  o = asOpts(o);
+  return dialog({ ...o, actions: [{ label: o.okLabel || t("ok"), value: true, submit: true, cancel: true, className: "" }] });
+}
+function confirm_(o) {
+  o = asOpts(o);
+  const danger = o.tone === "danger";
+  return dialog({ ...o, actions: [
+    { label: o.cancelLabel || t("cancel"), value: false, cancel: true },
+    { label: o.confirmLabel || t("ok"), value: true, submit: true, className: danger ? "tess-btn--danger" : "" },
+  ] });
+}
+function prompt_(o) {
+  o = asOpts(o);
+  const input = { label: o.label, value: o.value, placeholder: o.placeholder, type: o.type, inputmode: o.inputmode, hint: o.hint, validate: o.validate, required: o.required };
+  return dialog({ ...o, icon: o.icon ?? false, input, actions: [
+    { label: o.cancelLabel || t("cancel"), value: null, cancel: true },
+    { label: o.confirmLabel || t("ok"), submit: true, className: "" },
+  ] });
+}
+// Chọn 1 trong nhiều phương án (action sheet): await Tessera.choose({ title, options: [{label, value, tone}] })
+function choose(o) {
+  o = asOpts(o);
+  return dialog({ ...o, icon: o.icon ?? false, stack: true, actions: [
+    ...(o.options || []).map((x) => ({ label: x.label, value: x.value, className: x.tone === "danger" ? "tess-btn--danger-soft" : "tess-btn--tinted" })),
+    { label: o.cancelLabel || t("cancel"), value: null, cancel: true },
+  ] });
+}
+
+// ─── controls.js ───
+// ── Điều khiển nhỏ: segmented, copy, chế độ màu ──
+
+// <tess-segmented value="24h"><button value="24h">24 giờ</button><button value="7d">7 ngày</button></tess-segmented>
+// Sự kiện "change" (bubbles) với detail.value · thuộc tính .value đọc/ghi · phím ← → để đổi.
+class TessSegmented extends HTMLElement {
+  connectedCallback() {
+    if (this._ready) return;
+    this._ready = true;
+    if (!this.hasAttribute("role")) this.setAttribute("role", "group");
+    this.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.parentElement !== this || b.disabled) return;
+      this.#pick(b);
+    });
+    this.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const bs = this.#buttons().filter((b) => !b.disabled);
+      const i = bs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length];
+      n.focus(); this.#pick(n);
+      e.preventDefault();
+    });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => this.#sync(), { once: true });
+    else this.#sync();
+  }
+  #buttons() { return [...this.children].filter((c) => c.tagName === "BUTTON"); }
+  #val(b) { return b.value || b.dataset.value || b.textContent.trim(); }
+  #pick(b) {
+    const v = this.#val(b);
+    if (v === this.value) return;
+    this.setAttribute("value", v);
+    this.#sync();
+    this.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { value: v } }));
+  }
+  #sync() {
+    const bs = this.#buttons();
+    let v = this.getAttribute("value");
+    if (v == null) { const on = bs.find((b) => b.getAttribute("aria-pressed") === "true") || bs[0]; v = on ? this.#val(on) : ""; if (on) this.setAttribute("value", v); }
+    for (const b of bs) { b.type = "button"; b.setAttribute("aria-pressed", String(this.#val(b) === v)); }
+  }
+  get value() { return this.getAttribute("value") ?? ""; }
+  set value(v) { this.setAttribute("value", v); this.#sync(); }
+}
+
+// Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Đã copy: SSH")
+async function copy(text, label = "") {
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    toast(`${t("copied")}${label || text ? `: ${label || text}` : ""}`, { tone: "ok" });
+    return true;
+  } catch {
+    toast(t("copyFail"), { tone: "bad" });
+    return false;
+  }
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest?.("[data-tess-copy]");
+  if (el) copy(el.dataset.tessCopy, el.dataset.tessCopyLabel || "");
+});
+
+// Chế độ màu: Tessera.theme.set("dark" | "light" | "auto") — lưu localStorage nếu persist
+const theme = {
+  key: "tess-theme",
+  get() { return document.documentElement.dataset.theme || "auto"; },
+  set(mode, { persist = true } = {}) {
+    const root = document.documentElement;
+    if (mode === "light" || mode === "dark") root.dataset.theme = mode; else delete root.dataset.theme;
+    if (persist) { try { mode === "auto" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, mode); } catch { /* bỏ qua */ } }
+    root.dispatchEvent(new CustomEvent("tess-theme", { bubbles: true, detail: { mode } }));
+  },
+  restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* bỏ qua */ } },
+  isDark() { const m = this.get(); return m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); },
+};
+
+// ─── index.js ───
+// ── Đăng ký + API công khai window.Tessera ──
+const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
+define("tess-icon", TessIcon);
+define("tess-sheet", TessSheet);
+define("tess-segmented", TessSegmented);
+
+const Tessera = Object.freeze({
+  version: VERSION,
+  icon, icons: Object.keys(ICONS),
+  sheet, Sheet,
+  dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
+  toast, copy, theme,
+  esc, avatar, initials, avatarColor,
+  strings: STRINGS,
+});
+window.Tessera = Tessera;
+document.documentElement.dataset.tessera = VERSION;
+
+})();

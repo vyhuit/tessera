@@ -1,0 +1,314 @@
+<!-- Thành phần — Tessera | Mọi thành phần của Tessera: nút, danh sách, ô nhập, công tắc, segmented, huy hiệu, số liệu, sheet, hộp thoại, toast… kèm demo sống và mã nguồn. | components -->
+<div class="doc">
+  <header class="doc-head">
+    <div class="kicker">Thành phần</div>
+    <h1>Mảnh ghép có sẵn, chạm vào là chạy.</h1>
+    <p>Mọi demo dưới đây là thành phần thật, không phải ảnh chụp. Bấm “Mã nguồn” để lấy đúng đoạn đang chạy. Đổi chế độ sáng/tối ở góc trên để xem cả hai.</p>
+  </header>
+  <nav class="toc" aria-label="Mục lục">
+    <a href="#button">Nút</a><a href="#list">Danh sách</a><a href="#card">Thẻ & số liệu</a><a href="#field">Ô nhập</a><a href="#switch">Công tắc & ô chọn</a>
+    <a href="#segmented">Segmented</a><a href="#badge">Huy hiệu & trạng thái</a><a href="#meter">Thanh đo & biểu đồ</a><a href="#banner">Thông báo trong trang</a>
+    <a href="#empty">Trống & đang tải</a><a href="#avatar">Ảnh đại diện</a><a href="#tiles">Ô chức năng</a><a href="#code">Mã & phím</a>
+    <a href="#sheet">Sheet</a><a href="#dialog">Hộp thoại</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+  </nav>
+  <div class="doc-body">
+    <nav class="toc-chips" aria-label="Mục lục">
+      <a href="#button">Nút</a><a href="#list">Danh sách</a><a href="#card">Thẻ</a><a href="#field">Ô nhập</a><a href="#switch">Công tắc</a><a href="#segmented">Segmented</a><a href="#badge">Huy hiệu</a><a href="#meter">Thanh đo</a><a href="#banner">Thông báo</a><a href="#empty">Trống</a><a href="#avatar">Avatar</a><a href="#tiles">Ô</a><a href="#code">Mã</a><a href="#sheet">Sheet</a><a href="#dialog">Hộp thoại</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+    </nav>
+
+    <section id="button">
+      <h2><a class="anchor" href="#button">Nút</a></h2>
+      <p>Mỗi màn hình chỉ có <strong>một</strong> nút chính (màu accent). Các hành động khác dùng <code>--secondary</code>, <code>--tinted</code> hoặc <code>--ghost</code>. Hành động phá huỷ dùng <code>--danger</code> và luôn hỏi lại trước khi làm.</p>
+      <div class="demo"><div class="tess-cluster">
+  <button class="tess-btn">Lưu thay đổi</button>
+  <button class="tess-btn tess-btn--tinted">Thêm gói</button>
+  <button class="tess-btn tess-btn--secondary">Huỷ</button>
+  <button class="tess-btn tess-btn--ghost">Xem thêm</button>
+  <button class="tess-btn tess-btn--outline">Xuất CSV</button>
+  <button class="tess-btn tess-btn--danger">Xoá</button>
+  <button class="tess-btn tess-btn--danger-soft">Huỷ gói</button>
+</div>
+<div class="tess-cluster">
+  <button class="tess-btn tess-btn--sm"><tess-icon name="plus"></tess-icon>Nhỏ</button>
+  <button class="tess-btn tess-btn--lg tess-btn--pill">To, bo tròn</button>
+  <button class="tess-btn is-busy">Đang lưu</button>
+  <button class="tess-btn" disabled>Tắt</button>
+  <button class="tess-icon-btn" aria-label="Tải lại"><tess-icon name="refresh"></tess-icon></button>
+  <button class="tess-icon-btn tess-icon-btn--plain" aria-label="Thêm"><tess-icon name="more"></tess-icon></button>
+</div>
+<button class="tess-btn tess-btn--block">Nút chiếm cả dòng (--block)</button></div><!--/demo-->
+      <div class="dodont"><div class="do"><b><tess-icon name="check-circle"></tess-icon>Nên</b>Ghi động từ cụ thể: “Cấp gói”, “Xoay key”. Nút tải lâu dùng <code>is-busy</code> để chặn bấm lặp.</div><div class="dont"><b><tess-icon name="x-circle"></tess-icon>Không nên</b>Đặt hai nút accent cạnh nhau, hoặc dùng nút đỏ cho hành động không phá huỷ.</div></div>
+    </section>
+
+    <section id="list">
+      <h2><a class="anchor" href="#list">Danh sách</a></h2>
+      <p>Danh sách nhóm kiểu iOS: dòng cao ≥ 52px, đường kẻ thụt vào đúng mép chữ. Một dòng có thể là <code>&lt;a&gt;</code>, <code>&lt;button&gt;</code>, <code>&lt;label&gt;</code> hay <code>&lt;div&gt;</code>. Dùng <code>--nav</code> để hiện mũi tên khi dòng mở trang khác, và <code>tess-list--avatars</code> khi dòng có ảnh đại diện.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><section class="tess-section">
+  <div class="tess-section__head"><h3 class="tess-section__title">Người dùng</h3><button class="tess-btn tess-btn--ghost tess-btn--sm">Xem tất cả</button></div>
+  <ul class="tess-list tess-list--avatars">
+    <li><a class="tess-item tess-item--nav" href="#list">
+      <span class="tess-avatar" style="--tess-avatar-bg:#e8590c">LA</span>
+      <span class="tess-item__main"><span class="tess-item__title">Lan Anh <span class="tess-badge tess-badge--accent">Pro</span></span><span class="tess-item__sub">lan.anh@example.com</span></span>
+      <span class="tess-item__end">72%</span></a></li>
+    <li><a class="tess-item tess-item--nav" href="#list">
+      <span class="tess-avatar" style="--tess-avatar-bg:#1c7ed6">QH</span>
+      <span class="tess-item__main"><span class="tess-item__title">Quốc Huy</span><span class="tess-item__sub">quoc.huy@example.com</span></span>
+      <span class="tess-item__end">8%</span></a></li>
+  </ul>
+</section>
+<section class="tess-section">
+  <div class="tess-section__head"><h3 class="tess-section__title">Cài đặt</h3></div>
+  <div class="tess-list">
+    <label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Gói mặc định</span><span class="tess-item__sub">Áp cho người chưa có gói</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label>
+    <div class="tess-item"><span class="tess-item__title">Giá (đ)</span><input class="tess-inline-input" inputmode="numeric" value="99000"></div>
+    <div class="tess-item"><span class="tess-item__title">Chu kỳ</span><select class="tess-inline-input"><option>tháng</option><option>năm</option></select></div>
+    <button class="tess-item tess-item--accent"><tess-icon name="plus"></tess-icon>Thêm quyền lợi</button>
+    <button class="tess-item tess-item--danger">Xoá gói</button>
+  </div>
+  <p class="tess-section__note">Dòng có ô nhập bên phải dùng <code>tess-inline-input</code>.</p>
+</section></div><!--/demo-->
+    </section>
+
+    <section id="card">
+      <h2><a class="anchor" href="#card">Thẻ & số liệu</a></h2>
+      <p><code>tess-stats</code> tự chia cột theo bề rộng màn hình. Số dùng chữ số đều nhau (tabular) để không nhảy khi cập nhật. Muốn một dải số liệu nằm trong thẻ thì dùng <code>tess-stat-row</code> với <code>--plain</code>.</p>
+      <div class="demo"><div class="tess-stats">
+  <div class="tess-stat"><div class="tess-stat__label">Token AI hôm nay</div><div class="tess-stat__value">2,4M</div><div class="tess-stat__sub">31 người dùng</div></div>
+  <div class="tess-stat"><div class="tess-stat__label">Tháng này</div><div class="tess-stat__value">58M</div><div class="tess-stat__sub">142 người dùng</div></div>
+  <div class="tess-stat"><div class="tess-stat__label">Gói trả phí</div><div class="tess-stat__value">38</div><div class="tess-stat__sub">Pro 30 · Team 8</div></div>
+</div>
+<article class="tess-card">
+  <div class="tess-card__head"><div class="tess-card__title">Máy chủ chính</div><span class="tess-badge tess-badge--ok">Online</span></div>
+  <div class="tess-card__body">CPU 23% · RAM 61% · chạy 12 ngày</div>
+  <div class="tess-stat-row" style="border-top:1px solid var(--tess-color-line)">
+    <div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Web sống</div><div class="tess-stat__value">15/15</div></div>
+    <div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Container</div><div class="tess-stat__value">23</div></div>
+    <div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Smoke</div><div class="tess-stat__value">18/18</div></div>
+  </div>
+</article></div><!--/demo-->
+    </section>
+
+    <section id="field">
+      <h2><a class="anchor" href="#field">Ô nhập</a></h2>
+      <p>Cỡ chữ ô nhập luôn ≥ 16px để iPhone không tự phóng to. Báo lỗi bằng <code>aria-invalid="true"</code> kèm <code>tess-field__error</code> ngay dưới ô. Không dùng placeholder thay cho nhãn.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><label class="tess-field">
+  <span class="tess-field__label">Tên gói</span>
+  <input class="tess-input" placeholder="Pro" value="Pro">
+  <span class="tess-field__hint">Hiện cho người dùng thấy</span>
+</label>
+<label class="tess-field">
+  <span class="tess-field__label">Mã gói</span>
+  <input class="tess-input" value="pro plan" aria-invalid="true">
+  <span class="tess-field__error">Chỉ chữ thường, số và gạch ngang</span>
+</label>
+<label class="tess-field">
+  <span class="tess-field__label">Chu kỳ</span>
+  <select class="tess-select"><option>Hằng tháng</option><option>Hằng năm</option><option>Trọn đời</option></select>
+</label>
+<label class="tess-search"><input class="tess-input" type="search" placeholder="Tên hoặc email"></label>
+<label class="tess-field">
+  <span class="tess-field__label">Ghi chú</span>
+  <textarea class="tess-textarea" placeholder="Lý do cấp ngoại lệ…"></textarea>
+</label></div><!--/demo-->
+    </section>
+
+    <section id="switch">
+      <h2><a class="anchor" href="#switch">Công tắc & ô chọn</a></h2>
+      <p>Công tắc dùng cho bật/tắt có hiệu lực ngay. Ô chọn dùng khi người dùng chọn rồi mới bấm lưu. Cả hai là <code>&lt;input&gt;</code> gốc nên dùng được với bàn phím và trình đọc màn hình.</p>
+      <div class="demo" data-center><div class="tess-cluster" style="gap:20px">
+  <input class="tess-switch" type="checkbox" role="switch" aria-label="Thông báo" checked>
+  <input class="tess-switch" type="checkbox" role="switch" aria-label="Chế độ tối">
+  <input class="tess-switch" type="checkbox" role="switch" aria-label="Khoá" disabled>
+  <input class="tess-check" type="checkbox" aria-label="Chọn" checked>
+  <input class="tess-check" type="checkbox" aria-label="Chọn">
+  <input class="tess-check" type="radio" name="r" aria-label="Một" checked>
+  <input class="tess-check" type="radio" name="r" aria-label="Hai">
+</div></div><!--/demo-->
+    </section>
+
+    <section id="segmented">
+      <h2><a class="anchor" href="#segmented">Segmented</a></h2>
+      <p>Chọn 1 trong 2–5 lựa chọn ngắn, có hiệu lực ngay (lọc, đổi khoảng thời gian). <code>&lt;tess-segmented&gt;</code> tự quản <code>aria-pressed</code>, hỗ trợ phím ← →, phát sự kiện <code>change</code>. Muốn tự quản lý thì dùng class <code>tess-seg</code>.</p>
+      <div class="demo" data-center><tess-segmented value="24h" onchange="Tessera.toast('Chọn: ' + event.detail.value)">
+  <button value="24h">24 giờ</button>
+  <button value="7d">7 ngày</button>
+  <button value="30d">30 ngày</button>
+</tess-segmented>
+<tess-segmented block value="quota" style="max-width:420px">
+  <button value="quota">Hạn mức kỳ</button>
+  <button value="limit">Giới hạn</button>
+  <button value="bool">Bật/tắt</button>
+</tess-segmented></div><!--/demo-->
+    </section>
+
+    <section id="badge">
+      <h2><a class="anchor" href="#badge">Huy hiệu & trạng thái</a></h2>
+      <p>Sắc thái dùng chung cho mọi thành phần: <code>--ok</code>, <code>--warn</code>, <code>--bad</code>, <code>--info</code>, <code>--accent</code>. Chấm trạng thái có quầng nhạt để vẫn thấy rõ khi màn hình nhỏ. Thêm <code>--pulse</code> khi đang có sự cố.</p>
+      <div class="demo" data-center><div class="tess-cluster">
+  <span class="tess-badge tess-badge--ok"><span class="tess-dot"></span>Đang chạy</span>
+  <span class="tess-badge tess-badge--warn">Sắp hết hạn</span>
+  <span class="tess-badge tess-badge--bad">Lỗi</span>
+  <span class="tess-badge tess-badge--info">Mới</span>
+  <span class="tess-badge tess-badge--accent">Pro</span>
+  <span class="tess-badge tess-badge--neutral">mặc định</span>
+  <span class="tess-badge tess-badge--bad tess-badge--solid">3</span>
+</div>
+<div class="tess-cluster" style="gap:18px">
+  <span class="tess-dot tess-dot--ok"></span>
+  <span class="tess-dot tess-dot--warn"></span>
+  <span class="tess-dot tess-dot--bad tess-dot--pulse"></span>
+  <span class="tess-dot tess-dot--idle"></span>
+</div></div><!--/demo-->
+    </section>
+
+    <section id="meter">
+      <h2><a class="anchor" href="#meter">Thanh đo & biểu đồ cột</a></h2>
+      <p>Thanh đo chỉ cần một thẻ và biến <code>--value</code>. Đổi màu khi gần đầy (≥ 80% → <code>--warn</code>, 100% → <code>--bad</code>). Biểu đồ cột nhỏ hợp với xu hướng 7–30 ngày. Cột cuối (hôm nay) đậm hơn.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><div class="tess-meter" style="--value:42%"></div>
+<div class="tess-meter tess-meter--warn" style="--value:86%"></div>
+<div class="tess-meter tess-meter--bad tess-meter--lg" style="--value:100%"></div>
+<div>
+  <div class="tess-bars"><i style="--value:20%"></i><i style="--value:44%"></i><i style="--value:38%"></i><i style="--value:62%"></i><i style="--value:51%"></i><i style="--value:70%"></i><i style="--value:58%"></i><i style="--value:88%"></i><i style="--value:64%"></i><i style="--value:96%"></i></div>
+  <div class="tess-axis"><span>05/12</span><span>cao nhất 3,1M</span><span>Hôm nay</span></div>
+</div></div><!--/demo-->
+    </section>
+
+    <section id="banner">
+      <h2><a class="anchor" href="#banner">Thông báo trong trang</a></h2>
+      <p>Dùng cho trạng thái kéo dài: mất mạng, dữ liệu cũ, phiên hết hạn. Thông báo thoáng qua thì dùng <a class="tess-link" href="#toast">toast</a>.</p>
+      <div class="demo"><div class="tess-banner tess-banner--warn" role="status">
+  <tess-icon name="alert-circle"></tess-icon>
+  <div class="tess-banner__main"><div class="tess-banner__title">Không tải được số liệu mới</div>Đang hiện bản cũ lúc 14:05.</div>
+  <button class="tess-btn tess-btn--sm tess-btn--secondary">Thử lại</button>
+</div>
+<div class="tess-banner tess-banner--bad"><tess-icon name="x-circle"></tess-icon><div class="tess-banner__main">Phiên đăng nhập hết hạn.</div></div>
+<div class="tess-banner"><tess-icon name="info"></tess-icon><div class="tess-banner__main">Ngoại lệ đè lên gói, áp cho riêng người này.</div></div></div><!--/demo-->
+    </section>
+
+    <section id="empty">
+      <h2><a class="anchor" href="#empty">Trống & đang tải</a></h2>
+      <p>Trạng thái trống luôn nói <strong>vì sao trống</strong> và <strong>làm gì tiếp</strong>. Đang tải thì dùng khung chờ có hình dạng giống nội dung thật, không dùng vòng quay toàn màn.</p>
+      <div class="demo"><div class="tess-card"><div class="tess-empty">
+  <div class="tess-empty__icon"><tess-icon name="users"></tess-icon></div>
+  <div class="tess-empty__title">Chưa có người dùng</div>
+  <div class="tess-empty__text">Người dùng hiện ra khi họ dùng app, có gói hoặc có ngoại lệ.</div>
+  <button class="tess-btn tess-btn--tinted tess-btn--sm"><tess-icon name="search"></tess-icon>Tìm trong hub</button>
+</div></div>
+<div class="tess-stack tess-stack--tight">
+  <span class="tess-skeleton" style="height:72px;border-radius:16px"></span>
+  <span class="tess-skeleton" style="width:60%"></span>
+  <span class="tess-skeleton" style="width:40%"></span>
+</div>
+<div class="tess-cluster"><span class="tess-spinner"></span><span class="tess-small">Đang đồng bộ…</span></div></div><!--/demo-->
+    </section>
+
+    <section id="avatar">
+      <h2><a class="anchor" href="#avatar">Ảnh đại diện</a></h2>
+      <p>Chữ cái đầu trên nền màu ổn định theo người dùng. <code>Tessera.avatar(tên, { seed: id })</code> sinh sẵn HTML (đã escape).</p>
+      <div class="demo" data-center><div class="tess-cluster" style="gap:14px">
+  <span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#9c36b5">TN</span>
+  <span class="tess-avatar" style="--tess-avatar-bg:#0c8599">HV</span>
+  <span class="tess-avatar tess-avatar--lg" style="--tess-avatar-bg:#e67700">MQ</span>
+</div></div><!--/demo-->
+    </section>
+
+    <section id="tiles">
+      <h2><a class="anchor" href="#tiles">Ô chức năng</a></h2>
+      <p>Lưới lối tắt tới các trang quản trị. Chấm ở góc phải là trạng thái, nhãn góc trái là phạm vi truy cập.</p>
+      <div class="demo"><nav class="tess-tiles">
+  <a class="tess-tile" href="#tiles"><span class="tess-tile__icon"><tess-icon name="card"></tess-icon></span>Billing<span class="tess-dot tess-dot--ok tess-tile__corner"></span></a>
+  <a class="tess-tile" href="#tiles" style="--tone:var(--tess-color-ok)"><span class="tess-tile__icon"><tess-icon name="server"></tess-icon></span>Máy chủ<span class="tess-tile__tag">tailnet</span></a>
+  <a class="tess-tile" href="#tiles" style="--tone:var(--tess-color-warn)"><span class="tess-tile__icon"><tess-icon name="shield"></tess-icon></span>Sao lưu<span class="tess-dot tess-dot--warn tess-tile__corner"></span></a>
+  <a class="tess-tile" href="#tiles" style="--tone:#9c36b5"><span class="tess-tile__icon"><tess-icon name="chat"></tess-icon></span>Trợ lý</a>
+</nav></div><!--/demo-->
+    </section>
+
+    <section id="code">
+      <h2><a class="anchor" href="#code">Mã, phím & khoá bí mật</a></h2>
+      <div class="demo"><p>Chạy <code class="tess-code">bash scripts/release.sh</code> hoặc bấm <kbd class="tess-kbd">⌘</kbd> <kbd class="tess-kbd">K</kbd>.</p>
+<div class="tess-secret">hb_live_4f9c2a7d1e8b6c3f0a5d9e2b7c4f1a8d</div>
+<pre class="tess-pre">--tess-color-accent: light-dark(#4d7c0f, #c8f169);</pre></div><!--/demo-->
+      <p><code>tess-secret</code> chọn cả chuỗi chỉ bằng một chạm, dùng khi hiện khoá API đúng một lần.</p>
+    </section>
+
+    <section id="sheet">
+      <h2><a class="anchor" href="#sheet">Sheet</a></h2>
+      <p>Trên điện thoại sheet trượt từ dưới lên, <strong>kéo xuống để đóng</strong>, tự né bàn phím (bám <code>visualViewport</code>). Trên màn rộng nó thành thẻ giữa màn. Sheet dựng trên <code>&lt;dialog&gt;</code> gốc nên có sẵn Esc, khoá nền, giữ focus và không cuộn trang phía sau.</p>
+      <div class="demo" data-center><button class="tess-btn" data-tess-open="demo-sheet">Mở sheet (khai báo)</button>
+<tess-sheet id="demo-sheet" heading="Gói Pro">
+  <div class="tess-stack">
+    <div class="tess-list">
+      <div class="tess-item"><span class="tess-item__title">Tên</span><input class="tess-inline-input" value="Pro"></div>
+      <label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Đang bán</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label>
+    </div>
+    <button class="tess-btn tess-btn--block" onclick="this.closest('tess-sheet').close(); Tessera.toast('Đã lưu gói', { tone: 'ok' })">Lưu</button>
+  </div>
+  <button class="tess-btn tess-btn--ghost" slot="actions" onclick="this.closest('tess-sheet').close()">Xong</button>
+</tess-sheet>
+<button class="tess-btn tess-btn--secondary" onclick="Tessera.sheet({
+  title: 'Người dùng',
+  content: '<div class=&quot;tess-empty&quot;>' + Tessera.avatar('Lan Anh', { size: 'lg' }) + '<div class=&quot;tess-empty__title&quot;>Lan Anh</div><div class=&quot;tess-empty__text&quot;>lan.anh@example.com</div></div>',
+  actions: [{ label: 'Sửa', onClick: (s) => { s.close(); Tessera.toast('Mở trang sửa'); } }]
+})">Mở sheet (JavaScript)</button></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>API</th><th>Mô tả</th></tr></thead><tbody>
+        <tr><td>Tessera.sheet(opts)</td><td>Mở sheet mới và trả về đối tượng Sheet. <code>opts</code>: <code>title</code>, <code>content</code> (Node hoặc HTML), <code>actions</code> (mảng <code>{label, onClick}</code> hoặc Node), <code>closeLabel</code>, <code>dismissible</code>, <code>onClose</code>.</td></tr>
+        <tr><td>s.setContent(x) · s.setTitle(t) · s.setActions(a)</td><td>Đổi nội dung khi sheet đang mở mà không đóng lại.</td></tr>
+        <tr><td>s.close(result) · s.closed</td><td>Đóng sheet có hiệu ứng. <code>s.closed</code> là Promise nhận <code>result</code>.</td></tr>
+        <tr><td>&lt;tess-sheet heading open persistent&gt;</td><td>Cách khai báo. Phần tử con <code>slot="actions"</code> nằm góc phải. <code>persistent</code> thì không đóng được bằng cách chạm ra ngoài hoặc bấm Esc.</td></tr>
+        <tr><td>[data-tess-open="id"]</td><td>Bấm vào là mở <code>&lt;tess-sheet id&gt;</code>.</td></tr>
+        <tr><td>sự kiện tess-open / tess-close</td><td>Phát trên phần tử <code>&lt;dialog&gt;</code> và nổi lên các phần tử cha.</td></tr>
+      </tbody></table></div>
+      <div class="dodont"><div class="do"><b><tess-icon name="check-circle"></tess-icon>Nên</b>Dùng cho xem/sửa chi tiết một mục mà không rời danh sách. Escape dữ liệu người dùng bằng <code>Tessera.esc()</code> khi ghép chuỗi HTML.</div><div class="dont"><b><tess-icon name="x-circle"></tess-icon>Không nên</b>Mở sheet chồng sheet nhiều tầng, hoặc nhét cả một quy trình 5 bước vào sheet.</div></div>
+    </section>
+
+    <section id="dialog">
+      <h2><a class="anchor" href="#dialog">Hộp thoại</a></h2>
+      <p>Thay <code>confirm()</code>, <code>prompt()</code>, <code>alert()</code> của trình duyệt: đẹp, có hiệu ứng, kiểm tra dữ liệu ngay trong hộp, và không chặn luồng chạy. Mỗi hàm trả về Promise.</p>
+      <div class="demo" data-center><div class="tess-cluster">
+  <button class="tess-btn tess-btn--danger-soft" onclick="Tessera.confirm({ title: 'Huỷ gói đang chạy?', text: 'Người này về gói miễn phí ngay.', confirmLabel: 'Huỷ gói', tone: 'danger' }).then((ok) => ok && Tessera.toast('Đã huỷ gói', { tone: 'ok' }))">confirm</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.prompt({ title: 'Hạn mức riêng', label: 'Token mỗi ngày', value: '2M', inputmode: 'numeric', hint: 'Ví dụ 2000000 hoặc 2M', validate: (v) => /^[\d.,]+\s*[kmb]?$/i.test(v.trim()) ? '' : 'Số không hợp lệ' }).then((v) => v && Tessera.toast('Đặt: ' + v))">prompt</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.choose({ title: 'Áp hạn mức cho', options: [{ label: 'Mỗi ngày', value: 'day' }, { label: 'Mỗi tháng', value: 'month' }] }).then((v) => v && Tessera.toast('Chọn: ' + v))">choose</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.alert({ title: 'Đã xoay key', text: 'Key cũ hết hiệu lực ngay.', tone: 'ok' })">alert</button>
+</div></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>Hàm</th><th>Trả về</th></tr></thead><tbody>
+        <tr><td>Tessera.confirm(opts)</td><td><code>true</code> hoặc <code>false</code>. <code>opts</code>: <code>title</code>, <code>text</code>, <code>confirmLabel</code>, <code>cancelLabel</code>, <code>tone</code> (<code>danger</code>/<code>warn</code>/<code>ok</code>/<code>info</code>).</td></tr>
+        <tr><td>Tessera.prompt(opts)</td><td>Chuỗi người dùng nhập, hoặc <code>null</code> nếu huỷ. Thêm <code>label</code>, <code>value</code>, <code>placeholder</code>, <code>type</code>, <code>inputmode</code>, <code>hint</code>, <code>required</code>, <code>validate(v)</code>: trả về chuỗi lỗi nếu sai.</td></tr>
+        <tr><td>Tessera.choose(opts)</td><td><code>value</code> của lựa chọn, hoặc <code>null</code>. <code>options: [{label, value, tone}]</code>.</td></tr>
+        <tr><td>Tessera.alert(opts)</td><td><code>true</code> khi người dùng đóng hộp.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="toast">
+      <h2><a class="anchor" href="#toast">Toast</a></h2>
+      <p>Thông báo ngắn tự tắt sau 2,4 giây (rê chuột vào thì dừng). Toast hiện ở trên cùng giữa màn, nên không che thanh tab hay bàn phím, và vẫn thấy được khi sheet đang mở. Tối đa 3 cái cùng lúc.</p>
+      <div class="demo" data-center><div class="tess-cluster">
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.toast('Đã lưu gói', { tone: 'ok' })">Thành công</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.toast('Lỗi: mất kết nối', { tone: 'bad' })">Lỗi</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.toast('Đã xoá ngoại lệ', { action: { label: 'Hoàn tác', onClick: () => Tessera.toast('Đã khôi phục') } })">Có hoàn tác</button>
+</div></div><!--/demo-->
+    </section>
+
+    <section id="copy">
+      <h2><a class="anchor" href="#copy">Copy</a></h2>
+      <p>Phần tử nào có <code>data-tess-copy</code> thì bấm vào là copy, kèm toast xác nhận. Gọi trực tiếp: <code>Tessera.copy(text, nhãn)</code>.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><ul class="tess-list">
+  <li><button class="tess-item" data-tess-copy="ssh root@203.0.113.10" data-tess-copy-label="lệnh SSH">
+    <span class="tess-item__main"><span class="tess-item__title">SSH máy chủ</span><span class="tess-item__sub tess-mono">ssh root@203.0.113.10</span></span>
+    <span class="tess-item__end"><tess-icon name="copy"></tess-icon></span></button></li>
+</ul></div><!--/demo-->
+    </section>
+
+    <section id="icon">
+      <h2><a class="anchor" href="#icon">Icon</a></h2>
+      <p>Lưới 24, nét 2px, đầu tròn. Icon ăn theo màu chữ và cỡ của phần tử chứa nó. Bấm vào một icon để copy mã. Cần icon mới thì thêm một dòng vào <code>src/js/icons.js</code>.</p>
+      {{tokens:icons}}
+```html
+<tess-icon name="refresh"></tess-icon>             <!-- trang trí: tự aria-hidden -->
+<tess-icon name="alert" label="Cảnh báo"></tess-icon> <!-- có nghĩa: đặt label -->
+```
+```js
+el.innerHTML = Tessera.icon("check");               // chuỗi <svg> cho code ghép HTML
+```
+    </section>
+  </div>
+</div>
