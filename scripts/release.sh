@@ -18,7 +18,7 @@ link() { # link <major> <bản>: đổi symlink nguyên tử
   ln -sfn "releases/$2" "$WWW/.v$1.tmp" && mv -T "$WWW/.v$1.tmp" "$WWW/v$1"
 }
 smoke() {
-  local v; v="$(curl -fsS "$SMOKE/v$1/tessera.css" | head -c 120)" || die "smoke: không tải được $SMOKE/v$1/tessera.css"
+  local v; v="$(curl -fsS "$SMOKE/v$1/tessera.css")" || die "smoke: không tải được $SMOKE/v$1/tessera.css"; v="${v:0:120}"
   [[ "$v" == *"Tessera $2 "* ]] || die "smoke: /v$1/ đang trả bản khác $2: $v"
   curl -fsS -o /dev/null "$SMOKE/v$1/tessera.js" && curl -fsS -o /dev/null "$SMOKE/v$1/fonts/be-vietnam-pro-400-vietnamese.woff2" || die "smoke: thiếu js/font"
   echo "  ✓ /v$1/ → $2"
