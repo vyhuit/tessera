@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Build Tessera → dist/  (không phụ thuộc gì ngoài Node ≥ 20)
-//   dist/tessera.css   token + reset + nền + thành phần (cascade layers)
-//   dist/tessera.js    Web Components + API window.Tessera (script thường, chạy cả <script defer> lẫn import)
-//   dist/tokens.css    chỉ token (cho app chỉ muốn tầng 1)
-//   dist/tokens.json   token gốc (DTCG)
+// Build Tessera → dist/  (no dependencies beyond Node ≥ 20)
+//   dist/tessera.css   tokens + reset + base + components (cascade layers)
+//   dist/tessera.js    Web Components + window.Tessera API (classic script; works with <script defer> and import)
+//   dist/tokens.css    tokens only (for apps that want just tier 1)
+//   dist/tokens.json   source tokens (DTCG)
 //   dist/fonts/        Be Vietnam Pro (OFL)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -37,7 +37,7 @@ for (const [name, v] of flat) {
   else if (isColorPair(name, v)) plain.push(`  ${prop}: light-dark(${v.light}, ${v.dark});`);
   else { light.push(`  ${prop}: ${v.light};`); dark.push(`  ${prop}: ${v.dark};`); }
 }
-// light-dark() chỉ nhận màu → bóng đổ (shadow) đổi theo selector
+// light-dark() only accepts colours → shadows switch via selectors
 const tokensCss = `@layer tessera.tokens {
 :root, :host {
 ${plain.join("\n")}
@@ -63,12 +63,12 @@ const cssParts = ["base.css", "layout.css", "components.css", "chrome.css", "ove
 const fonts = readFileSync(src("fonts/fonts.css"), "utf8");
 const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
 
-// ── gom JS (thứ tự = phụ thuộc) ─────────────────────────────
+// ── bundle JS (order = dependencies) ─────────────────────────
 const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "dialog.js", "controls.js", "index.js"];
 const js = banner("JS") + `(() => {
 "use strict";
 const VERSION = ${JSON.stringify(VERSION)};
-if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] đã nạp " + window.Tessera.version + ", bỏ qua bản " + VERSION); return; }
+if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 ${jsOrder.map((f) => `// ─── ${f} ───\n` + readFileSync(src("js/" + f), "utf8")).join("\n")}
 })();
 `;

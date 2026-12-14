@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Xem thử catalog ở máy: node scripts/serve.mjs [cổng]  → http://localhost:4173
+// Preview the catalog locally: node scripts/serve.mjs [port]  → http://localhost:4173
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=
 createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   let f = join(root, p);
-  try { if ((await stat(f)).isDirectory()) f = join(f, "index.html"); } catch { /* thử tiếp */ }
+  try { if ((await stat(f)).isDirectory()) f = join(f, "index.html"); } catch { /* fall through */ }
   try {
     const body = await readFile(f);
     res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "no-store" });

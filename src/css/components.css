@@ -1,6 +1,6 @@
-/* ── Thành phần nền (CSS thuần — dùng được không cần JS) ───────────
-   Sắc thái (tone) dùng chung: class --ok/--warn/--bad/--info/--accent đặt biến --tone,
-   nền nhạt tự trộn từ --tone. App muốn màu khác chỉ cần đặt style="--tone: …". */
+/* ── Core components (pure CSS — work without JS) ──────────────
+   Shared tones: the --ok/--warn/--bad/--info/--accent modifiers set the --tone variable,
+   tinted backgrounds are mixed from --tone. For another colour just set style="--tone: …". */
 @layer tessera.components {
   .tess-tone-ok, [class*="tess-"][class*="--ok"] { --tone: var(--tess-color-ok); }
   .tess-tone-warn, [class*="tess-"][class*="--warn"] { --tone: var(--tess-color-warn); }
@@ -8,7 +8,7 @@
   .tess-tone-info, [class*="tess-"][class*="--info"] { --tone: var(--tess-color-info); }
   .tess-tone-accent, [class*="tess-"][class*="--accent"] { --tone: var(--tess-color-accent); }
 
-  /* ── Thẻ ── */
+  /* ── Card ── */
   .tess-card {
     background: var(--tess-color-surface); border-radius: var(--tess-radius-lg);
     box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
@@ -22,8 +22,8 @@
   a.tess-card, button.tess-card { display: block; text-align: inherit; border: 0; color: inherit; transition: transform var(--tess-motion-fast) var(--tess-motion-ease), box-shadow var(--tess-motion-base); }
   a.tess-card:active, button.tess-card:active { transform: scale(.985); }
 
-  /* ── Danh sách nhóm (inset grouped) ──
-     <ul class="tess-list"><li><a class="tess-item">…</a></li></ul>  hoặc  <div class="tess-list"><button class="tess-item">…</button></div> */
+  /* ── Inset grouped list ──
+     <ul class="tess-list"><li><a class="tess-item">…</a></li></ul>  or  <div class="tess-list"><button class="tess-item">…</button></div> */
   .tess-list { background: var(--tess-color-surface); border-radius: var(--tess-radius-lg); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); overflow: hidden; min-width: 0; margin: 0; padding: 0; list-style: none; }
   .tess-list > * { position: relative; }
   .tess-list > * + *::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; left: var(--tess-item-inset, var(--tess-space-4)); border-top: 1px solid var(--tess-color-line); pointer-events: none; }
@@ -54,7 +54,7 @@
   .tess-item--accent { color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); }
   .tess-item--accent .tess-item__title, .tess-item--danger .tess-item__title { font-weight: inherit; }
 
-  /* ── Nút ── */
+  /* ── Buttons ── */
   .tess-btn {
     --btn-bg: var(--tess-color-accent); --btn-ink: var(--tess-color-accent-ink);
     display: inline-flex; align-items: center; justify-content: center; gap: var(--tess-space-2);
@@ -93,7 +93,7 @@
   .tess-icon-btn--sm { width: 32px; height: 32px; }
   .tess-icon-btn.is-spinning > * { animation: tess-spin .8s linear infinite; }
 
-  /* ── Ô nhập ── */
+  /* ── Inputs ── */
   .tess-field { display: grid; gap: 6px; min-width: 0; }
   .tess-field__label { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-medium); color: var(--tess-color-ink-2); }
   .tess-field__hint { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); }
@@ -101,7 +101,7 @@
   .tess-input, .tess-select, .tess-textarea {
     width: 100%; min-height: var(--tess-size-control); padding: 0 var(--tess-space-3);
     background: var(--tess-color-surface); color: var(--tess-color-ink); border: 1px solid var(--tess-color-line-strong); border-radius: var(--tess-radius-md);
-    font-size: max(16px, var(--tess-text-md)); /* < 16px thì iOS tự phóng to */
+    font-size: max(16px, var(--tess-text-md)); /* below 16px iOS zooms in on focus */
     transition: border-color var(--tess-motion-fast), box-shadow var(--tess-motion-fast); outline: none; -webkit-appearance: none; appearance: none;
   }
   .tess-input::placeholder, .tess-textarea::placeholder { color: var(--tess-color-ink-3); }
@@ -122,13 +122,13 @@
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  /* Ô nhập nằm trong một dòng danh sách (kiểu Cài đặt iOS): nhãn trái, giá trị phải */
+  /* Input inside a list row (iOS Settings style): label left, value right */
   .tess-inline-input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; text-align: right; font-size: max(16px, var(--tess-text-md)); color: var(--tess-color-ink-2); padding: 6px 0; -webkit-appearance: none; appearance: none; }
   .tess-inline-input:focus { color: var(--tess-color-ink); }
   .tess-inline-input::placeholder { color: var(--tess-color-ink-3); }
   select.tess-inline-input { cursor: pointer; text-align-last: right; padding-right: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c6c74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center / 14px; }
 
-  /* Công tắc: <input type="checkbox" role="switch" class="tess-switch"> */
+  /* Switch: <input type="checkbox" role="switch" class="tess-switch"> */
   .tess-switch {
     -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; cursor: pointer;
     border-radius: var(--tess-radius-full); background: var(--tess-color-surface-3); transition: background-color var(--tess-motion-base) var(--tess-motion-ease);
@@ -143,7 +143,7 @@
   .tess-switch:checked:active::before { transform: translateX(16px); }
   .tess-switch:disabled { opacity: .45; cursor: default; }
 
-  /* Ô chọn */
+  /* Select */
   .tess-check {
     -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0; cursor: pointer; display: inline-grid; place-items: center;
     border-radius: 7px; border: 1.5px solid var(--tess-color-line-strong); background: var(--tess-color-surface); transition: background-color var(--tess-motion-fast), border-color var(--tess-motion-fast);
@@ -155,7 +155,7 @@
   .tess-check:checked { background: var(--tess-color-accent); border-color: var(--tess-color-accent); }
   .tess-check:checked::before { scale: 1; }
 
-  /* Chọn đoạn (segmented): <div class="tess-seg" role="group"><button aria-pressed="true">…  — hoặc <tess-segmented> */
+  /* Segmented control: <div class="tess-seg" role="group"><button aria-pressed="true">…  — or <tess-segmented> */
   .tess-seg, tess-segmented {
     display: inline-flex; gap: 2px; padding: 3px; max-width: 100%; border-radius: var(--tess-radius-md);
     background: var(--tess-color-surface-2); box-shadow: inset 0 0 0 1px var(--tess-color-line);
@@ -171,7 +171,7 @@
   .tess-seg--block, tess-segmented[block] { display: flex; width: 100%; }
   .tess-seg--block > button, tess-segmented[block] > button { flex: 1 1 0; }
 
-  /* ── Huy hiệu, chấm trạng thái ── */
+  /* ── Badges, status dots ── */
   .tess-badge {
     --tone: var(--tess-color-ink-2);
     display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; min-height: 22px; border-radius: var(--tess-radius-full); vertical-align: middle;
@@ -186,12 +186,12 @@
   .tess-dot--idle { box-shadow: none; opacity: .6; }
   .tess-dot--pulse { animation: tess-pulse 1.8s var(--tess-motion-ease) infinite; }
 
-  /* ── Thanh đo: <div class="tess-meter tess-meter--warn" style="--value: 72%"></div> ── */
+  /* ── Meter: <div class="tess-meter tess-meter--warn" style="--value: 72%"></div> ── */
   .tess-meter { --tone: var(--tess-color-accent); position: relative; height: 6px; border-radius: var(--tess-radius-full); background: var(--tess-color-surface-2); overflow: hidden; }
   .tess-meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: clamp(2px, var(--value, 0%), 100%); border-radius: inherit; background: var(--tone); transition: width var(--tess-motion-slow) var(--tess-motion-ease); }
   .tess-meter--lg { height: 10px; }
 
-  /* ── Số liệu (KPI) ── */
+  /* ── Stats (KPI) ── */
   .tess-stats { display: grid; gap: var(--tess-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
   .tess-stat { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 14px var(--tess-space-4); background: var(--tess-color-surface); border-radius: var(--tess-radius-lg); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); }
   .tess-stat__label { font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); font-weight: var(--tess-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -201,7 +201,7 @@
   .tess-stat-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .tess-stat-row > .tess-stat + .tess-stat { border-left: 1px solid var(--tess-color-line); }
 
-  /* ── Thông báo trong trang ── */
+  /* ── Inline banner ── */
   .tess-banner {
     --tone: var(--tess-color-info);
     display: flex; align-items: flex-start; gap: var(--tess-space-3); padding: var(--tess-space-3) var(--tess-space-4); border-radius: var(--tess-radius-md);
@@ -213,7 +213,7 @@
   .tess-banner__title { font-weight: var(--tess-weight-semibold); }
   .tess-banner > .tess-btn { align-self: center; }
 
-  /* ── Trạng thái trống ── */
+  /* ── Empty state ── */
   .tess-empty { display: grid; justify-items: center; gap: var(--tess-space-2); padding: var(--tess-space-10) var(--tess-space-5); text-align: center; color: var(--tess-color-ink-2); }
   .tess-empty__icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--tess-space-2); border-radius: var(--tess-radius-lg); background: var(--tess-color-surface-2); color: var(--tess-color-ink-3); }
   .tess-empty__icon > * { width: 26px; height: 26px; }
@@ -221,7 +221,7 @@
   .tess-empty__text { font-size: var(--tess-text-sm); max-width: 36ch; color: var(--tess-color-ink-3); }
   .tess-empty .tess-btn { margin-top: var(--tess-space-2); }
 
-  /* ── Khung chờ ── */
+  /* ── Skeleton ── */
   .tess-skeleton {
     display: block; min-height: 16px; border-radius: var(--tess-radius-sm);
     background: linear-gradient(90deg, var(--tess-color-surface-2) 25%, color-mix(in oklab, var(--tess-color-surface-2) 40%, var(--tess-color-surface)) 50%, var(--tess-color-surface-2) 75%) 0 0 / 300% 100%;
@@ -229,7 +229,7 @@
   }
   .tess-spinner { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 2.2px solid color-mix(in oklab, currentColor 25%, transparent); border-top-color: currentColor; animation: tess-spin .7s linear infinite; }
 
-  /* ── Ảnh đại diện ── */
+  /* ── Avatar ── */
   .tess-avatar {
     --size: 40px; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%;
     background: var(--tess-avatar-bg, var(--tess-color-accent)); color: #fff; font-size: calc(var(--size) * .38); font-weight: var(--tess-weight-semibold); letter-spacing: .01em; overflow: hidden; user-select: none;
@@ -239,20 +239,20 @@
   .tess-avatar--lg { --size: 72px; }
   .tess-avatar--xl { --size: 96px; }
 
-  /* ── Mã, phím ── */
+  /* ── Code, keys ── */
   .tess-code { font-family: var(--tess-font-mono); font-size: .88em; padding: 1px 6px; border-radius: var(--tess-radius-xs); background: var(--tess-color-surface-2); overflow-wrap: anywhere; }
   .tess-pre { margin: 0; padding: var(--tess-space-4); overflow-x: auto; border-radius: var(--tess-radius-md); background: var(--tess-color-surface-2); font: 13px/1.6 var(--tess-font-mono); tab-size: 2; }
   .tess-kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; text-align: center; font: var(--tess-weight-semibold) 12px/1.5 var(--tess-font-mono); background: var(--tess-color-surface); box-shadow: inset 0 -1.5px 0 var(--tess-color-line-strong), inset 0 0 0 1px var(--tess-color-line-strong); }
   .tess-secret { display: block; padding: var(--tess-space-3); border-radius: var(--tess-radius-md); background: color-mix(in oklab, var(--tess-color-accent) 10%, transparent); font: 13px/1.5 var(--tess-font-mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 
-  /* ── Biểu đồ cột nhỏ: <div class="tess-bars"><i style="--value:40%"></i>… ── */
+  /* ── Mini bar chart: <div class="tess-bars"><i style="--value:40%"></i>… ── */
   .tess-bars { display: flex; align-items: flex-end; gap: 3px; height: 112px; }
   .tess-bars > i { flex: 1; min-width: 0; height: max(2px, var(--value, 0%)); border-radius: 4px 4px 2px 2px; background: var(--tess-bars-color, var(--tess-color-accent)); opacity: .55; transition: opacity var(--tess-motion-fast); }
   .tess-bars > i.is-on, .tess-bars > i:last-child { opacity: 1; }
   @media (hover: hover) { .tess-bars > i:hover { opacity: 1; } }
   .tess-axis { display: flex; justify-content: space-between; gap: var(--tess-space-2); margin-top: 6px; font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); white-space: nowrap; }
 
-  /* ── Ô lưới chức năng (launcher) ── */
+  /* ── Launcher tiles ── */
   .tess-tiles { display: grid; gap: var(--tess-space-2); grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
   .tess-tile {
     position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: var(--tess-space-3) var(--tess-space-2);

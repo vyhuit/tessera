@@ -1,4 +1,4 @@
-// ── Đăng ký + API công khai window.Tessera ──
+// ── Register elements + public API on window.Tessera ──
 const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
 define("tess-icon", TessIcon);
 define("tess-sheet", TessSheet);

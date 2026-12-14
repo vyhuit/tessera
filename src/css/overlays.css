@@ -1,5 +1,5 @@
-/* ── Lớp phủ: sheet, dialog, toast (điều khiển bằng tessera.js) ──
-   Dựng trên <dialog> gốc của trình duyệt: lớp trên cùng, khoá tương tác nền, Esc để đóng, focus đúng chỗ. */
+/* ── Overlays: sheet, dialog, toast (driven by tessera.js) ──
+   Built on the native <dialog>: top layer, inert background, Esc to close, correct focus handling. */
 @layer tessera.components {
   html.tess-locked { overflow: hidden; }
 
@@ -10,7 +10,7 @@
   dialog.tess-sheet::backdrop, dialog.tess-dialog::backdrop { background: var(--tess-color-scrim); opacity: 0; transition: opacity var(--tess-motion-slow) var(--tess-motion-ease); }
   dialog.tess-sheet.is-open::backdrop, dialog.tess-dialog.is-open::backdrop { opacity: 1; }
 
-  /* Sheet: trượt từ dưới lên (điện thoại); thẻ giữa màn (≥ 720px) */
+  /* Sheet: slides up from the bottom (phone); centred card (≥ 720px) */
   dialog.tess-sheet { inset: auto 0 var(--tess-kb, 0px) 0; width: 100%; }
   .tess-sheet__panel {
     display: flex; flex-direction: column; width: 100%; max-width: 640px; margin-inline: auto;
@@ -31,7 +31,7 @@
     flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     padding: var(--tess-space-1) var(--tess-space-4) calc(var(--tess-space-6) + env(safe-area-inset-bottom));
   }
-  /* Trong sheet nền canvas → thẻ/danh sách nổi lên bằng surface (giống bảng iOS) */
+  /* Sheet background is canvas → cards/lists stand out on surface (like iOS sheets) */
   .tess-sheet__body > .tess-stack { gap: var(--tess-space-5); }
 
   @media (min-width: 720px) {
@@ -47,7 +47,7 @@
     .tess-sheet__body { padding-bottom: var(--tess-space-6); }
   }
 
-  /* Dialog (xác nhận / nhập / thông báo) */
+  /* Dialog (confirm / prompt / alert) */
   dialog.tess-dialog { inset: 0; width: 100%; height: 100%; display: none; place-items: center; padding: var(--tess-space-6); }
   dialog.tess-dialog[open] { display: grid; }
   .tess-dialog__panel {
@@ -65,12 +65,12 @@
   .tess-dialog__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--tess-space-2); margin-top: var(--tess-space-5); }
   .tess-dialog__actions--stack { grid-auto-flow: row; }
 
-  /* Toast — trên cùng giữa màn, không che thanh tab / bàn phím */
+  /* Toast — top centre, never covers the tab bar / keyboard */
   .tess-toaster {
     position: fixed; z-index: var(--tess-z-toast); top: calc(env(safe-area-inset-top) + 10px); left: 50%; translate: -50% 0;
     display: grid; justify-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none;
   }
-  /* toaster là popover → nằm ở lớp trên cùng, nổi cả trên sheet/dialog đang mở */
+  /* the toaster is a popover → top layer, above any open sheet/dialog */
   .tess-toaster[popover] { inset: calc(env(safe-area-inset-top) + 10px) auto auto 50%; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; height: auto; }
   .tess-toaster[popover]:not(:popover-open) { display: none; }
   .tess-toast {

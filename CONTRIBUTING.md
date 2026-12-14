@@ -1,31 +1,31 @@
-# Đóng góp cho Tessera
+# Contributing to Tessera
 
-## Luật chơi
+## Ground rules
 
-1. **Token là luật.** CSS trong `src/css/` không ghi cứng màu/cỡ/khoảng cách — chỉ `var(--tess-*)`. `scripts/check.mjs` chặn màu cứng. Cần giá trị mới → thêm token vào `src/tokens/tokens.json` trước.
-2. **Quy tắc hai app.** Một app cần → làm trong app đó (dựng trên token). App thứ hai cần → đưa vào Tessera, tổng quát hoá API. Thành phần thuần nghiệp vụ (biểu đồ riêng, bàn cờ game) không vào lõi.
-3. **Chuẩn mỗi thành phần** (không đủ = chưa xong):
-   - sáng + tối (chỉ dùng token màu), chạy tốt Safari iOS, vùng chạm ≥ 44px, ô nhập ≥ 16px
-   - WCAG 2.1 AA: tương phản, bàn phím, focus thấy được, `aria-*` đúng
-   - chữ hiển thị qua `t()` (`src/js/util.js`) — có cả `vi` và `en`
-   - demo trên catalog (`site/pages/components.html`, khối `<div class="demo">…</div><!--/demo-->`)
-   - ảnh so sánh trong `tests/visual.spec.mjs` (thêm id mục vào `SECTIONS`)
-   - ghi vào `CHANGELOG.md`
-4. **Tiền tố.** Class `tess-<khối>__<phần>--<biến thể>`, phần tử `<tess-…>`, biến `--tess-<nhóm>-<tên>`, sự kiện `tess-…` (riêng `change` cho điều khiển).
-5. **Không phá vỡ trong một major.** Đổi tên/xoá class, đổi hành vi, đổi giá trị trả về = major. Muốn bỏ: đánh dấu *deprecated* (cảnh báo `console.warn` một lần) ít nhất một bản minor, xoá ở major kèm hướng dẫn nâng cấp trong CHANGELOG.
+1. **Tokens are the law.** CSS in `src/css/` never hard-codes colours, sizes or spacing; use only `var(--tess-*)`. `scripts/check.mjs` rejects hard-coded colours. If you need a new value, add a token to `src/tokens/tokens.json` first.
+2. **The two-app rule.** If one app needs something, build it in that app (on top of the tokens). When a second app needs it, move it into Tessera and generalise the API. Purely domain-specific pieces (a bespoke chart, a game board) stay out of the core.
+3. **Every component must meet these standards** (it isn't done until it does):
+   - light + dark (colour tokens only), works well in iOS Safari, touch targets ≥ 44px, inputs ≥ 16px
+   - WCAG 2.1 AA: contrast, keyboard, visible focus, correct `aria-*`
+   - user-facing text goes through `t()` (`src/js/util.js`), with both `en` and `vi` strings
+   - a demo in the catalog (`site/pages/components.html`, inside a `<div class="demo">…</div><!--/demo-->` block)
+   - a visual snapshot in `tests/visual.spec.mjs` (add the section id to `SECTIONS`)
+   - an entry in `CHANGELOG.md`
+4. **Prefixes.** Classes `tess-<block>__<element>--<modifier>`, elements `<tess-…>`, variables `--tess-<group>-<name>`, events `tess-…` (controls use plain `change`).
+5. **No breaking changes within a major.** Renaming/removing a class, changing behaviour or changing a return value is a major change. To remove something: mark it *deprecated* (a one-time `console.warn`) for at least one minor release, then remove it in the next major with an upgrade guide in the CHANGELOG.
 
-## Phiên bản
+## Versioning
 
-| Loại | Khi nào | Đến app |
+| Type | When | Reaches apps |
 |---|---|---|
-| patch `1.0.x` | sửa lỗi hiển thị/hành vi sai | `/v1/` ngay |
-| minor `1.x.0` | thêm thành phần/token/biến thể | `/v1/` ngay |
-| major `x.0.0` | phá vỡ (xem trên) | `/v2/` mới, app tự chuyển |
+| patch `1.0.x` | fixes for wrong rendering/behaviour | `/v1/` immediately |
+| minor `1.x.0` | new components/tokens/variants | `/v1/` immediately |
+| major `x.0.0` | breaking (see above) | new `/v2/`, apps opt in |
 
-## Quy trình
+## Workflow
 
-1. Nhánh mới → sửa `src/` + demo `site/` + test.
-2. `npm test` (trên máy Linux có ảnh gốc) → đổi giao diện có chủ đích thì `npm run test:update` và **xem ảnh mới** trước khi commit.
-3. Tăng `version`, ghi `CHANGELOG.md`, `npm run build`, commit cả `dist/`.
-4. Merge `main` → trên máy chủ `bash scripts/release.sh` → `git push --tags`.
-5. Có sự cố sau phát hành → `bash scripts/release.sh rollback <bản trước>` (mọi app `/v1/` nhận lại ngay), rồi sửa.
+1. New branch → change `src/` + the `site/` demo + tests.
+2. `npm test` (on the Linux machine that holds the baselines) → for an intentional UI change run `npm run test:update` and **review the new snapshots** before committing.
+3. Bump `version`, add a `CHANGELOG.md` entry, `npm run build`, commit `dist/` too.
+4. Merge to `main` → on the server run `bash scripts/release.sh` → `git push --tags`.
+5. If something breaks after a release → `bash scripts/release.sh rollback <previous version>` (every `/v1/` app gets it back immediately), then fix forward.

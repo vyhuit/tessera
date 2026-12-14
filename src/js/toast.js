@@ -1,7 +1,7 @@
-// ── Toast: thông báo ngắn tự tắt ──
-//   Tessera.toast("Đã lưu")  ·  Tessera.toast("Lỗi mạng", { tone: "bad" })
-//   Tessera.toast("Đã xoá", { action: { label: "Hoàn tác", onClick: undo } })
-// Nằm ở lớp trên cùng (popover) nên hiện cả khi sheet/dialog đang mở.
+// ── Toast: short self-dismissing message ──
+//   Tessera.toast("Saved")  ·  Tessera.toast("Network error", { tone: "bad" })
+//   Tessera.toast("Deleted", { action: { label: "Undo", onClick: undo } })
+// Lives in the top layer (popover), so it shows even while a sheet/dialog is open.
 let toaster = null;
 const TOAST_ICON = { ok: "check-circle", bad: "x-circle", warn: "alert-circle", info: "info" };
 
@@ -17,7 +17,7 @@ function ensureToaster() {
 }
 function raise(el) {
   if (!el.popover) return;
-  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* trình duyệt cũ: vẫn hiện dạng fixed */ }
+  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* older browsers: still shown as position: fixed */ }
 }
 
 function toast(message, { tone = "", icon: ic = "", duration = 2400, action = null } = {}) {
@@ -45,7 +45,7 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
     el.classList.remove("is-in");
     await wait(260);
     el.remove();
-    if (!host.children.length && host.popover) { try { host.hidePopover(); } catch { /* bỏ qua */ } }
+    if (!host.children.length && host.popover) { try { host.hidePopover(); } catch { /* ignore */ } }
   }
   return { dismiss };
 }

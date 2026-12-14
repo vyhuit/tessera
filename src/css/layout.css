@@ -1,6 +1,6 @@
-/* ── Bố cục & chữ ─────────────────────────────────────────────── */
+/* ── Layout & type ─────────────────────────────────────────────── */
 @layer tessera.components {
-  /* Trang: lề an toàn tai thỏ, tối đa --tess-size-page */
+  /* Page: notch-safe gutters, max width --tess-size-page */
   .tess-page {
     width: 100%; max-width: var(--tess-size-page); margin-inline: auto;
     padding-inline: max(var(--tess-space-4), env(safe-area-inset-left)) max(var(--tess-space-4), env(safe-area-inset-right));
@@ -24,7 +24,7 @@
     .tess-grid--2 > .tess-span { grid-column: 1 / -1; }
   }
 
-  /* Chữ */
+  /* Type */
   .tess-display { font-size: var(--tess-text-4xl); font-weight: var(--tess-weight-bold); line-height: 1.05; letter-spacing: -.03em; }
   .tess-title { font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.025em; }
   .tess-h1 { font-size: var(--tess-text-2xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.02em; }
@@ -40,11 +40,11 @@
   .tess-link { color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); text-underline-offset: 3px; }
   .tess-link:hover { text-decoration: underline; }
 
-  /* Tiêu đề trang lớn kiểu iOS + hàng hành động */
+  /* Large iOS-style page title + action row */
   .tess-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--tess-space-3); margin: var(--tess-space-2) 0 var(--tess-space-4); }
   .tess-page-head > * { min-width: 0; }
 
-  /* Nhóm có nhãn: <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">… */
+  /* Labelled group: <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">… */
   .tess-section { display: grid; gap: var(--tess-space-2); min-width: 0; }
   .tess-section > * { min-width: 0; }
   .tess-section__head { display: flex; align-items: center; justify-content: space-between; gap: var(--tess-space-3); min-height: 32px; padding-inline: var(--tess-space-1); }

@@ -1,51 +1,51 @@
-<!-- Mẫu UX — Tessera | Các mẫu giao diện ghép sẵn từ thành phần Tessera: khung app có tab, danh sách → chi tiết trong sheet, xác nhận hành động phá huỷ, trạng thái trống/đang tải/lỗi. | patterns -->
+<!-- UX patterns — Tessera | Ready-made screens assembled from Tessera components: app shell with tabs, list → detail in a sheet, confirming destructive actions, and empty/loading/error states. | patterns -->
 <div class="doc">
   <header class="doc-head">
-    <div class="kicker">Mẫu UX</div>
-    <h1>Những màn hình app nào cũng cần.</h1>
-    <p>Thành phần là viên gạch, còn mẫu là cách xếp. Mỗi mẫu dưới đây dựng hoàn toàn bằng class Tessera, chép về là có màn hình chạy được.</p>
+    <div class="kicker">UX patterns</div>
+    <h1>The screens every app needs.</h1>
+    <p>Components are the bricks; patterns are how you lay them. Every pattern below is built entirely from Tessera classes — copy it and you have a working screen.</p>
   </header>
-  <nav class="toc" aria-label="Mục lục"><a href="#shell">Khung app</a><a href="#detail">Danh sách → chi tiết</a><a href="#states">Trống · tải · lỗi</a><a href="#destructive">Hành động phá huỷ</a><a href="#writing">Câu chữ</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#shell">App shell</a><a href="#detail">List → detail</a><a href="#states">Empty · loading · error</a><a href="#destructive">Destructive actions</a><a href="#writing">Writing</a></nav>
   <div class="doc-body">
-    <nav class="toc-chips" aria-label="Mục lục"><a href="#shell">Khung app</a><a href="#detail">Chi tiết</a><a href="#states">Trạng thái</a><a href="#destructive">Phá huỷ</a><a href="#writing">Câu chữ</a></nav>
+    <nav class="toc-chips" aria-label="On this page"><a href="#shell">App shell</a><a href="#detail">Detail</a><a href="#states">States</a><a href="#destructive">Destructive</a><a href="#writing">Writing</a></nav>
 
     <section id="shell">
-      <h2><a class="anchor" href="#shell">Khung app: thanh trên, tiêu đề lớn, thanh tab dưới</a></h2>
-      <p>Điện thoại dùng thanh tab dưới, gồm 3–5 mục, mỗi mục có icon và nhãn. Màn rộng tự chuyển sang tab viên thuốc trên thanh trên, nhờ cặp <code>tess-tabbar--auto</code> và <code>tess-tabs--auto</code>. Thanh trên mờ kính, bám đỉnh, chừa tai thỏ.</p>
+      <h2><a class="anchor" href="#shell">App shell: top bar, large title, bottom tab bar</a></h2>
+      <p>On phones, use a bottom tab bar with 3–5 items, each with an icon and a label. On wide screens it switches to pill tabs in the top bar, thanks to the <code>tess-tabbar--auto</code> / <code>tess-tabs--auto</code> pair. The top bar is frosted glass, sticks to the top and clears the notch.</p>
       <div class="phones">
         <div class="phone-wrap"><div class="phone"><div class="phone__screen">
           <div class="phone__status"><span>9:41</span><i></i><span>●●●</span></div>
           <div class="scroll">
             <header class="tess-appbar"><div class="tess-appbar__in">
-              <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="activity"></tess-icon></span><div><div class="tess-appbar__title">Homelab Ops</div><div class="tess-appbar__sub">Số liệu vừa xong</div></div></div>
-              <span class="tess-spacer"></span><button class="tess-icon-btn" aria-label="Tải lại"><tess-icon name="refresh"></tess-icon></button></div></header>
+              <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="activity"></tess-icon></span><div><div class="tess-appbar__title">Homelab Ops</div><div class="tess-appbar__sub">Updated just now</div></div></div>
+              <span class="tess-spacer"></span><button class="tess-icon-btn" aria-label="Refresh"><tess-icon name="refresh"></tess-icon></button></div></header>
             <div class="tess-page tess-stack">
               <article class="tess-card"><div class="tess-card__body tess-cluster" style="gap:14px;flex-wrap:nowrap">
                 <span style="display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in oklab,var(--tess-color-ok) 14%,transparent);color:var(--tess-color-ok)"><tess-icon name="check" style="width:24px;height:24px"></tess-icon></span>
-                <div><div class="tess-h2">Mọi thứ ổn</div><div class="tess-small">Ổn định 12 ngày 4 giờ</div></div></div>
-                <div class="tess-stat-row" style="border-top:1px solid var(--tess-color-line)"><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Web</div><div class="tess-stat__value" style="font-size:20px">15/15</div></div><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Container</div><div class="tess-stat__value" style="font-size:20px">23</div></div><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Smoke</div><div class="tess-stat__value" style="font-size:20px">18/18</div></div></div></article>
-              <section class="tess-section"><div class="tess-section__head"><h3 class="tess-section__title">Dữ liệu & giám sát</h3></div>
-                <ul class="tess-list"><li class="tess-item"><span class="tess-dot tess-dot--ok"></span><span class="tess-item__main"><span class="tess-item__title">Backup đêm qua</span><span class="tess-item__sub">02:00 · giữ 7 bản</span></span><span class="tess-item__end">12 giờ trước</span></li>
-                <li class="tess-item"><span class="tess-dot tess-dot--warn"></span><span class="tess-item__main"><span class="tess-item__title">Diễn tập khôi phục</span><span class="tess-item__sub">Chủ nhật</span></span><span class="tess-item__end">9 ngày</span></li></ul></section>
+                <div><div class="tess-h2">All systems normal</div><div class="tess-small">Stable for 12 days 4 hours</div></div></div>
+                <div class="tess-stat-row" style="border-top:1px solid var(--tess-color-line)"><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Sites</div><div class="tess-stat__value" style="font-size:20px">15/15</div></div><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Containers</div><div class="tess-stat__value" style="font-size:20px">23</div></div><div class="tess-stat tess-stat--plain"><div class="tess-stat__label">Smoke</div><div class="tess-stat__value" style="font-size:20px">18/18</div></div></div></article>
+              <section class="tess-section"><div class="tess-section__head"><h3 class="tess-section__title">Data & monitoring</h3></div>
+                <ul class="tess-list"><li class="tess-item"><span class="tess-dot tess-dot--ok"></span><span class="tess-item__main"><span class="tess-item__title">Nightly backup</span><span class="tess-item__sub">02:00 · keeps 7 copies</span></span><span class="tess-item__end">12h ago</span></li>
+                <li class="tess-item"><span class="tess-dot tess-dot--warn"></span><span class="tess-item__main"><span class="tess-item__title">Restore drill</span><span class="tess-item__sub">Sundays</span></span><span class="tess-item__end">9 days</span></li></ul></section>
             </div>
           </div>
-          <nav class="tess-tabbar"><a class="tess-tabbar__item" aria-current="page" href="#shell"><tess-icon name="activity"></tess-icon>Tổng quan</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="grid"></tess-icon>Dịch vụ</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="network"></tess-icon>Mạng</a></nav>
-        </div></div><div class="phone-cap"><b>Bảng điều khiển</b><span>Kết luận trước, chi tiết sau</span></div></div>
+          <nav class="tess-tabbar"><a class="tess-tabbar__item" aria-current="page" href="#shell"><tess-icon name="activity"></tess-icon>Overview</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="grid"></tess-icon>Services</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="network"></tess-icon>Network</a></nav>
+        </div></div><div class="phone-cap"><b>Dashboard</b><span>Verdict first, details after</span></div></div>
 
         <div class="phone-wrap"><div class="phone"><div class="phone__screen" style="--tess-color-accent:light-dark(#4d7c0f,#c8f169);--tess-color-accent-ink:light-dark(#fff,#10140b)">
           <div class="phone__status"><span>9:41</span><i></i><span>●●●</span></div>
           <div class="scroll"><div class="tess-page tess-stack">
-            <div class="tess-spread"><button class="tess-btn tess-btn--secondary tess-btn--sm tess-btn--pill">GymBook <tess-icon name="chevron-down"></tess-icon></button><span class="tess-caption">qua tailnet</span></div>
-            <h1 class="tess-title">Người dùng</h1>
-            <label class="tess-search"><input class="tess-input" type="search" placeholder="Tên hoặc email"></label>
+            <div class="tess-spread"><button class="tess-btn tess-btn--secondary tess-btn--sm tess-btn--pill">GymBook <tess-icon name="chevron-down"></tess-icon></button><span class="tess-caption">via tailnet</span></div>
+            <h1 class="tess-title">Users</h1>
+            <label class="tess-search"><input class="tess-input" type="search" placeholder="Name or email"></label>
             <ul class="tess-list tess-list--avatars">
-              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#e8590c">LA</span><span class="tess-item__main"><span class="tess-item__title">Lan Anh <span class="tess-badge tess-badge--accent">Pro</span></span><span class="tess-meter tess-meter--warn" style="--value:84%;margin-top:6px"></span></span><span class="tess-item__end">84%</span></a></li>
-              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#1c7ed6">QH</span><span class="tess-item__main"><span class="tess-item__title">Quốc Huy</span><span class="tess-meter" style="--value:12%;margin-top:6px"></span></span><span class="tess-item__end">12%</span></a></li>
-              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#9c36b5">TN</span><span class="tess-item__main"><span class="tess-item__title">Thảo Nhi</span><span class="tess-item__sub">thao.nhi@example.com</span></span><span class="tess-item__end"><span class="tess-badge tess-badge--info">∞</span></span></a></li>
+              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#e8590c">SC</span><span class="tess-item__main"><span class="tess-item__title">Sarah Chen <span class="tess-badge tess-badge--accent">Pro</span></span><span class="tess-meter tess-meter--warn" style="--value:84%;margin-top:6px"></span></span><span class="tess-item__end">84%</span></a></li>
+              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#1c7ed6">DK</span><span class="tess-item__main"><span class="tess-item__title">David Kim</span><span class="tess-meter" style="--value:12%;margin-top:6px"></span></span><span class="tess-item__end">12%</span></a></li>
+              <li><a class="tess-item tess-item--nav" href="#shell"><span class="tess-avatar" style="--tess-avatar-bg:#9c36b5">EM</span><span class="tess-item__main"><span class="tess-item__title">Emma Moore</span><span class="tess-item__sub">emma.moore@example.com</span></span><span class="tess-item__end"><span class="tess-badge tess-badge--info">∞</span></span></a></li>
             </ul>
           </div></div>
-          <nav class="tess-tabbar"><a class="tess-tabbar__item" href="#shell"><tess-icon name="chart"></tess-icon>Tổng quan</a><a class="tess-tabbar__item" aria-current="page" href="#shell"><tess-icon name="users"></tess-icon>Người dùng</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="card"></tess-icon>Gói</a></nav>
-        </div></div><div class="phone-cap"><b>Danh sách có tìm kiếm</b><span>Tiêu đề lớn kiểu iOS, bản sắc riêng của app</span></div></div>
+          <nav class="tess-tabbar"><a class="tess-tabbar__item" href="#shell"><tess-icon name="chart"></tess-icon>Overview</a><a class="tess-tabbar__item" aria-current="page" href="#shell"><tess-icon name="users"></tess-icon>Users</a><a class="tess-tabbar__item" href="#shell"><tess-icon name="card"></tess-icon>Plans</a></nav>
+        </div></div><div class="phone-cap"><b>Searchable list</b><span>iOS-style large title, the app’s own accent</span></div></div>
       </div>
 ```html
 <body class="tess-has-tabbar">
@@ -55,55 +55,55 @@
   </div></header>
   <main class="tess-page">…</main>
   <nav class="tess-tabbar tess-tabbar--auto">              <!-- < 760px -->
-    <a class="tess-tabbar__item" aria-current="page" href="#home"><tess-icon name="home"></tess-icon>Tổng quan</a>
+    <a class="tess-tabbar__item" aria-current="page" href="#home"><tess-icon name="home"></tess-icon>Overview</a>
   </nav>
 </body>
 ```
     </section>
 
     <section id="detail">
-      <h2><a class="anchor" href="#detail">Danh sách → chi tiết trong sheet</a></h2>
-      <p>Bấm một dòng thì mở sheet, không chuyển trang, nên người dùng không mất vị trí cuộn. Sửa xong là lưu ngay, báo bằng toast, rồi làm mới danh sách phía sau. Nội dung sheet đổi được tại chỗ bằng <code>setContent()</code> mà không cần đóng.</p>
+      <h2><a class="anchor" href="#detail">List → detail in a sheet</a></h2>
+      <p>Tapping a row opens a sheet instead of navigating away, so the user keeps their scroll position. Edits save immediately, confirm with a toast, and refresh the list underneath. You can swap the sheet’s content in place with <code>setContent()</code> without closing it.</p>
       <div class="demo" data-center><button class="tess-btn" onclick="
   const s = Tessera.sheet({ title: '', content: `
-    <div class='tess-empty' style='padding:8px 0 0'>${Tessera.avatar('Lan Anh', { size: 'lg' })}
-      <div class='tess-h2'>Lan Anh</div><div class='tess-small'>lan.anh@example.com</div></div>
+    <div class='tess-empty' style='padding:8px 0 0'>${Tessera.avatar('Sarah Chen', { size: 'lg' })}
+      <div class='tess-h2'>Sarah Chen</div><div class='tess-small'>sarah.chen@example.com</div></div>
     <div class='tess-stack'>
-      <section class='tess-section'><div class='tess-section__head'><h3 class='tess-section__title'>Gói hiện tại</h3></div>
+      <section class='tess-section'><div class='tess-section__head'><h3 class='tess-section__title'>Current plan</h3></div>
         <div class='tess-list'><div class='tess-item'><span class='tess-item__main'><span class='tess-item__title'>Pro</span>
-          <span class='tess-item__sub'>Hết hạn 14/01/2027</span></span><button class='tess-btn tess-btn--sm tess-btn--danger-soft'>Huỷ gói</button></div></div></section>
-      <section class='tess-section'><div class='tess-section__head'><h3 class='tess-section__title'>Gia hạn</h3></div>
-        <tess-segmented block value='1'><button value='1'>1 kỳ</button><button value='3'>3 kỳ</button><button value='12'>12 kỳ</button></tess-segmented>
-        <button class='tess-btn tess-btn--block' id='grant'>Gia hạn</button></section>
+          <span class='tess-item__sub'>Expires Jan 14, 2027</span></span><button class='tess-btn tess-btn--sm tess-btn--danger-soft'>Cancel plan</button></div></div></section>
+      <section class='tess-section'><div class='tess-section__head'><h3 class='tess-section__title'>Renew</h3></div>
+        <tess-segmented block value='1'><button value='1'>1 period</button><button value='3'>3 periods</button><button value='12'>12 periods</button></tess-segmented>
+        <button class='tess-btn tess-btn--block' id='grant'>Renew</button></section>
     </div>` });
-  s.body.querySelector('#grant').onclick = () => { Tessera.toast('Đã gia hạn', { tone: 'ok' }); s.close(); };
-">Mở hồ sơ người dùng</button></div><!--/demo-->
+  s.body.querySelector('#grant').onclick = () => { Tessera.toast('Renewed', { tone: 'ok' }); s.close(); };
+">Open user profile</button></div><!--/demo-->
     </section>
 
     <section id="states">
-      <h2><a class="anchor" href="#states">Trống · đang tải · lỗi</a></h2>
-      <p>Màn nào cũng có đủ bốn trạng thái: có dữ liệu, đang tải, trống, lỗi. Lỗi phải nói được chuyện gì xảy ra và người dùng làm gì tiếp. Dữ liệu cũ vẫn hiện, kèm banner, chứ không xoá trắng màn hình.</p>
+      <h2><a class="anchor" href="#states">Empty · loading · error</a></h2>
+      <p>Every screen has all four states: data, loading, empty and error. An error must say what happened and what the user can do next. Stale data stays on screen with a banner — never blank the screen.</p>
       <div class="demo"><div class="tess-grid" style="--tess-grid-min:220px">
   <div class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-skeleton" style="height:22px;width:50%"></span><span class="tess-skeleton"></span><span class="tess-skeleton" style="width:70%"></span></div></div>
-  <div class="tess-card"><div class="tess-empty" style="padding:24px 16px"><div class="tess-empty__icon"><tess-icon name="card"></tess-icon></div><div class="tess-empty__title">Chưa có gói</div><div class="tess-empty__text">Tạo gói đầu tiên để bắt đầu bán.</div><button class="tess-btn tess-btn--sm">Tạo gói</button></div></div>
-  <div class="tess-card"><div class="tess-empty" style="padding:24px 16px"><div class="tess-empty__icon" style="color:var(--tess-color-bad)"><tess-icon name="alert"></tess-icon></div><div class="tess-empty__title">Không tải được</div><div class="tess-empty__text">Máy chủ không trả lời (HTTP 502).</div><button class="tess-btn tess-btn--sm tess-btn--secondary"><tess-icon name="refresh"></tess-icon>Thử lại</button></div></div>
+  <div class="tess-card"><div class="tess-empty" style="padding:24px 16px"><div class="tess-empty__icon"><tess-icon name="card"></tess-icon></div><div class="tess-empty__title">No plans yet</div><div class="tess-empty__text">Create your first plan to start selling.</div><button class="tess-btn tess-btn--sm">Create plan</button></div></div>
+  <div class="tess-card"><div class="tess-empty" style="padding:24px 16px"><div class="tess-empty__icon" style="color:var(--tess-color-bad)"><tess-icon name="alert"></tess-icon></div><div class="tess-empty__title">Couldn’t load</div><div class="tess-empty__text">The server didn’t respond (HTTP 502).</div><button class="tess-btn tess-btn--sm tess-btn--secondary"><tess-icon name="refresh"></tess-icon>Try again</button></div></div>
 </div></div><!--/demo-->
     </section>
 
     <section id="destructive">
-      <h2><a class="anchor" href="#destructive">Hành động phá huỷ</a></h2>
-      <p>Xoá, huỷ gói, xoay khoá: luôn hỏi lại bằng <code>Tessera.confirm</code> với <code>tone: "danger"</code>. Nhãn nút xác nhận ghi lại đúng hành động (“Huỷ gói”, không ghi “OK”), lời giải thích nói rõ hậu quả. Hành động hoàn tác được thì không cần hỏi, chỉ cần toast có nút “Hoàn tác”.</p>
-      <div class="demo" data-center><button class="tess-btn tess-btn--danger-soft" onclick="Tessera.confirm({ title: 'Xoay API key của Mow?', text: 'Key cũ hết hiệu lực ngay.\nApp phải cập nhật .env trước khi gọi lại.', confirmLabel: 'Xoay key', tone: 'danger' }).then((ok) => ok && Tessera.toast('Đã xoay key', { tone: 'ok' }))"><tess-icon name="key"></tess-icon>Xoay API key</button></div><!--/demo-->
+      <h2><a class="anchor" href="#destructive">Destructive actions</a></h2>
+      <p>Delete, cancel a plan, rotate a key: always confirm with <code>Tessera.confirm</code> and <code>tone: "danger"</code>. The confirm button names the action (“Cancel plan”, not “OK”), and the text spells out the consequence. If an action can be undone, don’t ask — show a toast with an “Undo” button instead.</p>
+      <div class="demo" data-center><button class="tess-btn tess-btn--danger-soft" onclick="Tessera.confirm({ title: 'Rotate the API key for Mow?', text: 'The old key stops working immediately.\nThe app must update its .env before calling again.', confirmLabel: 'Rotate key', tone: 'danger' }).then((ok) => ok && Tessera.toast('Key rotated', { tone: 'ok' }))"><tess-icon name="key"></tess-icon>Rotate API key</button></div><!--/demo-->
     </section>
 
     <section id="writing">
-      <h2><a class="anchor" href="#writing">Câu chữ</a></h2>
+      <h2><a class="anchor" href="#writing">Writing</a></h2>
       <ul class="plain">
-        <li><strong>Nhãn viết như câu thường</strong>: “Gói hiện tại”, không viết HOA cả chữ.</li>
-        <li><strong>Nút là động từ</strong>: “Cấp gói”, “Thử lại”. Không ghi “OK”, “Submit”.</li>
-        <li><strong>Số rút gọn kiểu Việt</strong>: 2,4M · 8,4tr · 1.284. Thời gian tương đối: “12 giờ trước”, “reset sau 3 giờ”.</li>
-        <li><strong>Lỗi nói cách sửa</strong>: “Chỉ chữ thường, số và gạch ngang”, không chỉ ghi “Không hợp lệ”.</li>
-        <li><strong>Song ngữ</strong>: chữ của thành phần (Đóng, Huỷ…) theo <code>&lt;html lang&gt;</code>. Đổi được qua <code>Tessera.strings</code>.</li>
+        <li><strong>Sentence case for labels</strong>: “Current plan”, never ALL CAPS.</li>
+        <li><strong>Buttons are verbs</strong>: “Grant plan”, “Try again”. Not “OK” or “Submit”.</li>
+        <li><strong>Compact numbers</strong>: 2.4M · $842 · 1,284. Relative time: “12h ago”, “resets in 3 hours”.</li>
+        <li><strong>Errors explain the fix</strong>: “Lowercase letters, numbers and hyphens only”, not just “Invalid”.</li>
+        <li><strong>Localized</strong>: component strings (Close, Cancel…) follow <code>&lt;html lang&gt;</code> — English by default, Vietnamese with <code>lang="vi"</code>. Override them via <code>Tessera.strings</code>.</li>
       </ul>
     </section>
   </div>

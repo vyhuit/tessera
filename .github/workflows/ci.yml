@@ -1,5 +1,5 @@
-# CI: build + kiểm tra (tương phản WCAG, màu cứng, dist khớp nguồn) + test hành vi.
-# So ảnh (toHaveScreenshot) chỉ chạy trên máy chủ phát hành (font Linux của ảnh gốc) — scripts/release.sh.
+# CI: build + checks (WCAG contrast, hard-coded colours, dist matches source) + behaviour tests.
+# Screenshot comparison (toHaveScreenshot) only runs on the release server (baselines use its Linux fonts) — scripts/release.sh.
 name: ci
 on: [push, pull_request]
 jobs:
@@ -11,8 +11,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --include=dev
       - run: node scripts/build.mjs && node scripts/build-site.mjs
-      - name: dist đã build và commit
-        run: git diff --exit-code -- dist || (echo "::error::dist/ chưa build lại — chạy npm run build rồi commit" && exit 1)
+      - name: dist is built and committed
+        run: git diff --exit-code -- dist || (echo "::error::dist/ is stale — run npm run build and commit" && exit 1)
       - run: node scripts/check.mjs
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --grep-invert "thành phần|sheet mở|mẫu khung app|hộp thoại xác nhận" --project desktop-light --project phone-dark
+      - run: npx playwright test --grep-invert "components|sheet opens|app shell pattern|confirm dialog" --project desktop-light --project phone-dark

@@ -1,7 +1,7 @@
 {
   "name": "@vyhuit/tessera",
-  "version": "1.0.0",
-  "description": "Tessera — design system dùng chung: design token, CSS nền và Web Components chạy được trong mọi framework (Svelte, React, HTML thuần).",
+  "version": "1.1.0",
+  "description": "Tessera — a lightweight, dependency-free design system: design tokens, base CSS and Web Components that work in any framework (Svelte, React, plain HTML).",
   "license": "MIT",
   "author": "vyhuit",
   "homepage": "https://tessera.trustedhub.qzz.io",

@@ -1,7 +1,7 @@
-// ── Sheet: bảng trượt từ dưới (điện thoại) / thẻ giữa màn (máy tính) ──
+// ── Sheet: slides up from the bottom (phone) / centred card (desktop) ──
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
-// Khai báo:    <tess-sheet id="x" heading="Tiêu đề">…<button slot="actions">Lưu</button></tess-sheet>
-//              <button data-tess-open="x">Mở</button>   ·   document.getElementById("x").open()
+// Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
+//              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
 const mqSheetMobile = matchMedia("(max-width: 719.98px)");
 
 class Sheet {
@@ -41,7 +41,7 @@ class Sheet {
 
   setTitle(title) { this.titleEl.textContent = title || ""; return this; }
   setContent(content) { this.body.replaceChildren(toNode(content)); return this; }
-  // actions: Node | chuỗi HTML | [{ label, onClick, primary, tone }]
+  // actions: Node | HTML string | [{ label, onClick, primary, tone }]
   setActions(actions) {
     this.endEl.replaceChildren();
     if (Array.isArray(actions)) {
@@ -86,7 +86,7 @@ class Sheet {
     if (!this.keep) this.el.remove();
   }
 
-  // Kéo xuống để đóng (chỉ khi là sheet dưới đáy): từ thanh tiêu đề, hoặc từ nội dung khi đã cuộn lên đỉnh
+  // Drag down to close (bottom sheet only): from the title bar, or from the content once it is scrolled to the top
   #drag() {
     const d = this.el, body = this.body;
     let y0 = null, dy = 0, t0 = 0, active = false;
@@ -100,7 +100,7 @@ class Sheet {
       if (y0 == null) return;
       const raw = e.touches[0].clientY - y0;
       if (!active) {
-        if (raw < -4) { y0 = null; return; }   // kéo lên = cuộn nội dung
+        if (raw < -4) { y0 = null; return; }   // dragging up = scroll the content
         if (raw < 8) return;
         active = true; d.classList.add("is-dragging");
       }

@@ -1,35 +1,35 @@
-<!-- Token — Tessera | Bảng token của Tessera: màu sáng/tối, cỡ chữ, khoảng cách, bo góc, bóng đổ, chuyển động. Sinh tự động từ tokens.json. | tokens -->
+<!-- Tokens — Tessera | Tessera's tokens: light/dark colors, type scale, spacing, radius, shadows, motion. Generated from tokens.json. | tokens -->
 <div class="doc">
   <header class="doc-head">
-    <div class="kicker">Token</div>
-    <h1>Mọi quyết định thị giác nằm ở một file.</h1>
-    <p>Token sống trong <code class="tess-code">src/tokens/tokens.json</code> (chuẩn W3C Design Tokens). Mọi thứ khác đều sinh ra từ file đó, kể cả trang này. Bấm vào một màu để copy biến CSS.</p>
+    <div class="kicker">Tokens</div>
+    <h1>Every visual decision lives in one file.</h1>
+    <p>Tokens live in <code class="tess-code">src/tokens/tokens.json</code> (W3C Design Tokens format). Everything else is generated from that file, including this page. Click a color to copy its CSS variable.</p>
   </header>
-  <nav class="toc" aria-label="Mục lục"><a href="#color">Màu</a><a href="#text">Cỡ chữ</a><a href="#space">Khoảng cách</a><a href="#radius">Bo góc</a><a href="#shadow">Bóng đổ</a><a href="#motion">Chuyển động</a><a href="#size">Kích thước</a><a href="#use">Cách dùng</a></nav>
+  <nav class="toc" aria-label="Contents"><a href="#color">Color</a><a href="#text">Type</a><a href="#space">Spacing</a><a href="#radius">Radius</a><a href="#shadow">Shadow</a><a href="#motion">Motion</a><a href="#size">Size</a><a href="#use">Usage</a></nav>
   <div class="doc-body">
-    <nav class="toc-chips" aria-label="Mục lục"><a href="#color">Màu</a><a href="#text">Cỡ chữ</a><a href="#space">Khoảng cách</a><a href="#radius">Bo góc</a><a href="#shadow">Bóng</a><a href="#motion">Chuyển động</a><a href="#size">Kích thước</a><a href="#use">Cách dùng</a></nav>
+    <nav class="toc-chips" aria-label="Contents"><a href="#color">Color</a><a href="#text">Type</a><a href="#space">Spacing</a><a href="#radius">Radius</a><a href="#shadow">Shadow</a><a href="#motion">Motion</a><a href="#size">Size</a><a href="#use">Usage</a></nav>
     <section id="color">
-      <h2><a class="anchor" href="#color">Màu</a></h2>
-      <p>Mỗi màu có một giá trị sáng (trái) và một giá trị tối (phải), gói trong <code>light-dark()</code>. Màu tự đổi theo hệ điều hành, theo <code>&lt;html data-theme&gt;</code>, hoặc theo từng vùng có class <code>tess-dark</code>/<code>tess-light</code>. Mọi cặp chữ trên nền đều được kiểm tra đạt WCAG AA trước mỗi lần phát hành.</p>
+      <h2><a class="anchor" href="#color">Color</a></h2>
+      <p>Each color has a light value (left) and a dark value (right), wrapped in <code>light-dark()</code>. Colors follow the OS setting, <code>&lt;html data-theme&gt;</code>, or any region with the <code>tess-dark</code>/<code>tess-light</code> class. Every text-on-background pair is checked against WCAG AA before each release.</p>
       {{tokens:colors}}
     </section>
     <section id="text">
-      <h2><a class="anchor" href="#text">Cỡ chữ</a></h2>
-      <p>Font <strong>Be Vietnam Pro</strong> (giấy phép OFL), được thiết kế cho tiếng Việt nên dấu đặt đúng chỗ, không chồng lên nhau. Font tự host kèm Tessera: chỉ tải phần chữ trang đang dùng, khoảng 5–13 KB mỗi phần. Biến: <code>--tess-text-*</code>, <code>--tess-weight-*</code>, <code>--tess-leading-*</code>.</p>
+      <h2><a class="anchor" href="#text">Type</a></h2>
+      <p>The typeface is <strong>Be Vietnam Pro</strong> (OFL license). It was designed for Vietnamese, so diacritics sit in the right place and never collide, and it covers Latin fully. The font is self-hosted with Tessera: only the character subsets a page uses are downloaded, about 5–13 KB each. Variables: <code>--tess-text-*</code>, <code>--tess-weight-*</code>, <code>--tess-leading-*</code>.</p>
       {{tokens:text}}
     </section>
     <section id="space">
-      <h2><a class="anchor" href="#space">Khoảng cách</a></h2>
-      <p>Thang 4px. Trong thành phần dùng 2–4, giữa các khối dùng 4–6, giữa các vùng lớn dùng 8 trở lên.</p>
+      <h2><a class="anchor" href="#space">Spacing</a></h2>
+      <p>A 4px scale. Use 2–4 inside components, 4–6 between blocks, 8 and up between large regions.</p>
       {{tokens:space}}
     </section>
-    <section id="radius"><h2><a class="anchor" href="#radius">Bo góc</a></h2><p>Phần tử lồng bên trong bo nhỏ hơn phần tử bao ngoài (bo trong = bo ngoài − lề) để hai đường cong song song nhau.</p>{{tokens:radius}}</section>
-    <section id="shadow"><h2><a class="anchor" href="#shadow">Bóng đổ</a></h2><p>Ở chế độ tối, bóng đổ khó thấy, nên phần nổi được tách khỏi nền bằng một viền sáng mảnh.</p>{{tokens:shadow}}</section>
-    <section id="motion"><h2><a class="anchor" href="#motion">Chuyển động</a></h2><p>Mọi chuyển động tự tắt khi người dùng bật “giảm chuyển động” trong máy.</p>{{tokens:motion}}</section>
-    <section id="size"><h2><a class="anchor" href="#size">Kích thước</a></h2>{{tokens:size}}</section>
+    <section id="radius"><h2><a class="anchor" href="#radius">Radius</a></h2><p>Nested elements get a smaller radius than their container (inner radius = outer radius − padding) so the two curves stay parallel.</p>{{tokens:radius}}</section>
+    <section id="shadow"><h2><a class="anchor" href="#shadow">Shadow</a></h2><p>Shadows are hard to see in dark mode, so raised surfaces are separated from the background with a thin light border.</p>{{tokens:shadow}}</section>
+    <section id="motion"><h2><a class="anchor" href="#motion">Motion</a></h2><p>All motion turns off automatically when the user enables “reduce motion” on their device.</p>{{tokens:motion}}</section>
+    <section id="size"><h2><a class="anchor" href="#size">Size</a></h2>{{tokens:size}}</section>
     <section id="use">
-      <h2><a class="anchor" href="#use">Cách dùng</a></h2>
-      <p>Trong CSS của app, mọi giá trị đều đi qua biến. Lấy token theo đường dẫn: <code>color.ink-2</code> → <code>--tess-color-ink-2</code>.</p>
+      <h2><a class="anchor" href="#use">Usage</a></h2>
+      <p>In your app's CSS, every value goes through a variable. The variable name follows the token path: <code>color.ink-2</code> → <code>--tess-color-ink-2</code>.</p>
 ```css
 .invoice-total {
   color: var(--tess-color-ink);
@@ -39,7 +39,7 @@
   background: color-mix(in oklab, var(--tess-color-accent) 10%, transparent);
 }
 ```
-      <p>App chỉ cần token, không cần thành phần? Nạp riêng <code>tokens.css</code> (khoảng 1 KB gzip). Cần giá trị trong JavaScript (vẽ canvas, biểu đồ) thì đọc <code>tokens.json</code>, hoặc dùng <code>getComputedStyle(el).getPropertyValue("--tess-color-accent")</code>.</p>
+      <p>Only need tokens, not components? Load <code>tokens.css</code> on its own (about 1 KB gzipped). Need the values in JavaScript (canvas, charts)? Read <code>tokens.json</code>, or use <code>getComputedStyle(el).getPropertyValue("--tess-color-accent")</code>.</p>
     </section>
   </div>
 </div>

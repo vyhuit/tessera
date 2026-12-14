@@ -1,17 +1,18 @@
-// ── Tiện ích dùng chung + chữ song ngữ ──
-// Ngôn ngữ lấy từ <html lang>: "en…" → tiếng Anh, còn lại tiếng Việt. Ghi đè: Tessera.strings.vi.close = "…".
+// ── Shared helpers + UI strings ──
+// Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
+// Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
   vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống" },
   en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required" },
 };
 const t = (k) => {
-  const lang = (document.documentElement.lang || "vi").toLowerCase().startsWith("en") ? "en" : "vi";
-  return STRINGS[lang][k] ?? STRINGS.vi[k] ?? k;
+  const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  return STRINGS[lang][k] ?? STRINGS.en[k] ?? k;
 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Nội dung: Node → giữ nguyên; chuỗi → HTML (app tự escape dữ liệu người dùng bằng Tessera.esc).
+// Content: a Node is used as is; a string is parsed as HTML (escape user data yourself with Tessera.esc).
 function toNode(c) {
   if (c == null || c === false) return document.createDocumentFragment();
   if (c instanceof Node) return c;
@@ -25,14 +26,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion() ? 0 : ms));
 let uid = 0;
 const nextId = (p) => `${p}-${++uid}`;
 
-// Khoá cuộn trang khi có lớp phủ (đếm lồng nhau)
+// Lock page scrolling while an overlay is open (nesting-aware counter)
 const scrollLock = {
   n: 0,
   on() { if (this.n++ === 0) document.documentElement.classList.add("tess-locked"); },
   off() { this.n = Math.max(0, this.n - 1); if (!this.n) document.documentElement.classList.remove("tess-locked"); },
 };
 
-// Bàn phím ảo (iOS): bám visualViewport để sheet không bị bàn phím che
+// On-screen keyboard (iOS): follow visualViewport so the keyboard never covers a sheet
 function trackKeyboard(el) {
   const vv = window.visualViewport;
   if (!vv) return () => {};
@@ -46,7 +47,7 @@ function trackKeyboard(el) {
   return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); el.style.removeProperty("--tess-kb"); };
 }
 
-// Ảnh đại diện chữ cái: màu ổn định theo seed
+// Letter avatars: colour is stable per seed
 const AVATAR_COLORS = ["#e8590c", "#2f9e44", "#1c7ed6", "#9c36b5", "#d6336c", "#0c8599", "#e67700", "#5f3dc4", "#c2255c", "#2b8a3e"];
 function initials(name) {
   const n = String(name || "?").trim();

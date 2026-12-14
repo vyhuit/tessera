@@ -1,8 +1,8 @@
-// ── Dialog: thay window.alert / confirm / prompt (đẹp, không chặn luồng, có hiệu ứng) ──
-//   if (await Tessera.confirm({ title: "Huỷ gói?", text: "…", confirmLabel: "Huỷ gói", tone: "danger" })) …
-//   const v = await Tessera.prompt({ title: "Hạn mức", label: "Token / ngày", inputmode: "numeric", validate: (v) => … });
-//   await Tessera.alert("Đã lưu");
-// Bấm Esc / ra ngoài = huỷ (confirm → false, prompt → null).
+// ── Dialog: replaces window.alert / confirm / prompt (styled, non-blocking, animated) ──
+//   if (await Tessera.confirm({ title: "Cancel plan?", text: "…", confirmLabel: "Cancel plan", tone: "danger" })) …
+//   const v = await Tessera.prompt({ title: "Quota", label: "Tokens / day", inputmode: "numeric", validate: (v) => … });
+//   await Tessera.alert("Saved");
+// Esc or a click outside cancels (confirm → false, prompt → null).
 const TONE_ICON = { danger: ["bad", "alert"], warn: ["warn", "alert-circle"], ok: ["ok", "check-circle"], info: ["info", "info"] };
 
 function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false }) {
@@ -89,7 +89,7 @@ function prompt_(o) {
     { label: o.confirmLabel || t("ok"), submit: true, className: "" },
   ] });
 }
-// Chọn 1 trong nhiều phương án (action sheet): await Tessera.choose({ title, options: [{label, value, tone}] })
+// Pick one of several options (action sheet): await Tessera.choose({ title, options: [{label, value, tone}] })
 function choose(o) {
   o = asOpts(o);
   return dialog({ ...o, icon: o.icon ?? false, stack: true, actions: [

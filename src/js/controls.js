@@ -1,7 +1,7 @@
-// ── Điều khiển nhỏ: segmented, copy, chế độ màu ──
+// ── Small controls: segmented, copy, colour mode ──
 
-// <tess-segmented value="24h"><button value="24h">24 giờ</button><button value="7d">7 ngày</button></tess-segmented>
-// Sự kiện "change" (bubbles) với detail.value · thuộc tính .value đọc/ghi · phím ← → để đổi.
+// <tess-segmented value="24h"><button value="24h">24 hours</button><button value="7d">7 days</button></tess-segmented>
+// Fires a bubbling "change" event with detail.value · .value is read/write · ← → keys switch.
 class TessSegmented extends HTMLElement {
   connectedCallback() {
     if (this._ready) return;
@@ -43,7 +43,7 @@ class TessSegmented extends HTMLElement {
   set value(v) { this.setAttribute("value", v); this.#sync(); }
 }
 
-// Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Đã copy: SSH")
+// Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Copied: SSH")
 async function copy(text, label = "") {
   try {
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
@@ -64,16 +64,16 @@ document.addEventListener("click", (e) => {
   if (el) copy(el.dataset.tessCopy, el.dataset.tessCopyLabel || "");
 });
 
-// Chế độ màu: Tessera.theme.set("dark" | "light" | "auto") — lưu localStorage nếu persist
+// Colour mode: Tessera.theme.set("dark" | "light" | "auto") — saved to localStorage when persist is on
 const theme = {
   key: "tess-theme",
   get() { return document.documentElement.dataset.theme || "auto"; },
   set(mode, { persist = true } = {}) {
     const root = document.documentElement;
     if (mode === "light" || mode === "dark") root.dataset.theme = mode; else delete root.dataset.theme;
-    if (persist) { try { mode === "auto" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, mode); } catch { /* bỏ qua */ } }
+    if (persist) { try { mode === "auto" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, mode); } catch { /* ignore */ } }
     root.dispatchEvent(new CustomEvent("tess-theme", { bubbles: true, detail: { mode } }));
   },
-  restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* bỏ qua */ } },
+  restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* ignore */ } },
   isDark() { const m = this.get(); return m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); },
 };

@@ -1,6 +1,6 @@
-/* ── Reset + nền ───────────────────────────────────────────────
-   Nằm trong @layer tessera.* → CSS của app (không layer) luôn thắng, không cần !important.
-   Chế độ màu: theo hệ điều hành; ép bằng <html data-theme="light|dark">. Một vùng tối riêng: class tess-dark. */
+/* ── Reset + base ─────────────────────────────────────────────
+   Everything lives in @layer tessera.* → the app's own (unlayered) CSS always wins, no !important needed.
+   Colour mode follows the OS; force it with <html data-theme="light|dark">. A dark island: class tess-dark. */
 @layer tessera.reset {
   :root { color-scheme: light dark; }
   :root[data-theme="light"], .tess-light { color-scheme: light; }

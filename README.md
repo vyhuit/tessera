@@ -1,19 +1,19 @@
 # Tessera
 
-**Design system dùng chung**: design token, CSS nền và Web Components chạy được trong mọi framework (Svelte, React, HTML thuần). Mỗi app giữ bản sắc riêng; Tessera cập nhật một chỗ, mọi app đẹp lên.
+**A lightweight, dependency-free design system**: design tokens, base CSS and Web Components that work in any framework (Svelte, React, plain HTML). Every app keeps its own identity; improve Tessera in one place and every app gets better.
 
-**Catalog sống:** https://tessera.trustedhub.qzz.io — demo mọi thành phần, bảng token, mẫu UX, thử bản sắc app.
+**Live catalog:** https://tessera.trustedhub.qzz.io — every component demoed, token tables, UX patterns, and a playground for app themes.
 
-> *Tessera* là viên đá nhỏ ghép thành tranh khảm: mỗi app một viên, ghép thành một bức tranh.
+> A *tessera* is one small tile of a mosaic: each app is a tile, together they make one picture.
 
-## Dùng ngay
+## Quick start
 
 ```html
 <link rel="stylesheet" href="https://tessera.trustedhub.qzz.io/v1/tessera.css">
 <script src="https://tessera.trustedhub.qzz.io/v1/tessera.js" defer></script>
 ```
 
-`/v1/` luôn là bản 1.x mới nhất (tự cập nhật, không phá vỡ). Ghim một bản: `/releases/1.0.0/`. Hoặc qua jsDelivr: `https://cdn.jsdelivr.net/gh/vyhuit/tessera@1/dist/tessera.css`.
+`/v1/` is always the latest 1.x (auto-updating, never breaking). Pin a version with `/releases/1.0.0/`. Or use jsDelivr: `https://cdn.jsdelivr.net/gh/vyhuit/tessera@1/dist/tessera.css`.
 
 ```js
 // npm i github:vyhuit/tessera#v1.0.0
@@ -22,53 +22,57 @@ import "@vyhuit/tessera"; // <tess-*> + window.Tessera
 ```
 
 ```html
-<button class="tess-btn">Lưu</button>
+<button class="tess-btn">Save</button>
 <ul class="tess-list"><li><a class="tess-item tess-item--nav" href="/u/1">…</a></li></ul>
 <script>
-  if (await Tessera.confirm({ title: "Xoá?", tone: "danger", confirmLabel: "Xoá" })) Tessera.toast("Đã xoá", { tone: "ok" });
+  if (await Tessera.confirm({ title: "Delete?", tone: "danger", confirmLabel: "Delete" })) Tessera.toast("Deleted", { tone: "ok" });
 </script>
 ```
 
-Bản sắc riêng — chỉ ghi đè token, đặt sau `tessera.css`:
+Your own identity — override tokens only, after `tessera.css`:
 
 ```css
 :root { --tess-color-accent: light-dark(#4d7c0f, #c8f169); --tess-color-accent-ink: light-dark(#fff, #10140b); }
 ```
 
-## Có gì
+**Recommended for apps you run yourself:** serve Tessera from your own origin through a small reverse proxy to `/v1/` with a cache that falls back to the last good copy. Your CSP stays `'self'`, and your UI keeps working if the CDN is unreachable.
 
-| Tầng | Nội dung |
+**Language:** built-in UI strings (Close, Cancel, OK, Copied…) follow `<html lang>`: English by default, Vietnamese when `lang` starts with `vi`. Override any string via `Tessera.strings.en.close = "…"`.
+
+## What's inside
+
+| Tier | Contents |
 |---|---|
-| **Token** (`src/tokens/tokens.json`, chuẩn W3C DTCG) | màu sáng/tối (`light-dark()`), chữ (Be Vietnam Pro, OFL), khoảng cách, bo góc, bóng, chuyển động |
-| **CSS nền** (`@layer tessera.*` — CSS app luôn thắng) | trang, chữ, thẻ, danh sách nhóm, nút, ô nhập, công tắc, ô chọn, segmented, huy hiệu, thanh đo, số liệu, biểu đồ cột, thông báo, trống/khung chờ, avatar, ô chức năng, thanh trên, thanh tab |
+| **Tokens** (`src/tokens/tokens.json`, W3C DTCG) | light/dark colours (`light-dark()`), type (Be Vietnam Pro, OFL), spacing, radius, shadows, motion |
+| **Base CSS** (`@layer tessera.*` — app CSS always wins) | page, type, card, inset grouped list, buttons, inputs, switch, select, segmented, badge, meter, stats, bar chart, banner, empty/skeleton, avatar, launcher tiles, app bar, tab bar |
 | **Web Components** (`window.Tessera`) | `<tess-icon>` · `<tess-sheet>`/`Tessera.sheet()` · `Tessera.confirm/prompt/alert/choose` · `Tessera.toast()` · `<tess-segmented>` · `data-tess-copy` · `Tessera.theme` |
 
-~10 KB gzip CSS + ~10 KB gzip JS, không phụ thuộc thư viện nào.
+~10 KB gzip CSS + ~10 KB gzip JS, no dependencies.
 
-## Phát triển
+## Development
 
 ```bash
-npm install --include=dev     # (--include=dev: máy có NODE_ENV=production)
-npm run dev                   # build + catalog ở http://127.0.0.1:4173
-npm run check                 # tương phản WCAG AA, không màu cứng, dist khớp nguồn
-npm test                      # + so ảnh Playwright (sáng/tối × điện thoại/máy tính) + test hành vi
-npm run test:update           # đổi giao diện có chủ đích → chụp lại ảnh gốc
+npm install --include=dev     # (--include=dev: needed when NODE_ENV=production)
+npm run dev                   # build + catalog at http://127.0.0.1:4173
+npm run check                 # WCAG AA contrast, no hard-coded colours, dist matches source
+npm test                      # + Playwright visual tests (light/dark × phone/desktop) + behaviour tests
+npm run test:update           # intentional UI change → re-capture baselines
 ```
 
-Cấu trúc: `src/` (token, CSS, JS) → `scripts/build.mjs` → `dist/` (commit, để cài qua git/jsDelivr). `site/` → `scripts/build-site.mjs` → `build/site/` (catalog; mã nguồn hiển thị sinh từ chính demo).
+Layout: `src/` (tokens, CSS, JS) → `scripts/build.mjs` → `dist/` (committed, so git/jsDelivr installs work). `site/` → `scripts/build-site.mjs` → `build/site/` (the catalog; code samples are generated from the demos themselves).
 
-## Phát hành
+## Releasing
 
 ```bash
-# 1. tăng "version" trong package.json + ghi CHANGELOG.md; build; commit cả dist/
-# 2. trên máy chủ:
-bash scripts/release.sh              # build → check → so ảnh → www/releases/<bản> → /v<major>/ → smoke → tag
+# 1. bump "version" in package.json + add a CHANGELOG.md entry; build; commit dist/ too
+# 2. on the server:
+bash scripts/release.sh              # build → check → visual tests → www/releases/<version> → /v<major>/ → smoke → tag
 bash scripts/release.sh status
 bash scripts/release.sh rollback 1.0.0
 ```
 
-Máy chủ: `deploy/` (nginx tĩnh, CORS cho `/v*/` + `/releases/`, cache `/v1/` 5 phút, `/releases/` bất biến). Quy tắc phiên bản & đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
+Server: `deploy/` (static nginx, CORS on `/v*/` + `/releases/`, 5-minute cache on `/v1/`, immutable `/releases/`). Versioning and contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Giấy phép
+## License
 
-[MIT](LICENSE) — dùng thoải mái. Font Be Vietnam Pro theo SIL OFL 1.1.
+[MIT](LICENSE) — use it freely. The Be Vietnam Pro font is under the SIL OFL 1.1.

@@ -1,6 +1,6 @@
-// ── Bộ icon Tessera: lưới 24, nét 2px, đầu tròn. Tự vẽ, MIT. ──
-// Dùng: <tess-icon name="refresh"></tess-icon>  ·  Tessera.icon("refresh") → chuỗi <svg>
-// Thêm icon: một dòng trong ICONS (chuỗi bên trong <svg>); `fill:` ở đầu = icon tô đặc.
+// ── Tessera icon set: 24px grid, 2px stroke, round caps. Drawn in-house, MIT. ──
+// Use: <tess-icon name="refresh"></tess-icon>  ·  Tessera.icon("refresh") → <svg> string
+// Add an icon: one line in ICONS (the markup inside <svg>); a leading `fill:` makes it a filled icon.
 const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',

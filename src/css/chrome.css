@@ -1,4 +1,4 @@
-/* ── Khung app: thanh trên, thanh tab dưới (điện thoại), tab viên thuốc (máy tính) ── */
+/* ── App chrome: top bar, bottom tab bar (phone), pill tabs (desktop) ── */
 @layer tessera.components {
   .tess-appbar {
     position: sticky; top: 0; z-index: var(--tess-z-bar);
@@ -19,7 +19,7 @@
   .tess-appbar__tabs { max-width: var(--tess-size-page); margin-inline: auto; padding: 0 var(--tess-space-4) var(--tess-space-2); }
   .tess-appbar--flush { box-shadow: none; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-  /* Nhãn hiệu: ô màu + tên */
+  /* Brand: coloured mark + name */
   .tess-brand { display: flex; align-items: center; gap: var(--tess-space-3); min-width: 0; }
   .tess-brand__mark {
     flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
@@ -28,7 +28,7 @@
   }
   .tess-brand__mark > * { width: 20px; height: 20px; }
 
-  /* Thanh tab dưới — điện thoại. Thêm class tess-has-tabbar vào <body> để chừa chỗ. */
+  /* Bottom tab bar — phone. Add class tess-has-tabbar to <body> to reserve space. */
   .tess-tabbar {
     position: fixed; inset: auto 0 0 0; z-index: var(--tess-z-bar);
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: center;
@@ -48,7 +48,7 @@
   .tess-tabbar__item[aria-current="page"], .tess-tabbar__item[aria-selected="true"], .tess-tabbar__item.is-on { color: var(--tess-color-accent); }
   body.tess-has-tabbar { padding-bottom: calc(var(--tess-size-tabbar) + env(safe-area-inset-bottom)); }
 
-  /* Tab viên thuốc — máy tính / màn rộng */
+  /* Pill tabs — desktop / wide screens */
   .tess-tabs { display: flex; gap: var(--tess-space-1); overflow-x: auto; scrollbar-width: none; }
   .tess-tabs::-webkit-scrollbar { display: none; }
   .tess-tabs__item {
@@ -60,7 +60,7 @@
     background: var(--tess-color-surface); color: var(--tess-color-ink); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
   }
 
-  /* Tự đổi: < 760px dùng tabbar, ≥ 760px dùng tabs */
+  /* Auto switch: tab bar below 760px, tabs from 760px */
   @media (min-width: 760px) {
     .tess-tabbar--auto { display: none; }
     body.tess-has-tabbar:has(.tess-tabbar--auto) { padding-bottom: 0; }

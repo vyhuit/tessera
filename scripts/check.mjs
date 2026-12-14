@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Kiểm tra chất lượng trước khi phát hành (không cần trình duyệt):
-//  1. Độ tương phản token đạt WCAG 2.1 AA (chữ 4.5:1, chữ lớn / thành phần 3:1) ở cả sáng lẫn tối
-//  2. dist/ khớp nguồn (đã build) và JS hợp lệ
-//  3. Không có màu hex cứng trong CSS thành phần (mọi màu đi qua token) — trừ danh sách cho phép
+// Pre-release quality checks (no browser needed):
+//  1. Token contrast meets WCAG 2.1 AA (text 4.5:1, large text / UI parts 3:1) in both light and dark
+//  2. dist/ matches the source (built) and the JS parses
+//  3. No hard-coded colours in component CSS (every colour goes through a token) — except an allow-list
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ let fail = 0;
 const ok = (m) => console.log("  ✓ " + m);
 const bad = (m) => { fail++; console.log("  ✗ " + m); };
 
-// ── 1. tương phản ──
+// ── 1. contrast ──
 function rgb(s) {
   s = s.trim();
   if (s.startsWith("#")) { const h = s.slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1); }
@@ -26,42 +26,42 @@ const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? 
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 const PAIRS = [
-  // [chữ, nền, ngưỡng]
+  // [text, background, minimum]
   ["ink", "canvas", 4.5], ["ink", "surface", 4.5], ["ink-2", "canvas", 4.5], ["ink-2", "surface", 4.5], ["ink-2", "surface-2", 4.5],
   ["ink-3", "surface", 4.5], ["ink-3", "canvas", 4.5],
   ["accent", "surface", 4.5], ["accent", "canvas", 4.5], ["accent-ink", "accent", 4.5],
   ["ok", "surface", 4.5], ["warn", "surface", 4.5], ["bad", "surface", 4.5], ["info", "surface", 4.5],
   ["toast-ink", "toast", 4.5],
 ];
-console.log("Tương phản (WCAG AA):");
+console.log("Contrast (WCAG AA):");
 for (const mode of ["light", "dark"]) {
   for (const [fg, bg, min] of PAIRS) {
     const b = rgb(C[bg].$value[mode]);
     const r = ratio(over(rgb(C[fg].$value[mode]), b), b);
-    (r >= min ? ok : bad)(`${mode.padEnd(5)} ${fg} / ${bg}: ${r.toFixed(2)} (cần ${min})`);
+    (r >= min ? ok : bad)(`${mode.padEnd(5)} ${fg} / ${bg}: ${r.toFixed(2)} (needs ${min})`);
   }
 }
 
 // ── 2. dist + JS ──
 console.log("dist:");
-try { execFileSync(process.execPath, ["--check", join(root, "dist/tessera.js")]); ok("tessera.js hợp lệ"); } catch (e) { bad("tessera.js lỗi cú pháp: " + e.message); }
+try { execFileSync(process.execPath, ["--check", join(root, "dist/tessera.js")]); ok("tessera.js parses"); } catch (e) { bad("tessera.js syntax error: " + e.message); }
 const css = readFileSync(join(root, "dist/tessera.css"), "utf8");
 const ver = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
-(css.includes(`Tessera ${ver} `) ? ok : bad)(`dist khớp phiên bản ${ver}`);
+(css.includes(`Tessera ${ver} `) ? ok : bad)(`dist matches version ${ver}`);
 const opens = (css.match(/{/g) || []).length, closes = (css.match(/}/g) || []).length;
-(opens === closes ? ok : bad)(`ngoặc CSS cân bằng (${opens})`);
+(opens === closes ? ok : bad)(`CSS braces balanced (${opens})`);
 
-// ── 3. không hard-code màu trong thành phần ──
-console.log("Token là luật:");
-const ALLOW = /#fff\b|#000\b|%23|rgba\(0, 0, 0|rgba\(255, 255, 255/; // trắng/đen tuyệt đối (núm switch, bóng), data-URI
+// ── 3. no hard-coded colours in components ──
+console.log("Tokens are the law:");
+const ALLOW = /#fff\b|#000\b|%23|rgba\(0, 0, 0|rgba\(255, 255, 255/; // pure white/black (switch knob, shadows), data URIs
 for (const f of ["layout.css", "components.css", "chrome.css", "overlays.css"]) {
   const lines = readFileSync(join(root, "src/css", f), "utf8").split("\n");
   const real = lines.map((l, i) => [l, i + 1]).filter(([l]) => {
     const colors = l.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || [];
     return colors.some((c) => !ALLOW.test(c)) && !l.includes("data:image");
   });
-  real.length ? real.forEach(([l, n]) => bad(`${f}:${n} màu cứng: ${l.trim().slice(0, 90)}`)) : ok(`${f}: không có màu cứng`);
+  real.length ? real.forEach(([l, n]) => bad(`${f}:${n} hard-coded colour: ${l.trim().slice(0, 90)}`)) : ok(`${f}: no hard-coded colours`);
 }
 
-console.log(fail ? `\n${fail} lỗi` : "\nTất cả đạt");
+console.log(fail ? `\n${fail} failed` : "\nAll checks passed");
 process.exit(fail ? 1 : 0);

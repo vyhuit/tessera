@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "copy"];
 
-test("thành phần", async ({ page }) => {
+test("components", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/components");
@@ -15,10 +15,10 @@ test("thành phần", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("sheet mở", async ({ page }) => {
+test("sheet opens", async ({ page }) => {
   await page.goto("/components#sheet");
   await page.evaluate(() => document.fonts.ready);
-  await page.getByRole("button", { name: "Mở sheet (khai báo)" }).click();
+  await page.getByRole("button", { name: "Open sheet (declarative)" }).click();
   const panel = page.locator("#demo-sheet .tess-sheet__panel");
   await expect(panel).toBeVisible();
   await page.waitForTimeout(450);
@@ -27,30 +27,30 @@ test("sheet mở", async ({ page }) => {
   await expect(page.locator("#demo-sheet dialog")).not.toHaveAttribute("open", "", { timeout: 2000 });
 });
 
-test("hộp thoại xác nhận trả kết quả", async ({ page }) => {
+test("confirm dialog resolves with the result", async ({ page }) => {
   await page.goto("/components#dialog");
   await page.evaluate(() => document.fonts.ready);
-  const p = page.evaluate(() => Tessera.confirm({ title: "Huỷ gói đang chạy?", text: "Người này về gói miễn phí ngay.", confirmLabel: "Huỷ gói", tone: "danger" }));
+  const p = page.evaluate(() => Tessera.confirm({ title: "Cancel the active plan?", text: "This user drops to the free plan right away.", confirmLabel: "Cancel plan", tone: "danger" }));
   const panel = page.locator(".tess-dialog__panel");
   await expect(panel).toBeVisible();
   await page.waitForTimeout(300);
   await expect(panel).toHaveScreenshot("confirm.png");
-  await page.locator(".tess-dialog").getByRole("button", { name: "Huỷ gói", exact: true }).click();
+  await page.locator(".tess-dialog").getByRole("button", { name: "Cancel plan", exact: true }).click();
   expect(await p).toBe(true);
 });
 
-test("prompt kiểm tra dữ liệu", async ({ page }) => {
+test("prompt validates input", async ({ page }) => {
   await page.goto("/components");
-  const p = page.evaluate(() => Tessera.prompt({ title: "Số", required: true, validate: (v) => (/^\d+$/.test(v) ? "" : "Chỉ nhập số") }));
+  const p = page.evaluate(() => Tessera.prompt({ title: "Number", required: true, validate: (v) => (/^\d+$/.test(v) ? "" : "Numbers only") }));
   await page.locator(".tess-dialog input").fill("abc");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".tess-dialog .tess-field__error")).toHaveText("Chỉ nhập số");
+  await expect(page.locator(".tess-dialog .tess-field__error")).toHaveText("Numbers only");
   await page.locator(".tess-dialog input").fill("42");
   await page.keyboard.press("Enter");
   expect(await p).toBe("42");
 });
 
-test("segmented: bàn phím + sự kiện", async ({ page }) => {
+test("segmented: keyboard + change event", async ({ page }) => {
   await page.goto("/components#segmented");
   const seg = page.locator("#segmented tess-segmented").first();
   await page.evaluate(() => document.querySelector("#segmented tess-segmented").addEventListener("change", (e) => (window.__seg = e.detail.value), { once: true }));
@@ -60,7 +60,7 @@ test("segmented: bàn phím + sự kiện", async ({ page }) => {
   await expect(seg.locator('button[value="7d"]')).toHaveAttribute("aria-pressed", "true");
 });
 
-test("mẫu khung app", async ({ page }) => {
+test("app shell pattern", async ({ page }) => {
   await page.goto("/patterns");
   await page.evaluate(() => document.fonts.ready);
   const phone = page.locator(".phone").first();
@@ -68,10 +68,30 @@ test("mẫu khung app", async ({ page }) => {
   await expect(phone).toHaveScreenshot("shell.png");
 });
 
-test("không tràn ngang", async ({ page }) => {
+test("no horizontal overflow", async ({ page }) => {
   for (const path of ["/", "/start", "/tokens", "/components", "/patterns", "/themes", "/changelog"]) {
     await page.goto(path);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(over, path).toBeLessThanOrEqual(0);
+  }
+});
+
+// Regression (2026-12-14): the table-of-contents scrollspy called scrollIntoView(), which also scrolled the
+// page and killed momentum scrolling on mobile. The spy may only move the chip strip, never the page.
+test("scrollspy never moves the page", async ({ page }) => {
+  await page.goto("/components", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  // Let late demo layout settle first (a demo grows ~400ms after load — tracked separately), so a
+  // shift from that isn't mistaken for the scrollspy moving the page.
+  await page.waitForTimeout(800);
+  for (const y of [1500, 4000, 7000]) {
+    await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(700);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - y), `scrollY after ${y}`).toBeLessThanOrEqual(1);
+  }
+  const strip = page.locator(".toc-chips");
+  if (await strip.isVisible()) {
+    expect(await strip.evaluate((el) => el.scrollLeft), "chip strip followed along").toBeGreaterThan(0);
+    await expect(strip.locator("a.is-on")).toHaveCount(1);
   }
 });

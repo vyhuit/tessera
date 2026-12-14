@@ -1,4 +1,4 @@
-/* Trang catalog Tessera — chỉ phần riêng của site; mọi màu/chữ/khoảng cách lấy từ token Tessera. */
+/* Tessera catalog — site-only styles; every colour/type/spacing value comes from Tessera tokens. */
 :root {
   --lapis: light-dark(#1f3fd1, #1a2f9a);
   --lapis-deep: light-dark(#14236e, #0c1440);
@@ -11,7 +11,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 50; padding: 8px 14px; border-radius: 99px; background: var(--tess-color-ink); color: var(--tess-color-canvas); }
 .skip:focus { left: 12px; }
 
-/* ── Thanh trên ── */
+/* ── Top bar ── */
 .site-bar__in { max-width: 1240px; gap: var(--tess-space-2); }
 .site-name { font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
 .site-ver { margin-left: 2px; }
@@ -21,7 +21,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 @media (max-width: 899.98px) { .site-nav, .site-gh { display: none; } }
 @media (min-width: 900px) { .site-menu-btn { display: none; } }
 
-/* ── Dải nội dung ── */
+/* ── Content band ── */
 .band { padding-block: clamp(40px, 6vw, 88px); padding-inline: max(5vw, 16px, env(safe-area-inset-left)) max(5vw, 16px, env(safe-area-inset-right)); }
 .band__in { max-width: 1240px; margin-inline: auto; }
 .band--tint { background: var(--tess-color-surface); box-shadow: 0 -1px 0 var(--tess-color-line), 0 1px 0 var(--tess-color-line); }
@@ -29,7 +29,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 .band h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; max-width: 20ch; }
 .band .intro { margin-top: var(--tess-space-3); color: var(--tess-color-ink-2); font-size: var(--tess-text-lg); max-width: 60ch; }
 
-/* ── Hero: nền lapis, tranh ghép bằng thành phần thật ── */
+/* ── Hero: lapis background, mosaic built from real components ── */
 .hero {
   position: relative; overflow: hidden; color: #fff; color-scheme: dark;
   padding-inline: max(5vw, 20px, env(safe-area-inset-left)) max(5vw, 20px, env(safe-area-inset-right));
@@ -38,7 +38,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
     linear-gradient(160deg, var(--lapis) 0%, var(--lapis-deep) 100%);
   padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 112px);
 }
-.hero::before { /* lưới viên gạch mờ */
+.hero::before { /* faint tile grid */
   content: ""; position: absolute; inset: 0; opacity: .13; pointer-events: none;
   background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
   background-size: 44px 44px; mask-image: radial-gradient(circle at 70% 40%, #000 0%, transparent 70%); -webkit-mask-image: radial-gradient(circle at 70% 40%, #000 0%, transparent 70%);
@@ -53,7 +53,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 .hero .facts { margin-top: var(--tess-space-6); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--tess-text-sm); color: rgba(255,255,255,.7); }
 .hero .facts b { color: #fff; font-weight: 600; }
 
-/* Tranh ghép: các viên = thành phần Tessera thật, nghiêng nhẹ */
+/* Mosaic: each tile is a real Tessera component, slightly tilted */
 .mosaic { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, auto); gap: 14px; color-scheme: light; color: var(--tess-color-ink); }
 .mosaic > * { min-width: 0; border-radius: 20px; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 24px 60px rgba(6, 12, 60, .45), 0 2px 6px rgba(6,12,60,.25); background: var(--tess-color-surface); padding: 16px; }
 .mosaic .m1 { grid-column: 1 / 4; rotate: -2deg; }
@@ -78,12 +78,12 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 }
 @keyframes tile-in { from { opacity: 0; transform: translateY(24px) scale(.96); } }
 
-/* ── Cài đặt ── */
+/* ── Install ── */
 .install > *, .code, .demo, .doc-body > section > * { min-width: 0; }
 .install { display: grid; gap: var(--tess-space-4); margin-top: var(--tess-space-8); }
 .install tess-segmented { justify-self: start; }
 
-/* ── Ba tầng ── */
+/* ── Three layers ── */
 .layers { display: grid; gap: var(--tess-space-4); margin-top: var(--tess-space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .layer { position: relative; padding: var(--tess-space-6); border-radius: 22px; background: var(--tess-color-surface); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); display: grid; gap: var(--tess-space-3); align-content: start; }
 .layer__ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; }
@@ -92,21 +92,21 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 .layer p { color: var(--tess-color-ink-2); }
 .layer .tess-pre { font-size: 12.5px; }
 
-/* ── Bản sắc từng app ── */
+/* ── Per-app identity ── */
 .flavors { display: grid; gap: var(--tess-space-4); margin-top: var(--tess-space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 .flavor { border-radius: 22px; padding: var(--tess-space-4); background: var(--tess-color-canvas); box-shadow: inset 0 0 0 1px var(--tess-color-line); display: grid; gap: var(--tess-space-3); }
 .flavor__name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .flavor__chip { width: 26px; height: 26px; border-radius: 8px; background: var(--tess-color-accent); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
 .flavor .tess-stat { padding: 12px 14px; }
 
-/* ── Nguyên tắc ── */
+/* ── Principles ── */
 .rules { display: grid; gap: 1px; margin-top: var(--tess-space-8); border-radius: 22px; overflow: hidden; background: var(--tess-color-line); box-shadow: inset 0 0 0 1px var(--tess-color-line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .rule { background: var(--tess-color-surface); padding: var(--tess-space-6); display: grid; gap: var(--tess-space-2); align-content: start; }
 .rule tess-icon { width: 26px; height: 26px; color: var(--tess-color-accent); margin-bottom: 4px; }
 .rule h3 { font-size: var(--tess-text-lg); letter-spacing: -.01em; }
 .rule p { color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); line-height: 1.6; }
 
-/* ── Trang tài liệu: mục lục trái + nội dung ── */
+/* ── Doc pages: table of contents on the left + content ── */
 .doc { display: grid; gap: var(--tess-space-8); max-width: 1240px; margin-inline: auto; padding: var(--tess-space-8) max(5vw, 16px) var(--tess-space-16); }
 @media (min-width: 1000px) { .doc { grid-template-columns: 220px minmax(0, 1fr); gap: var(--tess-space-12); } }
 .doc-head { grid-column: 1 / -1; display: grid; gap: var(--tess-space-3); padding-bottom: var(--tess-space-6); border-bottom: 1px solid var(--tess-color-line); }
@@ -132,7 +132,7 @@ body { background: var(--tess-color-canvas); overflow-x: clip; }
 .anchor { color: inherit; }
 .anchor:hover::after { content: " #"; color: var(--tess-color-ink-3); }
 
-/* Khối demo: xem trực tiếp + mã nguồn sinh từ chính demo */
+/* Demo block: live preview + source generated from the demo itself */
 .demo { border-radius: 18px; overflow: hidden; background: var(--tess-color-surface); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); min-width: 0; }
 .demo__stage { padding: clamp(20px, 3vw, 32px); background: var(--tess-color-canvas); background-image: radial-gradient(color-mix(in oklab, var(--tess-color-ink) 9%, transparent) 1px, transparent 1px); background-size: 16px 16px; display: grid; gap: var(--tess-space-4); min-width: 0; }
 .demo__stage--center { justify-items: center; }
@@ -193,7 +193,7 @@ details.demo__code[open] > summary tess-icon { rotate: 90deg; }
 .icons button:hover { box-shadow: inset 0 0 0 1.5px var(--tess-color-accent); color: var(--tess-color-accent); }
 .icons tess-icon { width: 26px; height: 26px; }
 
-/* ── Khung điện thoại (mẫu UX, theme) ── */
+/* ── Phone frame (patterns, theming) ── */
 .phones { display: grid; gap: var(--tess-space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
 .phone { --pad: 10px; position: relative; border-radius: 42px; padding: var(--pad); background: light-dark(#1c1c20, #2a2a30); box-shadow: 0 30px 70px rgba(10, 10, 30, .22), inset 0 0 0 1.5px rgba(255,255,255,.08); max-width: 340px; width: 100%; justify-self: center; }
 .phone__screen { position: relative; border-radius: 33px; overflow: hidden; height: 620px; background: var(--tess-color-canvas); display: flex; flex-direction: column; isolation: isolate; transform: translateZ(0); }
@@ -224,10 +224,10 @@ details.demo__code[open] > summary tess-icon { rotate: 90deg; }
 .picker b { display: block; font-size: 14px; } .picker code { font-size: 12px; color: var(--tess-color-ink-3); }
 .contrast { font-size: 12px; font-weight: 600; }
 
-/* ── Bảng theo dõi ── */
+/* ── Adoption dashboard ── */
 .adopt-grid { display: grid; gap: var(--tess-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
-/* ── Chân trang ── */
+/* ── Footer ── */
 .site-foot { border-top: 1px solid var(--tess-color-line); background: var(--tess-color-surface); padding: var(--tess-space-10) max(5vw, 16px) calc(var(--tess-space-10) + env(safe-area-inset-bottom)); }
 .site-foot__in { max-width: 1240px; margin-inline: auto; display: flex; flex-wrap: wrap; gap: var(--tess-space-6); justify-content: space-between; align-items: center; }
 .site-foot__links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); font-weight: 500; }

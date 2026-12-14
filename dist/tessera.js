@@ -1,23 +1,24 @@
-/*! Tessera 1.0.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.1.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.0.0";
-if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] đã nạp " + window.Tessera.version + ", bỏ qua bản " + VERSION); return; }
+const VERSION = "1.1.0";
+if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
-// ── Tiện ích dùng chung + chữ song ngữ ──
-// Ngôn ngữ lấy từ <html lang>: "en…" → tiếng Anh, còn lại tiếng Việt. Ghi đè: Tessera.strings.vi.close = "…".
+// ── Shared helpers + UI strings ──
+// Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
+// Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
   vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống" },
   en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required" },
 };
 const t = (k) => {
-  const lang = (document.documentElement.lang || "vi").toLowerCase().startsWith("en") ? "en" : "vi";
-  return STRINGS[lang][k] ?? STRINGS.vi[k] ?? k;
+  const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  return STRINGS[lang][k] ?? STRINGS.en[k] ?? k;
 };
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Nội dung: Node → giữ nguyên; chuỗi → HTML (app tự escape dữ liệu người dùng bằng Tessera.esc).
+// Content: a Node is used as is; a string is parsed as HTML (escape user data yourself with Tessera.esc).
 function toNode(c) {
   if (c == null || c === false) return document.createDocumentFragment();
   if (c instanceof Node) return c;
@@ -31,14 +32,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion() ? 0 : ms));
 let uid = 0;
 const nextId = (p) => `${p}-${++uid}`;
 
-// Khoá cuộn trang khi có lớp phủ (đếm lồng nhau)
+// Lock page scrolling while an overlay is open (nesting-aware counter)
 const scrollLock = {
   n: 0,
   on() { if (this.n++ === 0) document.documentElement.classList.add("tess-locked"); },
   off() { this.n = Math.max(0, this.n - 1); if (!this.n) document.documentElement.classList.remove("tess-locked"); },
 };
 
-// Bàn phím ảo (iOS): bám visualViewport để sheet không bị bàn phím che
+// On-screen keyboard (iOS): follow visualViewport so the keyboard never covers a sheet
 function trackKeyboard(el) {
   const vv = window.visualViewport;
   if (!vv) return () => {};
@@ -52,7 +53,7 @@ function trackKeyboard(el) {
   return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); el.style.removeProperty("--tess-kb"); };
 }
 
-// Ảnh đại diện chữ cái: màu ổn định theo seed
+// Letter avatars: colour is stable per seed
 const AVATAR_COLORS = ["#e8590c", "#2f9e44", "#1c7ed6", "#9c36b5", "#d6336c", "#0c8599", "#e67700", "#5f3dc4", "#c2255c", "#2b8a3e"];
 function initials(name) {
   const n = String(name || "?").trim();
@@ -71,9 +72,9 @@ function avatar(name, { seed = name, size = "", img = "" } = {}) {
 }
 
 // ─── icons.js ───
-// ── Bộ icon Tessera: lưới 24, nét 2px, đầu tròn. Tự vẽ, MIT. ──
-// Dùng: <tess-icon name="refresh"></tess-icon>  ·  Tessera.icon("refresh") → chuỗi <svg>
-// Thêm icon: một dòng trong ICONS (chuỗi bên trong <svg>); `fill:` ở đầu = icon tô đặc.
+// ── Tessera icon set: 24px grid, 2px stroke, round caps. Drawn in-house, MIT. ──
+// Use: <tess-icon name="refresh"></tess-icon>  ·  Tessera.icon("refresh") → <svg> string
+// Add an icon: one line in ICONS (the markup inside <svg>); a leading `fill:` makes it a filled icon.
 const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -153,10 +154,10 @@ class TessIcon extends HTMLElement {
 }
 
 // ─── toast.js ───
-// ── Toast: thông báo ngắn tự tắt ──
-//   Tessera.toast("Đã lưu")  ·  Tessera.toast("Lỗi mạng", { tone: "bad" })
-//   Tessera.toast("Đã xoá", { action: { label: "Hoàn tác", onClick: undo } })
-// Nằm ở lớp trên cùng (popover) nên hiện cả khi sheet/dialog đang mở.
+// ── Toast: short self-dismissing message ──
+//   Tessera.toast("Saved")  ·  Tessera.toast("Network error", { tone: "bad" })
+//   Tessera.toast("Deleted", { action: { label: "Undo", onClick: undo } })
+// Lives in the top layer (popover), so it shows even while a sheet/dialog is open.
 let toaster = null;
 const TOAST_ICON = { ok: "check-circle", bad: "x-circle", warn: "alert-circle", info: "info" };
 
@@ -172,7 +173,7 @@ function ensureToaster() {
 }
 function raise(el) {
   if (!el.popover) return;
-  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* trình duyệt cũ: vẫn hiện dạng fixed */ }
+  try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch { /* older browsers: still shown as position: fixed */ }
 }
 
 function toast(message, { tone = "", icon: ic = "", duration = 2400, action = null } = {}) {
@@ -200,16 +201,16 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
     el.classList.remove("is-in");
     await wait(260);
     el.remove();
-    if (!host.children.length && host.popover) { try { host.hidePopover(); } catch { /* bỏ qua */ } }
+    if (!host.children.length && host.popover) { try { host.hidePopover(); } catch { /* ignore */ } }
   }
   return { dismiss };
 }
 
 // ─── sheet.js ───
-// ── Sheet: bảng trượt từ dưới (điện thoại) / thẻ giữa màn (máy tính) ──
+// ── Sheet: slides up from the bottom (phone) / centred card (desktop) ──
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
-// Khai báo:    <tess-sheet id="x" heading="Tiêu đề">…<button slot="actions">Lưu</button></tess-sheet>
-//              <button data-tess-open="x">Mở</button>   ·   document.getElementById("x").open()
+// Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
+//              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
 const mqSheetMobile = matchMedia("(max-width: 719.98px)");
 
 class Sheet {
@@ -249,7 +250,7 @@ class Sheet {
 
   setTitle(title) { this.titleEl.textContent = title || ""; return this; }
   setContent(content) { this.body.replaceChildren(toNode(content)); return this; }
-  // actions: Node | chuỗi HTML | [{ label, onClick, primary, tone }]
+  // actions: Node | HTML string | [{ label, onClick, primary, tone }]
   setActions(actions) {
     this.endEl.replaceChildren();
     if (Array.isArray(actions)) {
@@ -294,7 +295,7 @@ class Sheet {
     if (!this.keep) this.el.remove();
   }
 
-  // Kéo xuống để đóng (chỉ khi là sheet dưới đáy): từ thanh tiêu đề, hoặc từ nội dung khi đã cuộn lên đỉnh
+  // Drag down to close (bottom sheet only): from the title bar, or from the content once it is scrolled to the top
   #drag() {
     const d = this.el, body = this.body;
     let y0 = null, dy = 0, t0 = 0, active = false;
@@ -308,7 +309,7 @@ class Sheet {
       if (y0 == null) return;
       const raw = e.touches[0].clientY - y0;
       if (!active) {
-        if (raw < -4) { y0 = null; return; }   // kéo lên = cuộn nội dung
+        if (raw < -4) { y0 = null; return; }   // dragging up = scroll the content
         if (raw < 8) return;
         active = true; d.classList.add("is-dragging");
       }
@@ -367,11 +368,11 @@ document.addEventListener("click", (e) => {
 });
 
 // ─── dialog.js ───
-// ── Dialog: thay window.alert / confirm / prompt (đẹp, không chặn luồng, có hiệu ứng) ──
-//   if (await Tessera.confirm({ title: "Huỷ gói?", text: "…", confirmLabel: "Huỷ gói", tone: "danger" })) …
-//   const v = await Tessera.prompt({ title: "Hạn mức", label: "Token / ngày", inputmode: "numeric", validate: (v) => … });
-//   await Tessera.alert("Đã lưu");
-// Bấm Esc / ra ngoài = huỷ (confirm → false, prompt → null).
+// ── Dialog: replaces window.alert / confirm / prompt (styled, non-blocking, animated) ──
+//   if (await Tessera.confirm({ title: "Cancel plan?", text: "…", confirmLabel: "Cancel plan", tone: "danger" })) …
+//   const v = await Tessera.prompt({ title: "Quota", label: "Tokens / day", inputmode: "numeric", validate: (v) => … });
+//   await Tessera.alert("Saved");
+// Esc or a click outside cancels (confirm → false, prompt → null).
 const TONE_ICON = { danger: ["bad", "alert"], warn: ["warn", "alert-circle"], ok: ["ok", "check-circle"], info: ["info", "info"] };
 
 function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false }) {
@@ -458,7 +459,7 @@ function prompt_(o) {
     { label: o.confirmLabel || t("ok"), submit: true, className: "" },
   ] });
 }
-// Chọn 1 trong nhiều phương án (action sheet): await Tessera.choose({ title, options: [{label, value, tone}] })
+// Pick one of several options (action sheet): await Tessera.choose({ title, options: [{label, value, tone}] })
 function choose(o) {
   o = asOpts(o);
   return dialog({ ...o, icon: o.icon ?? false, stack: true, actions: [
@@ -468,10 +469,10 @@ function choose(o) {
 }
 
 // ─── controls.js ───
-// ── Điều khiển nhỏ: segmented, copy, chế độ màu ──
+// ── Small controls: segmented, copy, colour mode ──
 
-// <tess-segmented value="24h"><button value="24h">24 giờ</button><button value="7d">7 ngày</button></tess-segmented>
-// Sự kiện "change" (bubbles) với detail.value · thuộc tính .value đọc/ghi · phím ← → để đổi.
+// <tess-segmented value="24h"><button value="24h">24 hours</button><button value="7d">7 days</button></tess-segmented>
+// Fires a bubbling "change" event with detail.value · .value is read/write · ← → keys switch.
 class TessSegmented extends HTMLElement {
   connectedCallback() {
     if (this._ready) return;
@@ -513,7 +514,7 @@ class TessSegmented extends HTMLElement {
   set value(v) { this.setAttribute("value", v); this.#sync(); }
 }
 
-// Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Đã copy: SSH")
+// Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Copied: SSH")
 async function copy(text, label = "") {
   try {
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
@@ -534,22 +535,22 @@ document.addEventListener("click", (e) => {
   if (el) copy(el.dataset.tessCopy, el.dataset.tessCopyLabel || "");
 });
 
-// Chế độ màu: Tessera.theme.set("dark" | "light" | "auto") — lưu localStorage nếu persist
+// Colour mode: Tessera.theme.set("dark" | "light" | "auto") — saved to localStorage when persist is on
 const theme = {
   key: "tess-theme",
   get() { return document.documentElement.dataset.theme || "auto"; },
   set(mode, { persist = true } = {}) {
     const root = document.documentElement;
     if (mode === "light" || mode === "dark") root.dataset.theme = mode; else delete root.dataset.theme;
-    if (persist) { try { mode === "auto" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, mode); } catch { /* bỏ qua */ } }
+    if (persist) { try { mode === "auto" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, mode); } catch { /* ignore */ } }
     root.dispatchEvent(new CustomEvent("tess-theme", { bubbles: true, detail: { mode } }));
   },
-  restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* bỏ qua */ } },
+  restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* ignore */ } },
   isDark() { const m = this.get(); return m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); },
 };
 
 // ─── index.js ───
-// ── Đăng ký + API công khai window.Tessera ──
+// ── Register elements + public API on window.Tessera ──
 const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
 define("tess-icon", TessIcon);
 define("tess-sheet", TessSheet);
