@@ -2,6 +2,10 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.2.0 — 2026-12-14
+
+- **New icons**: `bot`, `book`, `receipt`, `heart`, `kanban`, `cloud`. They cover the app launcher tiles that used to fall back to emoji.
+
 ## 1.1.0 — 2026-12-14
 
 - **English first.** Built-in UI strings (Close, Cancel, OK, copy toasts…) now default to English. Vietnamese is used when `<html lang>` starts with `vi`. Pages that relied on the old Vietnamese default without setting `lang="vi"` should add it.

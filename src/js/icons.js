@@ -53,6 +53,12 @@ const ICONS = {
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16.5" height="11" rx="2.5"/><path d="M16 13.5h.01"/>',
   sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   palette: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7h2.2a4 4 0 0 0 4-4c0-3.9-3.8-6.8-8.5-6.8z"/><path d="M7.5 12h.01M9.5 8h.01M14 7.5h.01"/>',
+  bot: '<rect x="4.5" y="8" width="15" height="11.5" rx="3"/><path d="M12 4.8V8M9.5 13.5h.01M14.5 13.5h.01M9.5 16.5h5M2.5 12.5v3.5M21.5 12.5v3.5"/><circle cx="12" cy="3.8" r="1"/>',
+  book: '<path d="M4.5 18.5V5.5a2 2 0 0 1 2-2h13v13.5h-13a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M9 8h6"/>',
+  receipt: '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  heart: '<path d="M12 20s-8-4.7-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.3 12 20 12 20z"/>',
+  kanban: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8v8M12 8v4M16 8v6"/>',
+  cloud: '<path d="M7.2 18.5h10.3a4 4 0 0 0 .7-7.9 6 6 0 0 0-11.5-1A4.5 4.5 0 0 0 7.2 18.5z"/>',
   tessera: 'fill:<rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2.2" opacity=".55"/><rect x="13.6" y="13.6" width="6.8" height="6.8" rx="1.8" transform="rotate(12 17 17)"/>',
 };
 
