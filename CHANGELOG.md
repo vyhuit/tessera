@@ -2,6 +2,15 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.3.0 — 2026-12-15
+
+- **Chips** (`.tess-chips`, `.tess-chip`): toggle/filter pills. On state via `aria-pressed="true"` (toggles) or `aria-current="true"` (navigation); `.tess-chips--scroll` keeps one swipeable row; optional `.tess-chip__count` and `.tess-chip__dot`.
+- **Side panel**: `Tessera.sheet({ side: true })` docks the sheet to the right edge on screens ≥ 720px and stays a bottom sheet on phones. `tall: true` opens it at full height; `footer` / `setFooter()` adds a sticky action bar. Declarative: `<tess-sheet side tall>` with `slot="footer"`.
+- **Image viewer**: `Tessera.viewer({ items, index, side, onChange, onClose })`, a full-screen dark stage with counter, previous/next (buttons, arrow keys, swipe), swipe down to close, and an optional details panel (right on wide screens, below on phones) with sticky actions. `setItems()` / `refresh()` keep it in sync when the list changes.
+- **New tokens**: `color.stage` / `color.stage-ink` (backdrop behind media; contrast-checked).
+- **New icons**: `arrow-up`, `arrow-down`, `upload`, `image`, `mic`, `star`, `star-fill`.
+- **Tests**: catalog stage screenshots now scroll to a whole-pixel position before capture, and the screenshot timeout is 15s; both remove flaky failures on a busy host.
+
 ## 1.2.0 — 2026-12-14
 
 - **New icons**: `bot`, `book`, `receipt`, `heart`, `kanban`, `cloud`. They cover the app launcher tiles that used to fall back to emoji.

@@ -64,7 +64,7 @@ const fonts = readFileSync(src("fonts/fonts.css"), "utf8");
 const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
 
 // ── bundle JS (order = dependencies) ─────────────────────────
-const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "dialog.js", "controls.js", "index.js"];
+const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "viewer.js", "dialog.js", "controls.js", "index.js"];
 const js = banner("JS") + `(() => {
 "use strict";
 const VERSION = ${JSON.stringify(VERSION)};

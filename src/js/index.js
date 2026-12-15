@@ -8,6 +8,7 @@ const Tessera = Object.freeze({
   version: VERSION,
   icon, icons: Object.keys(ICONS),
   sheet, Sheet,
+  viewer, Viewer,
   dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
   toast, copy, theme,
   esc, avatar, initials, avatarColor,

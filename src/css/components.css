@@ -171,6 +171,27 @@
   .tess-seg--block, tess-segmented[block] { display: flex; width: 100%; }
   .tess-seg--block > button, tess-segmented[block] > button { flex: 1 1 0; }
 
+  /* Chips: toggle buttons for filters and multi-select. <div class="tess-chips"><button class="tess-chip" aria-pressed="true">…
+     Single choice from 2–4 options → use tess-seg instead. tess-chips--scroll = one row that scrolls sideways (phone filter bar). */
+  .tess-chips { display: flex; flex-wrap: wrap; gap: var(--tess-space-2); min-width: 0; }
+  .tess-chips--scroll {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--tess-space-4);
+  }
+  .tess-chips--scroll::-webkit-scrollbar { display: none; }
+  .tess-chip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tess-size-control-sm); padding: 0 14px;
+    border: 0; border-radius: var(--tess-radius-full); background: var(--tess-color-surface); color: var(--tess-color-ink);
+    box-shadow: inset 0 0 0 1px var(--tess-color-line-strong);
+    font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); line-height: 1.2; white-space: nowrap; text-decoration: none;
+    transition: background-color var(--tess-motion-fast), color var(--tess-motion-fast), box-shadow var(--tess-motion-fast), transform var(--tess-motion-fast) var(--tess-motion-ease);
+  }
+  @media (hover: hover) { .tess-chip:hover:not([aria-pressed="true"]):not(.is-on) { background: var(--tess-color-surface-2); } }
+  .tess-chip:active { transform: scale(.96); }
+  .tess-chip[aria-pressed="true"], .tess-chip[aria-current="true"], .tess-chip.is-on { background: var(--tess-color-accent); color: var(--tess-color-accent-ink); box-shadow: none; }
+  .tess-chip > tess-icon, .tess-chip > svg { width: 16px; height: 16px; margin-inline-start: -3px; }
+  .tess-chip__count { font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold); opacity: .7; }
+  .tess-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tess-color-warn); }
+
   /* ── Badges, status dots ── */
   .tess-badge {
     --tone: var(--tess-color-ink-2);

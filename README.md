@@ -44,8 +44,8 @@ Your own identity — override tokens only, after `tessera.css`:
 | Tier | Contents |
 |---|---|
 | **Tokens** (`src/tokens/tokens.json`, W3C DTCG) | light/dark colours (`light-dark()`), type (Be Vietnam Pro, OFL), spacing, radius, shadows, motion |
-| **Base CSS** (`@layer tessera.*` — app CSS always wins) | page, type, card, inset grouped list, buttons, inputs, switch, select, segmented, badge, meter, stats, bar chart, banner, empty/skeleton, avatar, launcher tiles, app bar, tab bar |
-| **Web Components** (`window.Tessera`) | `<tess-icon>` · `<tess-sheet>`/`Tessera.sheet()` · `Tessera.confirm/prompt/alert/choose` · `Tessera.toast()` · `<tess-segmented>` · `data-tess-copy` · `Tessera.theme` |
+| **Base CSS** (`@layer tessera.*` — app CSS always wins) | page, type, card, inset grouped list, buttons, inputs, switch, select, segmented, chips, badge, meter, stats, bar chart, banner, empty/skeleton, avatar, launcher tiles, app bar, tab bar |
+| **Web Components** (`window.Tessera`) | `<tess-icon>` · `<tess-sheet>`/`Tessera.sheet()` (bottom sheet, or side panel on wide screens) · `Tessera.viewer()` (full-screen image viewer) · `Tessera.confirm/prompt/alert/choose` · `Tessera.toast()` · `<tess-segmented>` · `data-tess-copy` · `Tessera.theme` |
 
 ~10 KB gzip CSS + ~10 KB gzip JS, no dependencies.
 

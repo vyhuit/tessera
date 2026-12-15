@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "copy"];
+const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "chips", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "copy"];
 
 test("components", async ({ page }) => {
   const errors = [];
@@ -9,7 +9,9 @@ test("components", async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   for (const id of SECTIONS) {
     const stage = page.locator(`#${id} .demo__stage`).first();
-    await stage.scrollIntoViewIfNeeded();
+    // Scroll to an exact whole-pixel position (not scrollIntoViewIfNeeded): where that lands depends
+    // on the previous scroll, and a sub-pixel difference re-antialiases every edge in the shot.
+    await stage.evaluate((el) => window.scrollTo({ top: Math.round(el.getBoundingClientRect().top + window.scrollY) - 120, behavior: "instant" }));
     await expect(stage, id).toHaveScreenshot(`${id}.png`, { mask: [page.locator(".tess-skeleton, .tess-spinner, .is-busy")] });
   }
   expect(errors).toEqual([]);
@@ -25,6 +27,79 @@ test("sheet opens", async ({ page }) => {
   await expect(panel).toHaveScreenshot("sheet.png");
   await page.keyboard.press("Escape");
   await expect(page.locator("#demo-sheet dialog")).not.toHaveAttribute("open", "", { timeout: 2000 });
+});
+
+test("side sheet: right panel on wide screens, bottom sheet on phones, sticky footer", async ({ page }, info) => {
+  await page.goto("/components#sheet");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => { window.__s = Tessera.sheet({ title: "Edit profile", side: true, tall: true, content: "<p>Body</p>", footer: '<span class="tess-small" style="flex:1">Saved</span><button class="tess-btn">Done</button>' }); });
+  const panel = page.locator("dialog.tess-sheet--side .tess-sheet__panel");
+  await expect(panel).toBeVisible();
+  await page.waitForTimeout(450);
+  const box = await panel.boundingBox();
+  const vw = page.viewportSize().width, vh = page.viewportSize().height;
+  if (vw >= 720) {
+    expect(Math.round(box.x + box.width), "docked to the right edge").toBe(vw);
+    expect(Math.round(box.height), "full height").toBe(vh);
+    expect(box.width).toBeLessThanOrEqual(480);
+  } else {
+    expect(Math.round(box.y + box.height), "bottom sheet").toBe(vh);
+    expect(box.height, "tall ≈ 90% of the screen").toBeGreaterThan(vh * 0.85);
+  }
+  await expect(page.locator("dialog.tess-sheet--side .tess-sheet__foot")).toBeVisible();
+  await expect(panel).toHaveScreenshot("sheet-side.png");
+  // Long content scrolls inside the body: the panel keeps its height and the footer stays on screen.
+  await page.evaluate(() => window.__s.setContent("<p>Row</p>".repeat(80)));
+  const tall = await panel.boundingBox();
+  expect(Math.round(tall.height), "long content does not grow the panel").toBe(Math.round(box.height));
+  const foot = await page.locator("dialog.tess-sheet--side .tess-sheet__foot").boundingBox();
+  expect(foot.y + foot.height, "footer stays on screen").toBeLessThanOrEqual(vh + 0.5);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.tess-sheet--side")).toHaveCount(0, { timeout: 2000 });
+  expect(await page.evaluate(() => document.documentElement.classList.contains("tess-locked")), "scroll unlocked").toBe(false);
+});
+
+test("viewer: next/prev, keys, panel, setItems, Esc", async ({ page }) => {
+  await page.goto("/components#viewer");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    window.__changes = [];
+    window.__v = Tessera.viewer({
+      items: [{ src: "/assets/sample-1.svg", alt: "One" }, "/assets/sample-2.svg", { src: "/assets/sample-3.svg", alt: "Three" }],
+      side: (it, i) => `<div class="tess-viewer__side-body"><h3 class="tess-h3" id="vt">${Tessera.esc(it.alt || "no alt")} #${i + 1}</h3></div><div class="tess-viewer__side-foot"><button class="tess-btn">Use</button></div>`,
+      onChange: (i) => window.__changes.push(i),
+    });
+  });
+  const v = page.locator("dialog.tess-viewer");
+  await expect(v).toBeVisible();
+  await expect(v.locator(".tess-viewer__count")).toHaveText("1 / 3");
+  await expect(v.locator("#vt")).toHaveText("One #1");
+  await page.waitForTimeout(400);
+  await expect(v).toHaveScreenshot("viewer.png");
+  await page.keyboard.press("ArrowRight");
+  await expect(v.locator(".tess-viewer__count")).toHaveText("2 / 3");
+  await expect(v.locator("#vt")).toHaveText("no alt #2");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(v.locator(".tess-viewer__count")).toHaveText("3 / 3");
+  expect(await page.evaluate(() => window.__changes)).toEqual([1, 0, 2]);
+  await page.evaluate(() => window.__v.setItems(["/assets/sample-1.svg"], 0));
+  await expect(v.locator(".tess-viewer__count")).toHaveText("");
+  await expect(v.locator(".tess-viewer__nav--next")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.tess-viewer")).toHaveCount(0, { timeout: 2000 });
+  expect(await page.evaluate(() => document.documentElement.classList.contains("tess-locked"))).toBe(false);
+  // an empty list closes it
+  await page.evaluate(() => { window.__w = Tessera.viewer({ items: ["/assets/sample-1.svg"] }); window.__w.setItems([]); });
+  await expect(page.locator("dialog.tess-viewer")).toHaveCount(0, { timeout: 2000 });
+});
+
+test("chips toggle aria-pressed", async ({ page }) => {
+  await page.goto("/components#chips");
+  const chip = page.locator("#chips .tess-chips").first().getByRole("button", { name: "Game" });
+  await expect(chip).toHaveAttribute("aria-pressed", "false");
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
 });
 
 test("confirm dialog resolves with the result", async ({ page }) => {

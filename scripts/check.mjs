@@ -31,7 +31,7 @@ const PAIRS = [
   ["ink-3", "surface", 4.5], ["ink-3", "canvas", 4.5],
   ["accent", "surface", 4.5], ["accent", "canvas", 4.5], ["accent-ink", "accent", 4.5],
   ["ok", "surface", 4.5], ["warn", "surface", 4.5], ["bad", "surface", 4.5], ["info", "surface", 4.5],
-  ["toast-ink", "toast", 4.5],
+  ["toast-ink", "toast", 4.5], ["stage-ink", "stage", 4.5],
 ];
 console.log("Contrast (WCAG AA):");
 for (const mode of ["light", "dark"]) {

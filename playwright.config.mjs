@@ -7,7 +7,8 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: true,
   reporter: [["list"]],
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled", caret: "hide" } },
+  // 15s: on a busy host two consecutive identical frames can take longer than the 5s default.
+  expect: { timeout: 15_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled", caret: "hide" } },
   use: { baseURL: "http://127.0.0.1:4179", reducedMotion: "reduce" },
   webServer: { command: "node scripts/serve.mjs 4179", url: "http://127.0.0.1:4179/", reuseExistingServer: false },
   projects: [

@@ -33,6 +33,16 @@
   }
   /* Sheet background is canvas → cards/lists stand out on surface (like iOS sheets) */
   .tess-sheet__body > .tess-stack { gap: var(--tess-space-5); }
+  /* Footer: sticky bar under the content (status + main action). The body stops padding for the home indicator. */
+  .tess-sheet__foot {
+    flex: none; display: flex; align-items: center; gap: var(--tess-space-3); min-height: 60px;
+    padding: var(--tess-space-3) var(--tess-space-4) calc(var(--tess-space-3) + env(safe-area-inset-bottom));
+    box-shadow: 0 -1px 0 var(--tess-color-line);
+  }
+  .tess-sheet__foot[hidden] { display: none; }
+  .tess-sheet__panel:has(> .tess-sheet__foot:not([hidden])) > .tess-sheet__body { padding-bottom: var(--tess-space-4); }
+  /* Tall: fixed height on phones (forms that switch sections shouldn't make the sheet jump) */
+  dialog.tess-sheet--tall .tess-sheet__panel { height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - var(--tess-kb, 0px) - 12px)); }
 
   @media (min-width: 720px) {
     dialog.tess-sheet { inset: 0; width: 100%; height: 100%; display: none; place-items: center; padding: var(--tess-space-6); background: transparent; }
@@ -45,6 +55,64 @@
     .tess-sheet__grab { display: none; }
     .tess-sheet__bar { padding-top: var(--tess-space-2); }
     .tess-sheet__body { padding-bottom: var(--tess-space-6); }
+    /* Side: docks to the right edge, full height — edit while the page stays in view */
+    dialog.tess-sheet--side { padding: 0; place-items: stretch end; grid-template-rows: minmax(0, 1fr); }
+    dialog.tess-sheet--side .tess-sheet__panel {
+      width: min(480px, 100vw); height: 100%; max-height: none; max-width: none; margin: 0; opacity: 1;
+      border-radius: var(--tess-radius-xl) 0 0 var(--tess-radius-xl); transform: translateX(100%);
+      transition: transform var(--tess-motion-slow) var(--tess-motion-spring);
+    }
+    dialog.tess-sheet--side .tess-sheet__bar { padding-top: max(var(--tess-space-2), env(safe-area-inset-top)); }
+  }
+
+  /* Viewer (lightbox): full screen, image on a dark stage; optional details panel (below on phones, right on ≥ 900px) */
+  dialog.tess-viewer {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    display: none; grid-template-rows: minmax(0, 1fr); background: var(--tess-color-stage); color: var(--tess-color-ink); overflow: hidden;
+    opacity: 0; transition: opacity var(--tess-motion-base) var(--tess-motion-ease);
+  }
+  dialog.tess-viewer[open] { display: grid; }
+  dialog.tess-viewer.is-open { opacity: 1; }
+  dialog.tess-viewer::backdrop { background: var(--tess-color-stage); }
+  dialog.tess-viewer--side { grid-template-rows: minmax(0, 56dvh) minmax(0, 1fr); }
+  .tess-viewer__stage {
+    position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    padding-top: env(safe-area-inset-top); color: var(--tess-color-stage-ink);
+  }
+  .tess-viewer__img { width: 100%; height: 100%; object-fit: contain; -webkit-touch-callout: none; }
+  .tess-viewer__count {
+    position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 12px; padding: 3px 10px; border-radius: var(--tess-radius-full);
+    background: color-mix(in oklab, var(--tess-color-stage) 62%, transparent); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold);
+  }
+  .tess-viewer__count:empty { display: none; }
+  .tess-viewer__btn {
+    position: absolute; display: grid; place-items: center; width: var(--tess-size-tap); height: var(--tess-size-tap); padding: 0; border: 0; border-radius: 50%;
+    background: color-mix(in oklab, var(--tess-color-stage) 55%, transparent); color: var(--tess-color-stage-ink);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color var(--tess-motion-fast);
+  }
+  @media (hover: hover) { .tess-viewer__btn:hover { background: color-mix(in oklab, var(--tess-color-stage-ink) 22%, transparent); } }
+  .tess-viewer__btn > svg { width: 22px; height: 22px; }
+  .tess-viewer__close { top: calc(env(safe-area-inset-top) + 8px); right: 8px; }
+  .tess-viewer__nav { top: 50%; translate: 0 -50%; }
+  .tess-viewer__nav--prev { left: 12px; }
+  .tess-viewer__nav--next { right: 12px; }
+  .tess-viewer--single .tess-viewer__nav { display: none; }
+  @media (hover: none) and (max-width: 899.98px) { .tess-viewer__nav { display: none; } }  /* phones: swipe instead */
+  .tess-viewer__side {
+    min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--tess-color-canvas); border-radius: var(--tess-radius-xl) var(--tess-radius-xl) 0 0;
+  }
+  /* Optional structure inside the panel: scrolling body + sticky actions */
+  .tess-viewer__side-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: var(--tess-space-3); align-content: start; padding: var(--tess-space-5) var(--tess-space-4); }
+  .tess-viewer__side-foot {
+    flex: none; display: flex; flex-wrap: wrap; gap: var(--tess-space-2); padding: var(--tess-space-3) var(--tess-space-4) calc(var(--tess-space-3) + env(safe-area-inset-bottom));
+    box-shadow: 0 -1px 0 var(--tess-color-line);
+  }
+  .tess-viewer__side-foot > .tess-btn { flex: 1 1 auto; }
+  @media (min-width: 900px) {
+    dialog.tess-viewer--side { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) 380px; }
+    .tess-viewer__side { border-radius: 0; }
+    dialog.tess-viewer--side .tess-viewer__close { right: 12px; }
   }
 
   /* Dialog (confirm / prompt / alert) */

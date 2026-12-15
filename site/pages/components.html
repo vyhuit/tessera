@@ -7,13 +7,13 @@
   </header>
   <nav class="toc" aria-label="On this page">
     <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card & stats</a><a href="#field">Field</a><a href="#switch">Switch & checkbox</a>
-    <a href="#segmented">Segmented</a><a href="#badge">Badge & status</a><a href="#meter">Meter & charts</a><a href="#banner">Inline banner</a>
+    <a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge & status</a><a href="#meter">Meter & charts</a><a href="#banner">Inline banner</a>
     <a href="#empty">Empty & loading</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code & keys</a>
-    <a href="#sheet">Sheet</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+    <a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
   </nav>
   <div class="doc-body">
     <nav class="toc-chips" aria-label="On this page">
-      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#sheet">Sheet</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
     </nav>
 
     <section id="button">
@@ -141,6 +141,34 @@
 </tess-segmented></div><!--/demo-->
     </section>
 
+    <section id="chips">
+      <h2><a class="anchor" href="#chips">Chips</a></h2>
+      <p>Toggle buttons for filters and multi-select: each chip is a <code>&lt;button aria-pressed&gt;</code>, any number can be on, and the row wraps. Add <code>tess-chips--scroll</code> for a single row that scrolls sideways (a filter bar on phones, or section tabs inside a sheet). Choosing exactly one of 2–5 options? Use <a href="#segmented">Segmented</a>.</p>
+      <div class="demo"><div class="tess-chips" role="group" aria-label="Used for" onclick="const b = event.target.closest('.tess-chip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')">
+  <button class="tess-chip" aria-pressed="true">Mascot</button>
+  <button class="tess-chip" aria-pressed="false">Game</button>
+  <button class="tess-chip" aria-pressed="true">Film / video</button>
+  <button class="tess-chip" aria-pressed="false"><tess-icon name="image"></tess-icon>Illustration</button>
+  <button class="tess-chip" aria-pressed="false">Logo / icon</button>
+</div>
+<nav class="tess-chips tess-chips--scroll" aria-label="Sections">
+  <button class="tess-chip" aria-current="true">Basics</button>
+  <button class="tess-chip">Identity<span class="tess-chip__dot" aria-label="needs attention"></span></button>
+  <button class="tess-chip">Palette<span class="tess-chip__count">5</span></button>
+  <button class="tess-chip">Look</button>
+  <button class="tess-chip">Outfit</button>
+  <button class="tess-chip">Personality</button>
+  <button class="tess-chip">Style</button>
+  <button class="tess-chip">Notes</button>
+</nav></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>Class</th><th>Use</th></tr></thead><tbody>
+        <tr><td>tess-chips</td><td>Wrapping row of chips. Give it <code>role="group"</code> + <code>aria-label</code> when the chips toggle.</td></tr>
+        <tr><td>tess-chips--scroll</td><td>One row, scrolls sideways, no scrollbar.</td></tr>
+        <tr><td>tess-chip[aria-pressed="true"]</td><td>On (multi-select). For "you are here" navigation use <code>aria-current="true"</code>; <code>.is-on</code> also works.</td></tr>
+        <tr><td>tess-chip__count · tess-chip__dot</td><td>A small number, or a warning dot (give the dot an <code>aria-label</code>).</td></tr>
+      </tbody></table></div>
+    </section>
+
     <section id="badge">
       <h2><a class="anchor" href="#badge">Badge & status</a></h2>
       <p>Tones shared by every component: <code>--ok</code>, <code>--warn</code>, <code>--bad</code>, <code>--info</code>, <code>--accent</code>. Status dots have a soft halo so they stay visible on small screens. Add <code>--pulse</code> during an incident.</p>
@@ -249,16 +277,43 @@
   title: 'User',
   content: '<div class=&quot;tess-empty&quot;>' + Tessera.avatar('Alex Morgan', { size: 'lg' }) + '<div class=&quot;tess-empty__title&quot;>Alex Morgan</div><div class=&quot;tess-empty__text&quot;>alex.morgan@example.com</div></div>',
   actions: [{ label: 'Edit', onClick: (s) => { s.close(); Tessera.toast('Opening editor'); } }]
-})">Open sheet (JavaScript)</button></div><!--/demo-->
+})">Open sheet (JavaScript)</button>
+<button class="tess-btn tess-btn--secondary" onclick="Tessera.sheet({
+  title: 'Edit profile', side: true, tall: true,
+  content: '<div class=&quot;tess-stack&quot;><nav class=&quot;tess-chips tess-chips--scroll&quot;><button class=&quot;tess-chip&quot; aria-current=&quot;true&quot;>Basics</button><button class=&quot;tess-chip&quot;>Palette</button><button class=&quot;tess-chip&quot;>Look</button></nav><label class=&quot;tess-field&quot;><span class=&quot;tess-field__label&quot;>Name</span><input class=&quot;tess-input&quot; value=&quot;Pip&quot;></label><label class=&quot;tess-field&quot;><span class=&quot;tess-field__label&quot;>Tagline</span><textarea class=&quot;tess-textarea&quot;>A small owl with round glasses.</textarea></label></div>',
+  footer: '<span class=&quot;tess-small&quot; style=&quot;flex:1&quot;>Saved automatically</span><button class=&quot;tess-btn&quot; onclick=&quot;this.closest(\'dialog\').dispatchEvent(new Event(\'cancel\'))&quot;>Done</button>'
+})">Open side panel</button></div><!--/demo-->
       <div class="api-wrap"><table class="api"><thead><tr><th>API</th><th>Description</th></tr></thead><tbody>
-        <tr><td>Tessera.sheet(opts)</td><td>Opens a new sheet and returns a Sheet object. <code>opts</code>: <code>title</code>, <code>content</code> (Node or HTML), <code>actions</code> (array of <code>{label, onClick}</code> or a Node), <code>closeLabel</code>, <code>dismissible</code>, <code>onClose</code>.</td></tr>
+        <tr><td>Tessera.sheet(opts)</td><td>Opens a new sheet and returns a Sheet object. <code>opts</code>: <code>title</code>, <code>content</code> (Node or HTML), <code>actions</code> (array of <code>{label, onClick}</code> or a Node), <code>closeLabel</code>, <code>dismissible</code>, <code>onClose</code>, <code>footer</code>, <code>side</code>, <code>tall</code>.</td></tr>
+        <tr><td>side: true</td><td>On wide screens (≥ 720px) the sheet docks to the right edge at full height, so the page stays in view while you edit it. Phones still get the bottom sheet.</td></tr>
+        <tr><td>tall: true</td><td>Fixed height (about 90% of the screen) on phones, so switching sections inside the sheet doesn’t make it jump.</td></tr>
+        <tr><td>footer · s.setFooter(x)</td><td>A sticky bar under the content (Node or HTML): an autosave status plus the main action.</td></tr>
         <tr><td>s.setContent(x) · s.setTitle(t) · s.setActions(a)</td><td>Change the content while the sheet is open, without closing it.</td></tr>
         <tr><td>s.close(result) · s.closed</td><td>Closes the sheet with an animation. <code>s.closed</code> is a Promise that resolves with <code>result</code>.</td></tr>
-        <tr><td>&lt;tess-sheet heading open persistent&gt;</td><td>Declarative form. Children with <code>slot="actions"</code> go in the right corner. With <code>persistent</code>, tapping outside or pressing Esc won’t close it.</td></tr>
+        <tr><td>&lt;tess-sheet heading open persistent side tall&gt;</td><td>Declarative form. Children with <code>slot="actions"</code> go in the right corner, <code>slot="footer"</code> in the footer. With <code>persistent</code>, tapping outside or pressing Esc won’t close it.</td></tr>
         <tr><td>[data-tess-open="id"]</td><td>Clicking it opens <code>&lt;tess-sheet id&gt;</code>.</td></tr>
         <tr><td>tess-open / tess-close events</td><td>Fired on the <code>&lt;dialog&gt;</code> element and bubble up to ancestors.</td></tr>
       </tbody></table></div>
       <div class="dodont"><div class="do"><b><tess-icon name="check-circle"></tess-icon>Do</b>Use it to view or edit one item without leaving the list. Escape user data with <code>Tessera.esc()</code> when building HTML strings.</div><div class="dont"><b><tess-icon name="x-circle"></tess-icon>Don’t</b>Stack sheets several levels deep, or cram a whole 5-step flow into one sheet.</div></div>
+    </section>
+
+    <section id="viewer">
+      <h2><a class="anchor" href="#viewer">Viewer</a></h2>
+      <p>Look through images full screen. On phones: the image fills the top, details sit below, <strong>swipe sideways</strong> for the previous/next image and <strong>swipe down</strong> on the image to close. On wide screens (≥ 900px) the details panel sits to the right, with ← → keys and arrow buttons. Esc closes. Neighbouring images are preloaded.</p>
+      <div class="demo" data-center><div class="tess-cluster">
+  <button class="tess-btn" onclick="Tessera.viewer({
+    items: [{ src: '/assets/sample-1.svg', alt: 'Mascot, front' }, { src: '/assets/sample-2.svg', alt: 'Landscape' }, { src: '/assets/sample-3.svg', alt: 'Logo' }],
+    side: (it, i) => '<div class=&quot;tess-viewer__side-body&quot;><h3 class=&quot;tess-h3&quot;>' + Tessera.esc(it.alt) + '</h3><p class=&quot;tess-small&quot;>Image ' + (i + 1) + ' · uploaded today</p><span class=&quot;tess-badge tess-badge--ok&quot;>Score 92</span></div><div class=&quot;tess-viewer__side-foot&quot;><button class=&quot;tess-btn tess-btn--secondary&quot; onclick=&quot;Tessera.toast(\'Downloaded\')&quot;>Download</button><button class=&quot;tess-btn&quot; onclick=&quot;Tessera.toast(\'Set as reference\', { tone: \'ok\' })&quot;>Set as reference</button></div>'
+  })">Open viewer with details</button>
+  <button class="tess-btn tess-btn--secondary" onclick="Tessera.viewer({ items: ['/assets/sample-2.svg', '/assets/sample-3.svg'] })">Images only</button>
+</div></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>API</th><th>Description</th></tr></thead><tbody>
+        <tr><td>Tessera.viewer(opts)</td><td>Opens and returns a Viewer. <code>opts</code>: <code>items</code> (<code>[{src, alt}]</code> or URL strings), <code>index</code>, <code>side(item, i, v)</code> → panel content (Node or HTML; leave it out for images only), <code>onChange(i, item)</code>, <code>onClose</code>, <code>label</code>.</td></tr>
+        <tr><td>v.go(i) · v.next() · v.prev()</td><td>Move to another image (wraps around).</td></tr>
+        <tr><td>v.refresh() · v.setItems(items, index)</td><td>Redraw the panel after your data changed, or replace the list (an empty list closes the viewer — e.g. after deleting the last image).</td></tr>
+        <tr><td>v.close() · v.closed · v.item · v.index</td><td>Close with a fade; <code>closed</code> is a Promise.</td></tr>
+        <tr><td>tess-viewer__side-body · tess-viewer__side-foot</td><td>Optional panel structure: a scrolling body and a sticky row of actions.</td></tr>
+      </tbody></table></div>
     </section>
 
     <section id="dialog">

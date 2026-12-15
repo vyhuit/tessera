@@ -1,25 +1,27 @@
 // ── Sheet: slides up from the bottom (phone) / centred card (desktop) ──
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
+// Variants: side (docks right on wide screens — edit next to the page), tall (fixed ~90% height on phones), footer (sticky bottom bar).
 // Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
 //              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
 const mqSheetMobile = matchMedia("(max-width: 719.98px)");
 
 class Sheet {
-  constructor({ title = "", content = "", actions = null, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "" } = {}) {
+  constructor({ title = "", content = "", actions = null, footer = null, side = false, tall = false, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "" } = {}) {
     this.keep = keep;
     this.onClose = onClose;
     this.dismissible = dismissible;
     const d = document.createElement("dialog");
     const tid = nextId("tess-sheet-title");
-    d.className = `tess-sheet ${className}`.trim();
+    d.className = ["tess-sheet", side && "tess-sheet--side", tall && "tess-sheet--tall", className].filter(Boolean).join(" ");
     d.setAttribute("aria-labelledby", tid);
     d.innerHTML = `<div class="tess-sheet__panel">
       <div class="tess-sheet__grab" aria-hidden="true"></div>
       <div class="tess-sheet__bar"><span class="tess-sheet__start"></span><h2 class="tess-sheet__title" id="${tid}" tabindex="-1" autofocus></h2><span class="tess-sheet__end"></span></div>
-      <div class="tess-sheet__body"></div></div>`;
+      <div class="tess-sheet__body"></div><div class="tess-sheet__foot" hidden></div></div>`;
     this.el = d;
     this.panel = d.querySelector(".tess-sheet__panel");
     this.body = d.querySelector(".tess-sheet__body");
+    this.foot = d.querySelector(".tess-sheet__foot");
     this.titleEl = d.querySelector(".tess-sheet__title");
     this.startEl = d.querySelector(".tess-sheet__start");
     this.endEl = d.querySelector(".tess-sheet__end");
@@ -32,6 +34,7 @@ class Sheet {
     this.setTitle(title);
     this.setContent(content);
     this.setActions(actions);
+    this.setFooter(footer);
     d.addEventListener("cancel", (e) => { e.preventDefault(); if (this.dismissible) this.close(); });
     d.addEventListener("click", (e) => { if (e.target === d && this.dismissible) this.close(); });
     this.#drag();
@@ -41,6 +44,12 @@ class Sheet {
 
   setTitle(title) { this.titleEl.textContent = title || ""; return this; }
   setContent(content) { this.body.replaceChildren(toNode(content)); return this; }
+  // footer: Node | HTML string | null (hidden). A sticky bar under the content, e.g. "Saved · Done".
+  setFooter(footer) {
+    this.foot.replaceChildren(toNode(footer));
+    this.foot.hidden = footer == null || footer === false || footer === "";
+    return this;
+  }
   // actions: Node | HTML string | [{ label, onClick, primary, tone }]
   setActions(actions) {
     this.endEl.replaceChildren();
@@ -131,11 +140,14 @@ class TessSheet extends HTMLElement {
     if (this.sheet) return;
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", () => this.connectedCallback(), { once: true }); return; }
     const actions = this.querySelector(':scope > [slot="actions"]');
+    const footer = this.querySelector(':scope > [slot="footer"]');
     actions?.removeAttribute("slot");
+    footer?.removeAttribute("slot");
     const content = document.createDocumentFragment();
-    for (const n of [...this.childNodes]) if (n !== actions) content.append(n);
+    for (const n of [...this.childNodes]) if (n !== actions && n !== footer) content.append(n);
     this.sheet = new Sheet({
-      title: this.getAttribute("heading") || "", content, actions,
+      title: this.getAttribute("heading") || "", content, actions, footer,
+      side: this.hasAttribute("side"), tall: this.hasAttribute("tall"),
       dismissible: !this.hasAttribute("persistent"), keep: true, mount: this,
       onClose: () => { if (this.hasAttribute("open")) this.removeAttribute("open"); },
     });

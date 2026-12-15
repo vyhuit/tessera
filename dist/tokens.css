@@ -1,4 +1,4 @@
-/*! Tessera 1.2.0 — tokens · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.3.0 — tokens · MIT License · https://tessera.trustedhub.qzz.io */
 @layer tessera.tokens, tessera.reset, tessera.base, tessera.components;
 @layer tessera.tokens {
 :root, :host {
@@ -21,6 +21,8 @@
   --tess-color-scrim: light-dark(rgba(16, 16, 20, 0.36), rgba(0, 0, 0, 0.6));
   --tess-color-toast: light-dark(rgba(24, 24, 28, 0.94), rgba(244, 244, 246, 0.96));
   --tess-color-toast-ink: light-dark(#ffffff, #16161a);
+  --tess-color-stage: light-dark(#0b0b0d, #050506);
+  --tess-color-stage-ink: light-dark(#ffffff, #f3f3f4);
   --tess-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --tess-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
   --tess-text-2xs: 11px;
