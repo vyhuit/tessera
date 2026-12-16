@@ -51,7 +51,7 @@
       width: min(560px, 100%); max-height: min(88dvh, 860px); border-radius: var(--tess-radius-xl);
       transform: translateY(16px) scale(.98); opacity: 0; transition: transform var(--tess-motion-slow) var(--tess-motion-spring), opacity var(--tess-motion-base) var(--tess-motion-ease);
     }
-    dialog.tess-sheet.is-open .tess-sheet__panel { transform: none; opacity: 1; }
+    dialog.tess-sheet.is-open .tess-sheet__panel { transform: translateY(var(--tess-drag, 0px)); opacity: 1; }
     .tess-sheet__grab { display: none; }
     .tess-sheet__bar { padding-top: var(--tess-space-2); }
     .tess-sheet__body { padding-bottom: var(--tess-space-6); }
@@ -62,6 +62,7 @@
       border-radius: var(--tess-radius-xl) 0 0 var(--tess-radius-xl); transform: translateX(100%);
       transition: transform var(--tess-motion-slow) var(--tess-motion-spring);
     }
+    dialog.tess-sheet--side.is-open .tess-sheet__panel { transform: translateX(var(--tess-drag, 0px)); }
     dialog.tess-sheet--side .tess-sheet__bar { padding-top: max(var(--tess-space-2), env(safe-area-inset-top)); }
   }
 
@@ -72,14 +73,18 @@
     opacity: 0; transition: opacity var(--tess-motion-base) var(--tess-motion-ease);
   }
   dialog.tess-viewer[open] { display: grid; }
-  dialog.tess-viewer.is-open { opacity: 1; }
-  dialog.tess-viewer::backdrop { background: var(--tess-color-stage); }
+  dialog.tess-viewer.is-open { opacity: var(--tess-fade, 1); }
+  dialog.tess-viewer.is-gesture { transition: none; }
+  /* --tess-fade: set while dragging down to close, so the page shows through */
+  dialog.tess-viewer::backdrop { background: var(--tess-color-stage); opacity: var(--tess-fade, 1); }
   dialog.tess-viewer--side { grid-template-rows: minmax(0, 56dvh) minmax(0, 1fr); }
   .tess-viewer__stage {
-    position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
     padding-top: env(safe-area-inset-top); color: var(--tess-color-stage-ink);
   }
-  .tess-viewer__img { width: 100%; height: 100%; object-fit: contain; -webkit-touch-callout: none; }
+  .tess-viewer__img { width: 100%; height: 100%; object-fit: contain; -webkit-touch-callout: none; transform-origin: center; transition: transform var(--tess-motion-base) var(--tess-motion-ease); }
+  dialog.tess-viewer.is-gesture .tess-viewer__img { transition: none; }
+  @media (hover: hover) { .tess-viewer__stage { cursor: zoom-in; } dialog.tess-viewer.is-zoomed .tess-viewer__stage { cursor: grab; } }
   .tess-viewer__count {
     position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 12px; padding: 3px 10px; border-radius: var(--tess-radius-full);
     background: color-mix(in oklab, var(--tess-color-stage) 62%, transparent); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold);
@@ -146,8 +151,11 @@
     background: var(--tess-color-toast); color: var(--tess-color-toast-ink); box-shadow: var(--tess-shadow-lg);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); line-height: 1.35; pointer-events: auto;
-    opacity: 0; transform: translateY(-14px) scale(.96); transition: opacity var(--tess-motion-base) var(--tess-motion-ease), transform var(--tess-motion-slow) var(--tess-motion-spring);
+    opacity: 0; transform: translateY(-14px) scale(.96); transition: opacity var(--tess-motion-base) var(--tess-motion-ease), transform var(--tess-motion-slow) var(--tess-motion-spring), translate var(--tess-motion-base) var(--tess-motion-ease);
+    touch-action: none;
   }
+  /* swipe sideways or up to dismiss: the toast follows the finger (translate), then flies off */
+  .tess-toast.is-dragging { transition: none; }
   .tess-toast.is-in { opacity: 1; transform: none; }
   .tess-toast > tess-icon { width: 18px; height: 18px; color: var(--tone, currentColor); }
   .tess-toast__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

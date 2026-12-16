@@ -1,7 +1,7 @@
-/*! Tessera 1.3.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.4.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
 // ── Shared helpers + UI strings ──
@@ -70,6 +70,71 @@ function avatar(name, { seed = name, size = "", img = "" } = {}) {
   const inner = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc(initials(name));
   return `<span class="tess-avatar${cls}" style="--tess-avatar-bg:${avatarColor(seed)}" aria-hidden="true">${inner}</span>`;
 }
+
+// ── Drag gestures (touch): follow one finger, then decide on release ──
+// dragGesture(el, start): on each touchstart, start(e) returns null (ignore this touch) or one config per axis
+//   { x: { dir, onDrag(d), onEnd(d, v) }, y: { … } }
+// The first ~8px of movement picks the axis the finger mostly moves along. If that axis has no config, or the finger
+// moves against `dir` (1 = right/down only, -1 = left/up only, 0 = both), the touch is left to the browser (scrolling).
+// d = distance in px along the axis (clamped to dir); v = release speed in px/ms (signed). A second finger or a
+// touchcancel ends the drag with onEnd(0, 0), so the element snaps back.
+function dragGesture(el, start, { slop = 8 } = {}) {
+  let s = null;
+  const finish = (d, v) => { const c = s?.cfg; s = null; c?.onEnd?.(d, v); };
+  el.addEventListener("touchstart", (e) => {
+    if (s?.cfg) finish(0, 0);
+    s = null;
+    if (e.touches.length !== 1) return;
+    const axes = start(e);
+    if (!axes) return;
+    const p = e.touches[0];
+    s = { axes, x0: p.clientX, y0: p.clientY, cfg: null, d: 0, pd: 0, pt: e.timeStamp, v: 0 };
+  }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (!s) return;
+    if (e.touches.length !== 1) { finish(0, 0); return; }
+    const p = e.touches[0];
+    const dx = p.clientX - s.x0, dy = p.clientY - s.y0;
+    if (!s.cfg) {
+      if (Math.abs(dx) < slop && Math.abs(dy) < slop) return;
+      const axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      const cfg = s.axes[axis], raw = axis === "x" ? dx : dy;
+      if (!cfg || (cfg.dir && Math.sign(raw) !== cfg.dir)) { s = null; return; }
+      s.axis = axis; s.cfg = cfg; s.base = Math.sign(raw) * slop;
+    }
+    let d = (s.axis === "x" ? dx : dy) - s.base;
+    if (s.cfg.dir > 0) d = Math.max(0, d);
+    if (s.cfg.dir < 0) d = Math.min(0, d);
+    const dt = e.timeStamp - s.pt;
+    if (dt > 0) { s.v = 0.8 * ((d - s.pd) / dt) + 0.2 * s.v; s.pd = d; s.pt = e.timeStamp; }
+    s.d = d;
+    s.cfg.onDrag?.(d);
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener("touchend", (e) => {
+    if (!s?.cfg) { s = null; return; }
+    finish(s.d, e.timeStamp - s.pt > 100 ? 0 : s.v);   // finger stopped before lifting → no fling
+  });
+  el.addEventListener("touchcancel", () => { if (s?.cfg) finish(0, 0); s = null; });
+}
+
+// May a drag along `axis` in direction `dir` start at `target`? Not from a form control or .tess-no-drag, and not
+// where a scroll container between target and root can still scroll that way (that touch scrolls it instead).
+function canDragFrom(target, root, axis, dir) {
+  if (target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), .tess-no-drag")) return false;
+  for (let n = target; n && n !== root.parentElement; n = n.parentElement) {
+    const size = axis === "x" ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight;
+    if (size < 2) continue;
+    const ov = getComputedStyle(n)[axis === "x" ? "overflowX" : "overflowY"];
+    if (ov !== "auto" && ov !== "scroll") continue;
+    const pos = Math.abs(axis === "x" ? n.scrollLeft : n.scrollTop);
+    if (dir === 0 || (dir > 0 ? pos > 1 : pos < size - 1)) return false;
+  }
+  return true;
+}
+
+// Release decision shared by every "drag to dismiss": far enough, or flicked fast enough the same way
+const flung = (d, v, far = 120) => Math.abs(d) > far || (Math.abs(v) > 0.5 && Math.abs(d) > 20 && Math.sign(v) === Math.sign(d));
 
 // ─── icons.js ───
 // ── Tessera icon set: 24px grid, 2px stroke, round caps. Drawn in-house, MIT. ──
@@ -170,6 +235,7 @@ class TessIcon extends HTMLElement {
 // ── Toast: short self-dismissing message ──
 //   Tessera.toast("Saved")  ·  Tessera.toast("Network error", { tone: "bad" })
 //   Tessera.toast("Deleted", { action: { label: "Undo", onClick: undo } })
+// Swipe it sideways or up to dismiss early; hovering pauses the timer.
 // Lives in the top layer (popover), so it shows even while a sheet/dialog is open.
 let toaster = null;
 const TOAST_ICON = { ok: "check-circle", bad: "x-circle", warn: "alert-circle", info: "info" };
@@ -208,9 +274,34 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
   let timer = setTimeout(dismiss, action ? Math.max(duration, 5000) : duration);
   el.addEventListener("pointerenter", () => clearTimeout(timer));
-  el.addEventListener("pointerleave", () => { timer = setTimeout(dismiss, 1200); });
+  el.addEventListener("pointerleave", () => { if (!gone) { clearTimeout(timer); timer = setTimeout(dismiss, 1200); } });
+  // Swipe sideways or up to dismiss
+  const along = (axis, dir) => ({
+    dir,
+    onDrag: (d) => {
+      clearTimeout(timer);
+      el.classList.add("is-dragging");
+      el.style.translate = axis === "x" ? `${d}px 0` : `0 ${Math.min(0, d)}px`;
+      el.style.opacity = String(Math.max(0.2, 1 - Math.abs(d) / 160));
+    },
+    onEnd: (d, v) => {
+      el.classList.remove("is-dragging");
+      if (flung(d, v, 60)) {
+        el.style.translate = axis === "x" ? `${Math.sign(d) * 120}% 0` : "0 -150%";
+        dismiss();
+      } else {
+        el.style.translate = ""; el.style.opacity = "";
+        timer = setTimeout(dismiss, 1200);
+      }
+    },
+  });
+  dragGesture(el, (e) => (e.target.closest("button") ? null : { x: along("x", 0), y: along("y", -1) }));
+  let gone = false;
   async function dismiss() {
+    if (gone) return;
+    gone = true;
     clearTimeout(timer);
+    el.style.opacity = "";
     el.classList.remove("is-in");
     await wait(260);
     el.remove();
@@ -222,6 +313,7 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
 // ─── sheet.js ───
 // ── Sheet: slides up from the bottom (phone) / centred card (desktop) ──
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
+// Gestures: drag down to close (bottom sheet / centred card), drag right to close (side panel on wide screens).
 // Variants: side (docks right on wide screens — edit next to the page), tall (fixed ~90% height on phones), footer (sticky bottom bar).
 // Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
 //              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
@@ -317,40 +409,25 @@ class Sheet {
     if (!this.keep) this.el.remove();
   }
 
-  // Drag down to close (bottom sheet only): from the title bar, or from the content once it is scrolled to the top
+  // Drag to close. Bottom sheet (phone) and centred card: down. Side panel (≥ 720px): right.
+  // Starts anywhere on the panel unless that touch should scroll something or edit a field (see canDragFrom).
   #drag() {
-    const d = this.el, body = this.body;
-    let y0 = null, dy = 0, t0 = 0, active = false;
-    this.panel.addEventListener("touchstart", (e) => {
-      if (!mqSheetMobile.matches || !this.dismissible || e.touches.length !== 1) return;
-      const onBar = !!e.target.closest(".tess-sheet__bar, .tess-sheet__grab");
-      if (!onBar && (body.scrollTop > 0 || e.target.closest("input, textarea, select, [contenteditable], .tess-no-drag"))) return;
-      y0 = e.touches[0].clientY; dy = 0; t0 = e.timeStamp; active = false;
-    }, { passive: true });
-    this.panel.addEventListener("touchmove", (e) => {
-      if (y0 == null) return;
-      const raw = e.touches[0].clientY - y0;
-      if (!active) {
-        if (raw < -4) { y0 = null; return; }   // dragging up = scroll the content
-        if (raw < 8) return;
-        active = true; d.classList.add("is-dragging");
-      }
-      dy = Math.max(0, raw - 8);
-      d.style.setProperty("--tess-drag", `${dy}px`);
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
-    const end = (e) => {
-      if (y0 == null) return;
-      y0 = null;
-      if (!active) return;
-      active = false;
-      const v = dy / Math.max(1, e.timeStamp - t0);
-      d.classList.remove("is-dragging");
-      if (dy > 120 || v > 0.7) this.close();
-      else d.style.removeProperty("--tess-drag");
-    };
-    this.panel.addEventListener("touchend", end);
-    this.panel.addEventListener("touchcancel", end);
+    const d = this.el, panel = this.panel;
+    dragGesture(panel, (e) => {
+      if (!this.dismissible || this._closing) return null;
+      const side = d.classList.contains("tess-sheet--side") && !mqSheetMobile.matches;
+      const axis = side ? "x" : "y";
+      if (!canDragFrom(e.target, panel, axis, 1)) return null;
+      return { [axis]: {
+        dir: 1,
+        onDrag: (dist) => { d.classList.add("is-dragging"); d.style.setProperty("--tess-drag", `${dist}px`); },
+        onEnd: (dist, v) => {
+          d.classList.remove("is-dragging");
+          if (flung(dist, v)) this.close();
+          else d.style.removeProperty("--tess-drag");
+        },
+      } };
+    });
   }
 }
 
@@ -396,7 +473,9 @@ document.addEventListener("click", (e) => {
 // ── Viewer (lightbox): look through images full screen, with an optional details panel ──
 //   const v = Tessera.viewer({ items: [{ src, alt }], index: 0, side: (item, i, v) => html|Node, onChange, onClose });
 //   v.go(i) · v.next() · v.prev() · v.setItems(items, index) · v.refresh() · v.close() · v.closed (Promise)
+//   v.zoomTo(scale, {x, y}?) · v.zoom
 // Phone: full screen, image on top + panel below; swipe left/right = previous/next, swipe down on the image = close.
+// Zoom (1×–4×): pinch, double-tap / double-click, + − 0 keys; while zoomed, drag pans the image.
 // Wide screen (≥ 900px): image | panel side by side; ← → keys and arrow buttons. Esc closes.
 class Viewer {
   constructor({ items = [], index = 0, side = null, label = t("image"), onChange = null, onClose = null, className = "", mount = document.body } = {}) {
@@ -428,8 +507,11 @@ class Viewer {
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
       if (e.key === "ArrowRight") { e.preventDefault(); this.next(); }
       if (e.key === "ArrowLeft") { e.preventDefault(); this.prev(); }
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); this.zoomTo(this.zoom * 1.5); }
+      if (e.key === "-") { e.preventDefault(); this.zoomTo(this.zoom / 1.5); }
+      if (e.key === "0") { e.preventDefault(); this.zoomTo(1); }
     });
-    this.#swipe();
+    this.#gestures();
     mount.append(d);
     this.closed = new Promise((r) => { this._resolve = r; });
   }
@@ -450,7 +532,7 @@ class Viewer {
   render() {
     const it = this.item;
     if (!it) return this;
-    if (this.img.getAttribute("src") !== it.src) this.img.src = it.src;
+    if (this.img.getAttribute("src") !== it.src) { this.img.src = it.src; this.#resetZoom(); }
     this.img.alt = it.alt || "";
     const n = this.items.length;
     this.count.textContent = n > 1 ? `${this.index + 1} / ${n}` : "";
@@ -500,23 +582,130 @@ class Viewer {
     this._resolve?.(result);
   }
 
-  // Swipe on the image: sideways = previous/next, down = close
-  #swipe() {
-    let x0 = null, y0 = null;
-    this.stage.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || e.target.closest("button")) { x0 = null; return; }
-      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
-    }, { passive: true });
-    this.stage.addEventListener("touchend", (e) => {
-      if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? this.next() : this.prev();
-      else if (dy > 90 && dy > Math.abs(dx) * 1.5) this.close();
-    }, { passive: true });
+  // ── Zoom: pinch, double-tap / double-click, + − 0 keys; drag (finger or mouse) to pan while zoomed ──
+  get zoom() { return this._z?.s || 1; }
+  zoomTo(scale = 1, at = null) {
+    const z = this._z, r = this.stage.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const px = at ? at.x : cx, py = at ? at.y : cy;
+    const s = Math.min(Math.max(1, scale), ZOOM_MAX);
+    // keep the image point under (px, py) where it is
+    const qx = (px - cx - z.x) / z.s, qy = (py - cy - z.y) / z.s;
+    Object.assign(z, { s, x: px - cx - qx * s, y: py - cy - qy * s });
+    this.#settle();
+    return this;
   }
+  #zoomed() { return this._z.s > 1.01; }
+  #apply(dx = 0, dy = 0, extra = 1) {
+    const z = this._z;
+    this.img.style.transform = z.s === 1 && !dx && !dy && extra === 1 ? "" : `translate(${z.x + dx}px, ${z.y + dy}px) scale(${z.s * extra})`;
+    this.el.classList.toggle("is-zoomed", this.#zoomed());
+  }
+  // keep the picture covering the stage while zoomed; snap back to 1× when almost there
+  #settle() {
+    const z = this._z;
+    if (z.s < 1.05) Object.assign(z, { s: 1, x: 0, y: 0 });
+    const r = this.stage.getBoundingClientRect();
+    const nw = this.img.naturalWidth || r.width, nh = this.img.naturalHeight || r.height;
+    const fit = Math.min(r.width / nw, r.height / nh);
+    const mx = Math.max(0, (nw * fit * z.s - r.width) / 2), my = Math.max(0, (nh * fit * z.s - r.height) / 2);
+    z.x = Math.min(mx, Math.max(-mx, z.x)); z.y = Math.min(my, Math.max(-my, z.y));
+    this.el.classList.remove("is-gesture");
+    this.#apply();
+  }
+  #resetZoom() { this._z = { s: 1, x: 0, y: 0 }; this.el.classList.remove("is-gesture"); this.#apply(); }
+
+  #gestures() {
+    const stage = this.stage, el = this.el;
+    this._z = { s: 1, x: 0, y: 0 };
+    // One finger at 1×: sideways = previous/next, down = close. The image follows the finger.
+    dragGesture(stage, (e) => {
+      if (this.#zoomed() || e.target.closest("button")) return null;
+      const follow = (dx, dy, extra = 1) => { el.classList.add("is-gesture"); this.#apply(dx, dy, extra); };
+      const done = () => { el.classList.remove("is-gesture"); el.style.removeProperty("--tess-fade"); this.#apply(); };
+      return {
+        x: this.items.length > 1 ? {
+          dir: 0,
+          onDrag: (d) => follow(d, 0),
+          onEnd: (d, v) => { done(); if (flung(d, v, 60)) d < 0 ? this.next() : this.prev(); },
+        } : null,
+        y: {
+          dir: 1,
+          onDrag: (d) => { follow(0, d, 1 - Math.min(d, 400) / 1600); el.style.setProperty("--tess-fade", String(1 - Math.min(d, 300) / 450)); },
+          onEnd: (d, v) => { if (flung(d, v, 90)) this.close(); else done(); },
+        },
+      };
+    });
+
+    // Pinch (two fingers) and pan (one finger while zoomed)
+    let g = null;
+    const pts = (e) => [...e.touches].map((t) => ({ x: t.clientX, y: t.clientY }));
+    const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const begin = (e) => {
+      const p = pts(e), z = this._z;
+      if (p.length === 2) g = { pinch: true, d0: dist(p[0], p[1]), m0: mid(p[0], p[1]), s0: z.s, x0: z.x, y0: z.y };
+      else if (p.length === 1 && this.#zoomed()) g = { pinch: false, p0: p[0], x0: z.x, y0: z.y };
+      else g = null;
+    };
+    stage.addEventListener("touchstart", (e) => { if (!e.target.closest("button")) begin(e); }, { passive: true });
+    stage.addEventListener("touchmove", (e) => {
+      if (!g) return;
+      const p = pts(e), z = this._z;
+      if (g.pinch && p.length === 2) {
+        const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const s = Math.min(ZOOM_MAX * 1.2, Math.max(0.6, g.s0 * dist(p[0], p[1]) / g.d0));
+        const m = mid(p[0], p[1]);
+        const qx = (g.m0.x - cx - g.x0) / g.s0, qy = (g.m0.y - cy - g.y0) / g.s0;
+        Object.assign(z, { s, x: m.x - cx - qx * s, y: m.y - cy - qy * s });
+      } else if (!g.pinch && p.length === 1) {
+        Object.assign(z, { x: g.x0 + p[0].x - g.p0.x, y: g.y0 + p[0].y - g.p0.y });
+      } else return;
+      el.classList.add("is-gesture");
+      this.#apply();
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    const end = (e) => {
+      if (!g) return;
+      if (e.touches?.length) { begin(e); return; }   // one finger lifted from a pinch → keep panning
+      g = null;
+      this._z.s = Math.min(this._z.s, ZOOM_MAX);
+      this.#settle();
+    };
+    stage.addEventListener("touchend", end);
+    stage.addEventListener("touchcancel", end);
+
+    // Double-tap (touch) / double-click (mouse): 1× ↔ 2.5× at that point
+    let last = null;
+    stage.addEventListener("touchend", (e) => {
+      if (e.touches.length || e.changedTouches.length !== 1 || e.target.closest("button")) { last = null; return; }
+      const t = e.changedTouches[0], now = e.timeStamp;
+      if (last && now - last.t < 300 && Math.hypot(t.clientX - last.x, t.clientY - last.y) < 30) {
+        last = null;
+        if (e.cancelable) e.preventDefault();
+        this.#toggleZoom({ x: t.clientX, y: t.clientY });
+      } else last = { t: now, x: t.clientX, y: t.clientY };
+    });
+    stage.addEventListener("touchmove", () => { last = null; }, { passive: true });
+    stage.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) this.#toggleZoom({ x: e.clientX, y: e.clientY }); });
+
+    // Mouse: drag to pan while zoomed
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !this.#zoomed() || e.target.closest("button")) return;
+      const z = this._z, x0 = z.x, y0 = z.y, sx = e.clientX, sy = e.clientY;
+      stage.setPointerCapture(e.pointerId);
+      el.classList.add("is-gesture");
+      const move = (m) => { z.x = x0 + m.clientX - sx; z.y = y0 + m.clientY - sy; this.#apply(); };
+      const up = () => { stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerup", up); stage.removeEventListener("pointercancel", up); this.#settle(); };
+      stage.addEventListener("pointermove", move);
+      stage.addEventListener("pointerup", up);
+      stage.addEventListener("pointercancel", up);
+    });
+  }
+  #toggleZoom(at) { return this.#zoomed() ? this.zoomTo(1) : this.zoomTo(2.5, at); }
 }
 
+const ZOOM_MAX = 4;
 const viewerItem = (x) => (typeof x === "string" ? { src: x } : x);
 const clampIndex = (i, n) => Math.min(Math.max(0, i | 0), Math.max(0, n - 1));
 const viewer = (opts) => new Viewer(opts).open();

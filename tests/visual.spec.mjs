@@ -170,3 +170,170 @@ test("scrollspy never moves the page", async ({ page }) => {
     await expect(strip.locator("a.is-on")).toHaveCount(1);
   }
 });
+
+// ── TESS-32: focus moved to a dialog/sheet title must not draw a ring (iPad Safari showed one around every title).
+// A key press first puts Chromium in "keyboard modality", the same state that made iPad Safari match :focus-visible.
+test("no focus ring on the title of a dialog or sheet; buttons keep theirs", async ({ page }) => {
+  await page.goto("/components#dialog");
+  await page.keyboard.press("Shift");
+  page.evaluate(() => Tessera.confirm({ title: "Cancel the active plan?", confirmLabel: "Cancel plan", tone: "danger" }));
+  const title = page.locator(".tess-dialog__title");
+  await expect(title).toBeFocused();
+  expect(await title.evaluate((el) => el.matches(":focus-visible")), "keyboard modality reproduced").toBe(true);
+  expect(await title.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+  await page.keyboard.press("Tab");
+  const btn = page.locator(".tess-dialog button:focus");
+  expect(await btn.evaluate((el) => getComputedStyle(el).outlineStyle), "Tab still shows the ring").toBe("solid");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".tess-dialog")).toHaveCount(0);
+
+  await page.keyboard.press("Shift");
+  await page.evaluate(() => { window.__s = Tessera.sheet({ title: "Edit", content: "<p>Body</p>" }); });
+  const st = page.locator("dialog[open] .tess-sheet__title");
+  await expect(st).toBeFocused();
+  expect(await st.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+  await page.evaluate(() => window.__s.close());
+});
+
+// ── TESS-33: touch gestures. Real touch events through the Chrome DevTools Protocol (Chromium projects).
+test.describe("touch gestures", () => {
+  test.use({ hasTouch: true });
+
+  // Drag one finger from → to in `steps` moves, `ms` apart (fast = a flick, slow = a careful drag)
+  async function drag(page, from, to, { steps = 8, ms = 16 } = {}) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from.x, y: from.y }] });
+    for (let i = 1; i <= steps; i++) {
+      await page.waitForTimeout(ms);
+      const x = from.x + ((to.x - from.x) * i) / steps, y = from.y + ((to.y - from.y) * i) / steps;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await page.waitForTimeout(ms);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+  }
+  const center = async (loc) => { const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+
+  test("sheet: drag right closes the side panel (wide), drag down closes the bottom sheet (phone)", async ({ page }) => {
+    await page.goto("/components#sheet");
+    const wide = page.viewportSize().width >= 720;
+    await page.evaluate(() => { window.__s = Tessera.sheet({ title: "Edit profile", side: true, tall: true, content: "<p>Body</p>".repeat(3) }); });
+    const panel = page.locator("dialog.tess-sheet--side .tess-sheet__panel");
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(100);
+    const c = await center(panel);
+    // a short slow drag snaps back
+    await drag(page, c, wide ? { x: c.x + 50, y: c.y } : { x: c.x, y: c.y + 50 }, { steps: 10, ms: 40 });
+    await page.waitForTimeout(200);
+    await expect(page.locator("dialog.tess-sheet--side")).toHaveAttribute("open", "");
+    // dragging the wrong way does nothing
+    await drag(page, c, wide ? { x: c.x - 200, y: c.y } : { x: c.x, y: c.y - 200 });
+    await page.waitForTimeout(200);
+    await expect(page.locator("dialog.tess-sheet--side")).toHaveAttribute("open", "");
+    // a flick closes it
+    await drag(page, c, wide ? { x: c.x + 200, y: c.y } : { x: c.x, y: c.y + 200 });
+    await expect(page.locator("dialog.tess-sheet--side")).toHaveCount(0, { timeout: 2000 });
+    expect(await page.evaluate(() => document.documentElement.classList.contains("tess-locked"))).toBe(false);
+  });
+
+  test("sheet: drag down closes the centred card too", async ({ page }) => {
+    await page.goto("/components#sheet");
+    await page.evaluate(() => { window.__s = Tessera.sheet({ title: "User", content: "<p>Body</p>" }); });
+    const bar = page.locator("dialog[open] .tess-sheet__bar");
+    await expect(bar).toBeVisible();
+    await page.waitForTimeout(100);
+    const c = await center(bar);
+    await drag(page, { x: c.x - 60, y: c.y }, { x: c.x - 60, y: c.y + 220 });
+    await expect(page.locator("dialog.tess-sheet[open]")).toHaveCount(0, { timeout: 2000 });
+  });
+
+  test("sheet: a drag that starts in a text field or a scrolled list scrolls/edits instead", async ({ page }) => {
+    await page.goto("/components#sheet");
+    await page.evaluate(() => { window.__s = Tessera.sheet({ title: "Edit", content: '<input class="tess-input" id="gf" value="x">' + "<p>Row</p>".repeat(80) }); });
+    const field = page.locator("#gf");
+    await expect(field).toBeVisible();
+    await page.waitForTimeout(100);
+    const f = await center(field);
+    await drag(page, f, { x: f.x, y: f.y + 200 });
+    await page.waitForTimeout(200);
+    await expect(page.locator("dialog.tess-sheet[open]")).toHaveCount(1);
+    // body scrolled down → dragging down scrolls back up first
+    await page.evaluate(() => { window.__s.body.scrollTop = 400; });
+    const b = await center(page.locator("dialog[open] .tess-sheet__body"));
+    await drag(page, b, { x: b.x, y: b.y + 150 });
+    await page.waitForTimeout(200);
+    await expect(page.locator("dialog.tess-sheet[open]")).toHaveCount(1);
+    await page.evaluate(() => window.__s.close());
+  });
+
+  test("viewer: swipe to change image, pinch and double-tap to zoom, swipe down to close", async ({ page }) => {
+    await page.goto("/components#viewer");
+    await page.evaluate(() => { window.__v = Tessera.viewer({ items: ["/assets/sample-1.svg", "/assets/sample-2.svg", "/assets/sample-3.svg"] }); });
+    const v = page.locator("dialog.tess-viewer");
+    const stage = v.locator(".tess-viewer__stage");
+    await expect(v.locator(".tess-viewer__count")).toHaveText("1 / 3");
+    await page.waitForTimeout(100);
+    const c = await center(stage);
+    await drag(page, c, { x: c.x - 160, y: c.y });
+    await expect(v.locator(".tess-viewer__count")).toHaveText("2 / 3");
+    await drag(page, c, { x: c.x + 160, y: c.y });
+    await expect(v.locator(".tess-viewer__count")).toHaveText("1 / 3");
+
+    // pinch out
+    const cdp = await page.context().newCDPSession(page);
+    const two = (d) => [{ x: c.x - d, y: c.y, id: 0 }, { x: c.x + d, y: c.y, id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: two(30) });
+    for (const d of [50, 70, 90, 110]) { await page.waitForTimeout(16); await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: two(d) }); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBeGreaterThan(3);
+    // while zoomed a sideways drag pans the image, it doesn't change it
+    await drag(page, c, { x: c.x - 120, y: c.y });
+    await expect(v.locator(".tess-viewer__count")).toHaveText("1 / 3");
+    // double-tap → back to 1×
+    for (let i = 0; i < 2; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(80);
+    }
+    await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(1);
+    // double-tap again → 2.5×, keys + − 0
+    for (let i = 0; i < 2; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(80);
+    }
+    await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(2.5);
+    await page.keyboard.press("0");
+    await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(1);
+    await page.keyboard.press("+");
+    await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(1.5);
+    await page.keyboard.press("0");
+    await cdp.detach();
+
+    // swipe down closes
+    await drag(page, c, { x: c.x, y: c.y + 200 });
+    await expect(page.locator("dialog.tess-viewer")).toHaveCount(0, { timeout: 2000 });
+    expect(await page.evaluate(() => document.documentElement.classList.contains("tess-locked"))).toBe(false);
+  });
+
+  test("toast: swipe sideways or up to dismiss", async ({ page }) => {
+    await page.goto("/components#toast");
+    for (const dir of [{ x: 160, y: 0 }, { x: 0, y: -80 }]) {
+      await page.evaluate(() => Tessera.toast("Swipe me", { duration: 60000 }));
+      const t = page.locator(".tess-toast", { hasText: "Swipe me" });
+      await expect(t).toBeVisible();
+      await page.waitForTimeout(300);
+      const c = await center(t);
+      await drag(page, c, { x: c.x + dir.x, y: c.y + dir.y });
+      await expect(t).toHaveCount(0, { timeout: 2000 });
+    }
+    // a small slow drag snaps back and keeps the toast
+    await page.evaluate(() => Tessera.toast("Stay", { duration: 60000 }));
+    const t = page.locator(".tess-toast", { hasText: "Stay" });
+    await page.waitForTimeout(300);
+    const c = await center(t);
+    await drag(page, c, { x: c.x + 30, y: c.y }, { steps: 10, ms: 40 });
+    await page.waitForTimeout(400);
+    await expect(t).toBeVisible();
+  });
+});

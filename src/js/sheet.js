@@ -1,5 +1,6 @@
 // ── Sheet: slides up from the bottom (phone) / centred card (desktop) ──
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
+// Gestures: drag down to close (bottom sheet / centred card), drag right to close (side panel on wide screens).
 // Variants: side (docks right on wide screens — edit next to the page), tall (fixed ~90% height on phones), footer (sticky bottom bar).
 // Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
 //              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
@@ -95,40 +96,25 @@ class Sheet {
     if (!this.keep) this.el.remove();
   }
 
-  // Drag down to close (bottom sheet only): from the title bar, or from the content once it is scrolled to the top
+  // Drag to close. Bottom sheet (phone) and centred card: down. Side panel (≥ 720px): right.
+  // Starts anywhere on the panel unless that touch should scroll something or edit a field (see canDragFrom).
   #drag() {
-    const d = this.el, body = this.body;
-    let y0 = null, dy = 0, t0 = 0, active = false;
-    this.panel.addEventListener("touchstart", (e) => {
-      if (!mqSheetMobile.matches || !this.dismissible || e.touches.length !== 1) return;
-      const onBar = !!e.target.closest(".tess-sheet__bar, .tess-sheet__grab");
-      if (!onBar && (body.scrollTop > 0 || e.target.closest("input, textarea, select, [contenteditable], .tess-no-drag"))) return;
-      y0 = e.touches[0].clientY; dy = 0; t0 = e.timeStamp; active = false;
-    }, { passive: true });
-    this.panel.addEventListener("touchmove", (e) => {
-      if (y0 == null) return;
-      const raw = e.touches[0].clientY - y0;
-      if (!active) {
-        if (raw < -4) { y0 = null; return; }   // dragging up = scroll the content
-        if (raw < 8) return;
-        active = true; d.classList.add("is-dragging");
-      }
-      dy = Math.max(0, raw - 8);
-      d.style.setProperty("--tess-drag", `${dy}px`);
-      if (e.cancelable) e.preventDefault();
-    }, { passive: false });
-    const end = (e) => {
-      if (y0 == null) return;
-      y0 = null;
-      if (!active) return;
-      active = false;
-      const v = dy / Math.max(1, e.timeStamp - t0);
-      d.classList.remove("is-dragging");
-      if (dy > 120 || v > 0.7) this.close();
-      else d.style.removeProperty("--tess-drag");
-    };
-    this.panel.addEventListener("touchend", end);
-    this.panel.addEventListener("touchcancel", end);
+    const d = this.el, panel = this.panel;
+    dragGesture(panel, (e) => {
+      if (!this.dismissible || this._closing) return null;
+      const side = d.classList.contains("tess-sheet--side") && !mqSheetMobile.matches;
+      const axis = side ? "x" : "y";
+      if (!canDragFrom(e.target, panel, axis, 1)) return null;
+      return { [axis]: {
+        dir: 1,
+        onDrag: (dist) => { d.classList.add("is-dragging"); d.style.setProperty("--tess-drag", `${dist}px`); },
+        onEnd: (dist, v) => {
+          d.classList.remove("is-dragging");
+          if (flung(dist, v)) this.close();
+          else d.style.removeProperty("--tess-drag");
+        },
+      } };
+    });
   }
 }
 

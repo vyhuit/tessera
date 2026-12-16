@@ -2,6 +2,16 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.4.0 — 2026-12-16
+
+Touch gestures that work the same on phones and tablets, built on one shared helper (`dragGesture` + `canDragFrom` in `util.js`).
+
+- **Sheet**: the side panel (≥ 720px) now **drags right to close**, and the centered card on wide screens **drags down to close**. Before, only the phone bottom sheet had a gesture, so iPad users had none. The panel follows the finger and snaps back if released early; a drag can start anywhere on the panel except a form control, `.tess-no-drag`, or content that can still scroll that way (e.g. a scrolled list, a chip row).
+- **Viewer**: **pinch** or **double-tap** (double-click with a mouse) zooms 1×–4× around that point, and dragging pans while zoomed (finger or mouse). Keys <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd>. New `v.zoomTo(scale, {x, y})` and `v.zoom`. Swipes now move the image with the finger, and swiping down fades the page back in before closing.
+- **Toast**: **swipe sideways or up** to dismiss.
+- **Fix — focus ring around dialog titles**: opening `confirm/prompt/alert/choose` or a sheet moves focus to its title (so screen readers read it). iPad Safari, and any browser after a key press, drew the focus ring around that title. Elements focused only for screen readers (`tabindex="-1"` headings/sections/plain `div`s, and dialogs) no longer show a ring; controls keep theirs.
+- **Tests**: real touch-event tests (Chrome DevTools Protocol) for every gesture, plus a focus-ring regression test.
+
 ## 1.3.0 — 2026-12-15
 
 - **Chips** (`.tess-chips`, `.tess-chip`): toggle/filter pills. On state via `aria-pressed="true"` (toggles) or `aria-current="true"` (navigation); `.tess-chips--scroll` keeps one swipeable row; optional `.tess-chip__count` and `.tess-chip__dot`.

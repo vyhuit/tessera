@@ -261,7 +261,7 @@
 
     <section id="sheet">
       <h2><a class="anchor" href="#sheet">Sheet</a></h2>
-      <p>On phones the sheet slides up from the bottom, <strong>drag down to dismiss</strong>, and moves out of the keyboard’s way (tracks <code>visualViewport</code>). On wide screens it becomes a centered card. Sheets are built on native <code>&lt;dialog&gt;</code>, so Esc, inert background, focus trapping and scroll locking come for free.</p>
+      <p>On phones the sheet slides up from the bottom, <strong>drag down to dismiss</strong>, and moves out of the keyboard’s way (tracks <code>visualViewport</code>). On wide screens it becomes a centered card (also <strong>drag down to dismiss</strong>), and a side panel <strong>drags right to dismiss</strong>. The panel follows the finger; let go early and it snaps back. A drag never starts in a text field, in an element with <code>tess-no-drag</code>, or where the content can still scroll that way. Sheets are built on native <code>&lt;dialog&gt;</code>, so Esc, inert background, focus trapping and scroll locking come for free.</p>
       <div class="demo" data-center><button class="tess-btn" data-tess-open="demo-sheet">Open sheet (declarative)</button>
 <tess-sheet id="demo-sheet" heading="Pro plan">
   <div class="tess-stack">
@@ -299,7 +299,7 @@
 
     <section id="viewer">
       <h2><a class="anchor" href="#viewer">Viewer</a></h2>
-      <p>Look through images full screen. On phones: the image fills the top, details sit below, <strong>swipe sideways</strong> for the previous/next image and <strong>swipe down</strong> on the image to close. On wide screens (≥ 900px) the details panel sits to the right, with ← → keys and arrow buttons. Esc closes. Neighbouring images are preloaded.</p>
+      <p>Look through images full screen. On phones: the image fills the top, details sit below, <strong>swipe sideways</strong> for the previous/next image and <strong>swipe down</strong> on the image to close; the image follows the finger and the page shows through. <strong>Pinch</strong> or <strong>double-tap</strong> (double-click with a mouse) to zoom up to 4×, then drag to look around. On wide screens (≥ 900px) the details panel sits to the right, with ← → keys and arrow buttons; <kbd class="tess-kbd">+</kbd> <kbd class="tess-kbd">−</kbd> <kbd class="tess-kbd">0</kbd> zoom. Esc closes. Neighbouring images are preloaded.</p>
       <div class="demo" data-center><div class="tess-cluster">
   <button class="tess-btn" onclick="Tessera.viewer({
     items: [{ src: '/assets/sample-1.svg', alt: 'Mascot, front' }, { src: '/assets/sample-2.svg', alt: 'Landscape' }, { src: '/assets/sample-3.svg', alt: 'Logo' }],
@@ -311,6 +311,7 @@
         <tr><td>Tessera.viewer(opts)</td><td>Opens and returns a Viewer. <code>opts</code>: <code>items</code> (<code>[{src, alt}]</code> or URL strings), <code>index</code>, <code>side(item, i, v)</code> → panel content (Node or HTML; leave it out for images only), <code>onChange(i, item)</code>, <code>onClose</code>, <code>label</code>.</td></tr>
         <tr><td>v.go(i) · v.next() · v.prev()</td><td>Move to another image (wraps around).</td></tr>
         <tr><td>v.refresh() · v.setItems(items, index)</td><td>Redraw the panel after your data changed, or replace the list (an empty list closes the viewer — e.g. after deleting the last image).</td></tr>
+        <tr><td>v.zoomTo(scale, {x, y}) · v.zoom</td><td>Zoom to <code>scale</code> (1–4), keeping the given screen point in place (default: the center). <code>v.zoom</code> is the current scale. Changing image resets it to 1×.</td></tr>
         <tr><td>v.close() · v.closed · v.item · v.index</td><td>Close with a fade; <code>closed</code> is a Promise.</td></tr>
         <tr><td>tess-viewer__side-body · tess-viewer__side-foot</td><td>Optional panel structure: a scrolling body and a sticky row of actions.</td></tr>
       </tbody></table></div>
@@ -335,7 +336,7 @@
 
     <section id="toast">
       <h2><a class="anchor" href="#toast">Toast</a></h2>
-      <p>Short messages that dismiss after 2.4 seconds (hovering pauses them). Toasts appear at the top center, so they never cover the tab bar or keyboard, and stay visible while a sheet is open. At most 3 at a time.</p>
+      <p>Short messages that dismiss after 2.4 seconds (hovering pauses them); <strong>swipe sideways or up</strong> to dismiss one early. Toasts appear at the top center, so they never cover the tab bar or keyboard, and stay visible while a sheet is open. At most 3 at a time.</p>
       <div class="demo" data-center><div class="tess-cluster">
   <button class="tess-btn tess-btn--secondary" onclick="Tessera.toast('Plan saved', { tone: 'ok' })">Success</button>
   <button class="tess-btn tess-btn--secondary" onclick="Tessera.toast('Error: connection lost', { tone: 'bad' })">Error</button>

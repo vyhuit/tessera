@@ -32,6 +32,13 @@
   }
   ::selection { background: color-mix(in oklab, var(--tess-color-accent) 26%, transparent); }
   :focus-visible { outline: 2px solid var(--tess-color-accent); outline-offset: 2px; border-radius: var(--tess-radius-xs); }
+  /* Focus moved by script to a non-interactive element (a dialog/sheet title, a page heading after navigation, the
+     dialog itself) is there for screen readers, not for the user to act on: no ring. iPad Safari and keyboard users
+     would otherwise see a ring around the title of every dialog. Controls keep their ring; roving-tabindex widgets
+     use role="…" (option, tab, gridcell…) and are not matched. */
+  :is(h1, h2, h3, h4, h5, h6, p, main, section, article, header, footer, form)[tabindex="-1"]:focus-visible,
+  :is(div, span)[tabindex="-1"]:not([role]):focus-visible,
+  :is(dialog, [role="dialog"], [role="alertdialog"]):focus-visible { outline: none; }
   a { color: inherit; text-decoration: none; }
   code, kbd, pre, samp { font-family: var(--tess-font-mono); font-size: .92em; }
   hr { border: 0; border-top: 1px solid var(--tess-color-line); margin: var(--tess-space-4) 0; }

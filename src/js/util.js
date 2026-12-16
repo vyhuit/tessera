@@ -64,3 +64,68 @@ function avatar(name, { seed = name, size = "", img = "" } = {}) {
   const inner = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc(initials(name));
   return `<span class="tess-avatar${cls}" style="--tess-avatar-bg:${avatarColor(seed)}" aria-hidden="true">${inner}</span>`;
 }
+
+// ── Drag gestures (touch): follow one finger, then decide on release ──
+// dragGesture(el, start): on each touchstart, start(e) returns null (ignore this touch) or one config per axis
+//   { x: { dir, onDrag(d), onEnd(d, v) }, y: { … } }
+// The first ~8px of movement picks the axis the finger mostly moves along. If that axis has no config, or the finger
+// moves against `dir` (1 = right/down only, -1 = left/up only, 0 = both), the touch is left to the browser (scrolling).
+// d = distance in px along the axis (clamped to dir); v = release speed in px/ms (signed). A second finger or a
+// touchcancel ends the drag with onEnd(0, 0), so the element snaps back.
+function dragGesture(el, start, { slop = 8 } = {}) {
+  let s = null;
+  const finish = (d, v) => { const c = s?.cfg; s = null; c?.onEnd?.(d, v); };
+  el.addEventListener("touchstart", (e) => {
+    if (s?.cfg) finish(0, 0);
+    s = null;
+    if (e.touches.length !== 1) return;
+    const axes = start(e);
+    if (!axes) return;
+    const p = e.touches[0];
+    s = { axes, x0: p.clientX, y0: p.clientY, cfg: null, d: 0, pd: 0, pt: e.timeStamp, v: 0 };
+  }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (!s) return;
+    if (e.touches.length !== 1) { finish(0, 0); return; }
+    const p = e.touches[0];
+    const dx = p.clientX - s.x0, dy = p.clientY - s.y0;
+    if (!s.cfg) {
+      if (Math.abs(dx) < slop && Math.abs(dy) < slop) return;
+      const axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      const cfg = s.axes[axis], raw = axis === "x" ? dx : dy;
+      if (!cfg || (cfg.dir && Math.sign(raw) !== cfg.dir)) { s = null; return; }
+      s.axis = axis; s.cfg = cfg; s.base = Math.sign(raw) * slop;
+    }
+    let d = (s.axis === "x" ? dx : dy) - s.base;
+    if (s.cfg.dir > 0) d = Math.max(0, d);
+    if (s.cfg.dir < 0) d = Math.min(0, d);
+    const dt = e.timeStamp - s.pt;
+    if (dt > 0) { s.v = 0.8 * ((d - s.pd) / dt) + 0.2 * s.v; s.pd = d; s.pt = e.timeStamp; }
+    s.d = d;
+    s.cfg.onDrag?.(d);
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener("touchend", (e) => {
+    if (!s?.cfg) { s = null; return; }
+    finish(s.d, e.timeStamp - s.pt > 100 ? 0 : s.v);   // finger stopped before lifting → no fling
+  });
+  el.addEventListener("touchcancel", () => { if (s?.cfg) finish(0, 0); s = null; });
+}
+
+// May a drag along `axis` in direction `dir` start at `target`? Not from a form control or .tess-no-drag, and not
+// where a scroll container between target and root can still scroll that way (that touch scrolls it instead).
+function canDragFrom(target, root, axis, dir) {
+  if (target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), .tess-no-drag")) return false;
+  for (let n = target; n && n !== root.parentElement; n = n.parentElement) {
+    const size = axis === "x" ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight;
+    if (size < 2) continue;
+    const ov = getComputedStyle(n)[axis === "x" ? "overflowX" : "overflowY"];
+    if (ov !== "auto" && ov !== "scroll") continue;
+    const pos = Math.abs(axis === "x" ? n.scrollLeft : n.scrollTop);
+    if (dir === 0 || (dir > 0 ? pos > 1 : pos < size - 1)) return false;
+  }
+  return true;
+}
+
+// Release decision shared by every "drag to dismiss": far enough, or flicked fast enough the same way
+const flung = (d, v, far = 120) => Math.abs(d) > far || (Math.abs(v) > 0.5 && Math.abs(d) > 20 && Math.sign(v) === Math.sign(d));

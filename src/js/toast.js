@@ -1,6 +1,7 @@
 // ── Toast: short self-dismissing message ──
 //   Tessera.toast("Saved")  ·  Tessera.toast("Network error", { tone: "bad" })
 //   Tessera.toast("Deleted", { action: { label: "Undo", onClick: undo } })
+// Swipe it sideways or up to dismiss early; hovering pauses the timer.
 // Lives in the top layer (popover), so it shows even while a sheet/dialog is open.
 let toaster = null;
 const TOAST_ICON = { ok: "check-circle", bad: "x-circle", warn: "alert-circle", info: "info" };
@@ -39,9 +40,34 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
   let timer = setTimeout(dismiss, action ? Math.max(duration, 5000) : duration);
   el.addEventListener("pointerenter", () => clearTimeout(timer));
-  el.addEventListener("pointerleave", () => { timer = setTimeout(dismiss, 1200); });
+  el.addEventListener("pointerleave", () => { if (!gone) { clearTimeout(timer); timer = setTimeout(dismiss, 1200); } });
+  // Swipe sideways or up to dismiss
+  const along = (axis, dir) => ({
+    dir,
+    onDrag: (d) => {
+      clearTimeout(timer);
+      el.classList.add("is-dragging");
+      el.style.translate = axis === "x" ? `${d}px 0` : `0 ${Math.min(0, d)}px`;
+      el.style.opacity = String(Math.max(0.2, 1 - Math.abs(d) / 160));
+    },
+    onEnd: (d, v) => {
+      el.classList.remove("is-dragging");
+      if (flung(d, v, 60)) {
+        el.style.translate = axis === "x" ? `${Math.sign(d) * 120}% 0` : "0 -150%";
+        dismiss();
+      } else {
+        el.style.translate = ""; el.style.opacity = "";
+        timer = setTimeout(dismiss, 1200);
+      }
+    },
+  });
+  dragGesture(el, (e) => (e.target.closest("button") ? null : { x: along("x", 0), y: along("y", -1) }));
+  let gone = false;
   async function dismiss() {
+    if (gone) return;
+    gone = true;
     clearTimeout(timer);
+    el.style.opacity = "";
     el.classList.remove("is-in");
     await wait(260);
     el.remove();
