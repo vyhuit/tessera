@@ -51,12 +51,12 @@
   /* Pill tabs — desktop / wide screens */
   .tess-tabs { display: flex; gap: var(--tess-space-1); overflow-x: auto; scrollbar-width: none; }
   .tess-tabs::-webkit-scrollbar { display: none; }
-  .tess-tabs__item {
+  .tess-tabs__item, .tess-tabs > [role="tab"] {
     flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; background: none; border-radius: var(--tess-radius-full);
     color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); white-space: nowrap; transition: background-color var(--tess-motion-fast), color var(--tess-motion-fast);
   }
-  @media (hover: hover) { .tess-tabs__item:hover { color: var(--tess-color-ink); background: color-mix(in oklab, var(--tess-color-surface-2) 70%, transparent); } }
-  .tess-tabs__item[aria-current="page"], .tess-tabs__item[aria-selected="true"], .tess-tabs__item.is-on {
+  @media (hover: hover) { :is(.tess-tabs__item, .tess-tabs > [role="tab"]):hover:not([aria-selected="true"], [aria-current="page"], .is-on) { color: var(--tess-color-ink); background: color-mix(in oklab, var(--tess-color-surface-2) 70%, transparent); } }
+  .tess-tabs__item[aria-current="page"], .tess-tabs__item[aria-selected="true"], .tess-tabs__item.is-on, .tess-tabs > [role="tab"][aria-selected="true"] {
     background: var(--tess-color-surface); color: var(--tess-color-ink); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line);
   }
 

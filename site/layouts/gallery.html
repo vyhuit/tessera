@@ -1,0 +1,24 @@
+<!-- Photo gallery | Filter chips over an auto-fill grid; tap a photo to open the shared viewer with zoom and swipe. Portfolios, product photos, albums, AI image libraries. | content | minimal -->
+<style>
+  .shots { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 180px), 1fr)); }
+  .shot { position: relative; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: var(--tess-radius-md); overflow: hidden; cursor: zoom-in; background: var(--tess-color-surface-2); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .shot .tess-badge { position: absolute; left: 8px; top: 8px; background: var(--tess-color-surface); }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="image"></tess-icon></span><span class="tess-appbar__title">Studio</span></div>
+    <span class="tess-spacer"></span><button class="tess-btn tess-btn--sm"><tess-icon name="upload"></tess-icon><span class="tess-hide-phone">Upload</span></button></div></header>
+  <main class="tess-shell__main"><div class="tess-page tess-stack">
+    <div class="tess-page-head"><div><h1 class="tess-title">Library</h1><p class="tess-small">128 images · 3 albums</p></div><tess-segmented value="grid"><button value="grid" aria-label="Grid"><tess-icon name="grid" style="width:16px;height:16px"></tess-icon></button><button value="list" aria-label="List"><tess-icon name="menu" style="width:16px;height:16px"></tess-icon></button></tess-segmented></div>
+    <div class="tess-chips tess-chips--scroll"><button class="tess-chip" aria-pressed="true">All <span class="tess-chip__count">128</span></button><button class="tess-chip">Portraits</button><button class="tess-chip">Product</button><button class="tess-chip">Outdoor</button><button class="tess-chip"><tess-icon name="star"></tess-icon>Favorites</button></div>
+    <div class="shots" id="shots"></div>
+  </div></main>
+  <script>
+    const items = Array.from({ length: 12 }, (_, i) => ({ src: `/assets/sample-${(i % 3) + 1}.svg`, alt: `Sample ${i + 1}`, tag: ["Portrait", "Product", "Outdoor"][i % 3] }));
+    const grid = document.getElementById("shots");
+    grid.innerHTML = items.map((it, i) => `<button class="shot" data-i="${i}" aria-label="Open ${it.alt}"><img src="${it.src}" alt="" loading="lazy"><span class="tess-badge">${it.tag}</span></button>`).join("");
+    grid.addEventListener("click", (e) => { const b = e.target.closest(".shot"); if (b) Tessera.viewer({ items, index: +b.dataset.i,
+      side: (it) => `<div class="tess-viewer__side-body"><h3 class="tess-h3">${Tessera.esc(it.alt)}</h3><p class="tess-small">${it.tag} · 1600 × 2133</p></div><div class="tess-viewer__side-foot"><button class="tess-btn tess-btn--block">Use this image</button></div>` }); });
+  </script>
+</body>

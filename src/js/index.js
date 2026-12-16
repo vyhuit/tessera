@@ -3,6 +3,8 @@ const define = (name, cls) => { if (!customElements.get(name)) customElements.de
 define("tess-icon", TessIcon);
 define("tess-sheet", TessSheet);
 define("tess-segmented", TessSegmented);
+define("tess-workspace", TessWorkspace);
+define("tess-player", TessPlayer);
 
 const Tessera = Object.freeze({
   version: VERSION,
@@ -11,6 +13,8 @@ const Tessera = Object.freeze({
   viewer, Viewer,
   dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
   toast, copy, theme,
+  selectTab, initTabs: initAllTabs, syncRange,
+  styles: STYLES, style: styleApi,
   esc, avatar, initials, avatarColor,
   strings: STRINGS,
 });

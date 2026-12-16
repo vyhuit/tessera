@@ -15,8 +15,8 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const tokens = JSON.parse(readFileSync(join(root, "src/tokens/tokens.json"), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const NAV = [["/", "Overview", "home"], ["/start", "Get started", "start"], ["/tokens", "Tokens", "tokens"], ["/components", "Components", "components"], ["/patterns", "Patterns", "patterns"], ["/themes", "Theming", "themes"], ["/changelog", "Changelog", "changelog"]];
-const NAV_ICON = { home: "home", start: "bolt", tokens: "palette", components: "grid", patterns: "layers", themes: "sparkle", changelog: "clock" };
+const NAV = [["/", "Overview", "home"], ["/start", "Get started", "start"], ["/tokens", "Tokens", "tokens"], ["/components", "Components", "components"], ["/patterns", "Patterns", "patterns"], ["/layouts", "Layouts", "layouts"], ["/themes", "Theming", "themes"], ["/changelog", "Changelog", "changelog"]];
+const NAV_ICON = { home: "home", start: "bolt", tokens: "palette", components: "grid", patterns: "layers", layouts: "sidebar", themes: "sparkle", changelog: "clock" };
 
 // ── simple HTML/JS/CSS syntax highlighting (runs at build time) ──
 function highlight(code, lang = "html") {
@@ -91,6 +91,52 @@ function md(src) {
   return out.join("\n");
 }
 
+// ── layout templates (site/layouts/*.html) → full standalone pages at /layouts/<slug>/ ──
+// First line: <!-- Title | description | category (app|content|flow) | suggested style -->, then optional <style>, then <body>…</body>.
+const STYLES_JSON = JSON.parse(readFileSync(join(root, "src/tokens/styles.json"), "utf8"));
+const STYLE_LIST = [["modern", "Modern", "The base look: clean, light glass, iOS-like rhythm."],
+  ...Object.entries(STYLES_JSON).filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, v.$label, v.$description])];
+const LAYOUTS = readdirSync(join(SITE, "layouts")).filter((f) => f.endsWith(".html")).map((f) => {
+  const raw = readFileSync(join(SITE, "layouts", f), "utf8");
+  const [, meta, rest] = raw.match(/^<!--([\s\S]*?)-->\n([\s\S]*)$/);
+  const [title, description, category, style] = meta.split("|").map((x) => x.trim());
+  return { slug: f.replace(/\.html$/, ""), title, description, category, style, rest };
+});
+const ORDER = ["dashboard", "inbox", "editor", "settings", "chat", "kanban", "media", "landing", "pricing", "article", "gallery", "feed", "auth", "checkout"];
+LAYOUTS.sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
+const layoutPage = (l) => {
+  const head = l.rest.match(/^\s*(<style>[\s\S]*?<\/style>)\s*/);
+  const body = head ? l.rest.slice(head[0].length) : l.rest;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(l.title)} — Tessera layout</title>
+<meta name="description" content="${esc(l.description)}">
+<link rel="stylesheet" href="/v1/tessera.css">
+<!-- Catalog preview only: ?style=classic|bold|soft|minimal and ?theme=light|dark. In your app set data-tess-style on <html> yourself. -->
+<script>(function(){var q=new URLSearchParams(location.search),s=q.get("style"),t=q.get("theme"),r=document.documentElement;if(s&&s!=="modern")r.dataset.tessStyle=s;if(t==="light"||t==="dark")r.dataset.theme=t;})()</script>
+<script src="/v1/tessera.js" defer></script>
+${head ? head[1] + "\n" : ""}</head>
+${body.trim()}
+</html>
+`;
+};
+const CAT = { app: "App screen", content: "Content", flow: "Flow" };
+const layoutCards = () => LAYOUTS.map((l) => `<article class="lay" data-cat="${l.category}" data-slug="${l.slug}" data-style="${l.style}">
+  <div class="lay__frame"><iframe title="${esc(l.title)} — live preview" loading="lazy" tabindex="-1" src="/layouts/${l.slug}/"></iframe></div>
+  <div class="lay__meta">
+    <div class="tess-spread"><h3 class="tess-h3">${esc(l.title)}</h3><span class="tess-badge tess-badge--neutral">${CAT[l.category] || l.category}</span></div>
+    <p class="tess-small">${esc(l.description)}</p>
+    <div class="tess-cluster"><a class="tess-btn tess-btn--sm" href="/layouts/${l.slug}/" target="_blank" rel="noopener" data-open><tess-icon name="external"></tess-icon>Open</a>
+      <button class="tess-btn tess-btn--sm tess-btn--secondary" type="button" data-copy-layout="${l.slug}"><tess-icon name="copy"></tess-icon>Copy HTML</button>
+      <button class="tess-btn tess-btn--sm tess-btn--ghost" type="button" data-try-style="${l.style}">Suggested: ${esc(STYLE_LIST.find(([k]) => k === l.style)?.[1] || l.style)}</button></div>
+  </div></article>`).join("\n");
+const styleCards = () => STYLE_LIST.map(([k, label, d]) => `<button class="style-card" type="button" data-style-pick="${k}" aria-pressed="${k === "modern"}"${k === "modern" ? "" : ` data-tess-style="${k}"`}>
+  <span class="style-card__demo"><span class="tess-title" style="font-size:26px">Aa</span><span class="tess-btn tess-btn--sm">Button</span><span class="tess-chip" aria-pressed="true">Chip</span></span>
+  <span class="style-card__name">${esc(label)}</span><span class="tess-small">${esc(d)}</span></button>`).join("\n");
+
 // ── assemble pages ──
 const layout = readFileSync(join(SITE, "layout.html"), "utf8");
 rmSync(OUT, { recursive: true, force: true });
@@ -109,7 +155,7 @@ for (const f of pages) {
   const raw = readFileSync(join(SITE, "pages", f), "utf8");
   const [, meta, rest] = raw.match(/^<!--([\s\S]*?)-->\n([\s\S]*)$/);
   const [title, description, slug] = meta.split("|").map((s) => s.trim());
-  let body = rest.replace(/\{\{version\}\}/g, pkg.version).replace("{{changelog}}", changelog);
+  let body = rest.replace(/\{\{version\}\}/g, pkg.version).replace("{{changelog}}", changelog).replace("{{layouts}}", layoutCards).replace("{{styles}}", styleCards);
   body = fences(demos(tokenBlocks(body)));
   if (slug === "404") { writeFileSync(join(OUT, "404.html"), render(slug, title, description, body)); continue; }
   const dir = slug === "home" ? OUT : join(OUT, slug);
@@ -117,8 +163,69 @@ for (const f of pages) {
   writeFileSync(join(dir, "index.html"), render(slug, title, description, body));
 }
 
+for (const l of LAYOUTS) { mkdirSync(join(OUT, "layouts", l.slug), { recursive: true }); writeFileSync(join(OUT, "layouts", l.slug, "index.html"), layoutPage(l)); }
+
+// ── machine-readable catalog for AI agents and tools: /manifest.json + /llms.txt ──
+const strip = (h) => h.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+function sectionsOf(file) {
+  const raw = readFileSync(join(SITE, "pages", file), "utf8");
+  return [...raw.matchAll(/<section id="([^"]+)">\s*<h2>[\s\S]*?>([^<]+)<\/a><\/h2>([\s\S]*?)\n    <\/section>/g)].map(([, id, title, inner]) => ({
+    id, title: strip(title),
+    summary: [...inner.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => strip(m[1])).join(" "),
+    examples: [...inner.matchAll(/<div class="demo"[^>]*>([\s\S]*?)<\/div><!--\/demo-->/g)].map((m) => dedent(m[1].replace(/<!--hide-->[\s\S]*?<!--\/hide-->/g, ""))),
+    snippets: [...inner.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map((m) => ({ lang: m[1], code: dedent(m[2]) })),
+  }));
+}
+const iconNames = [...readFileSync(join(root, "src/js/icons.js"), "utf8").matchAll(/^\s+"?([a-z-]+)"?: '/gm)].map((m) => m[1]);
+const SITE_URL = "https://tessera.trustedhub.qzz.io";
+const manifest = {
+  name: "Tessera", version: pkg.version, license: "MIT", site: SITE_URL,
+  load: { css: `${SITE_URL}/v1/tessera.css`, js: `${SITE_URL}/v1/tessera.js`, pinned: `${SITE_URL}/releases/${pkg.version}/`, tokens: `${SITE_URL}/v1/tokens.json`, styles: `${SITE_URL}/v1/styles.json` },
+  rules: [
+    "Use only var(--tess-*) tokens for colour, spacing, radius and shadow; never hard-code colours.",
+    "Grid columns that hold content are minmax(0, 1fr), never a bare 1fr; wide content scrolls inside its own box.",
+    "One primary (accent) button per screen; destructive actions confirm with Tessera.confirm({ tone: 'danger' }).",
+    "Show/hide with the hidden attribute; Tessera's [hidden] always wins.",
+    "User-facing strings follow <html lang>: English by default, Vietnamese with lang=\"vi\".",
+    "Pick a style preset with data-tess-style on <html> (classic | bold | soft | minimal); modern is the default.",
+  ],
+  styles: STYLE_LIST.map(([id, label, description]) => ({ id, label, description, attribute: id === "modern" ? null : `data-tess-style="${id}"` })),
+  components: sectionsOf("components.html"),
+  patterns: sectionsOf("patterns.html"),
+  layouts: LAYOUTS.map((l) => ({ id: l.slug, title: l.title, description: l.description, category: l.category, suggestedStyle: l.style, url: `${SITE_URL}/layouts/${l.slug}/`, html: layoutPage(l) })),
+  icons: iconNames,
+  api: ["Tessera.sheet(opts)", "Tessera.viewer(opts)", "Tessera.confirm/alert/prompt/choose(opts)", "Tessera.toast(text, opts)", "Tessera.copy(text)", "Tessera.theme.set(mode)",
+    "Tessera.style.set(name)", "Tessera.selectTab(tab)", "Tessera.syncRange(input)", "Tessera.icon(name)", "Tessera.avatar(name, opts)", "<tess-icon>", "<tess-sheet>", "<tess-segmented>", "<tess-workspace>", "<tess-player>"],
+};
+writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
+writeFileSync(join(OUT, "llms.txt"), `# Tessera ${pkg.version}
+
+> A dependency-free design system (tokens → CSS → Web Components) for phone-first web apps. MIT.
+
+Load: <link rel="stylesheet" href="${SITE_URL}/v1/tessera.css"> and <script src="${SITE_URL}/v1/tessera.js" defer></script>
+Full machine-readable catalog (every component with summary + example HTML, patterns, ${LAYOUTS.length} full-page layouts, styles, icons): ${SITE_URL}/manifest.json
+
+## Rules
+${manifest.rules.map((r) => `- ${r}`).join("\n")}
+
+## Styles
+${manifest.styles.map((x) => `- ${x.id}: ${x.description}`).join("\n")}
+
+## Components
+${manifest.components.map((c) => `- ${c.title} (${SITE_URL}/components#${c.id})`).join("\n")}
+
+## Patterns
+${manifest.patterns.map((c) => `- ${c.title} (${SITE_URL}/patterns#${c.id})`).join("\n")}
+
+## Layouts (start a new screen from one of these)
+${LAYOUTS.map((l) => `- ${l.title} — ${l.description} ${SITE_URL}/layouts/${l.slug}/`).join("\n")}
+
+## Icons
+${iconNames.join(", ")}
+`);
+
 // local preview copies
 cpSync(join(root, "dist"), join(OUT, "v1"), { recursive: true });
 cpSync(join(root, "dist"), join(OUT, "releases", pkg.version), { recursive: true });
 writeFileSync(join(OUT, "robots.txt"), "User-agent: *\nDisallow: /adoption/\n");
-console.log(`Site → build/site/ (${pages.length} pages)`);
+console.log(`Site → build/site/ (${pages.length} pages, ${LAYOUTS.length} layouts, manifest ${manifest.components.length} components / ${manifest.patterns.length} patterns)`);

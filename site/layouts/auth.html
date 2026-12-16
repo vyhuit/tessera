@@ -1,0 +1,28 @@
+<!-- Sign in | A centred card with passkey first, a social button, email + password and clear errors. Split with a brand panel on wide screens. | flow | modern -->
+<style>
+  .auth { display: grid; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 960px) { .auth { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .auth__brand { display: none; padding: 48px; background: var(--tess-color-accent); color: var(--tess-color-accent-ink); align-content: space-between; }
+  @media (min-width: 960px) { .auth__brand { display: grid; } }
+  .auth__form { display: grid; place-items: center; padding: 32px 20px; }
+  .auth__card { width: 100%; max-width: 400px; display: grid; gap: 18px; }
+  .or { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; color: var(--tess-color-ink-3); font-size: var(--tess-text-sm); }
+  .or::before, .or::after { content: ""; height: 1px; background: var(--tess-color-line); }
+</style>
+<body>
+  <div class="auth">
+    <section class="auth__brand"><div class="tess-brand"><span class="tess-brand__mark" style="background:var(--tess-color-accent-ink);color:var(--tess-color-accent)"><tess-icon name="tessera"></tess-icon></span><b>Hub</b></div>
+      <div class="tess-stack"><h2 class="tess-display" style="font-size:44px">One account for every app at home.</h2><p style="opacity:.85">Mow, GymBook, Play and more — sign in once.</p></div><span style="opacity:.7" class="tess-small">© 2026 Hub</span></section>
+    <section class="auth__form"><form class="auth__card" onsubmit="event.preventDefault(); this.querySelector('#err').hidden = false">
+      <div class="tess-stack tess-stack--tight"><h1 class="tess-title">Welcome back</h1><p class="tess-small">Sign in to continue to <b>Mow</b>.</p></div>
+      <button class="tess-btn tess-btn--block tess-btn--lg" type="button"><tess-icon name="key"></tess-icon>Sign in with a passkey</button>
+      <button class="tess-btn tess-btn--block tess-btn--outline" type="button"><tess-icon name="globe"></tess-icon>Continue with Google</button>
+      <div class="or">or with email</div>
+      <label class="tess-field"><span class="tess-field__label">Email</span><input class="tess-input" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="tess-field"><span class="tess-spread"><span class="tess-field__label">Password</span><a class="tess-link tess-small" href="#">Forgot?</a></span><input class="tess-input" type="password" autocomplete="current-password" aria-describedby="err"></label>
+      <div class="tess-banner tess-banner--bad" id="err" hidden role="alert"><tess-icon name="alert"></tess-icon><div class="tess-banner__main">That email and password don’t match. Try again or reset your password.</div></div>
+      <button class="tess-btn tess-btn--block tess-btn--secondary">Sign in</button>
+      <p class="tess-small" style="text-align:center">New here? <a class="tess-link" href="#">Create an account</a></p>
+    </form></section>
+  </div>
+</body>

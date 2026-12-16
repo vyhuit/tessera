@@ -91,6 +91,12 @@
   .tess-icon-btn:active { transform: scale(.94); }
   .tess-icon-btn--plain { background: transparent; box-shadow: none; color: var(--tess-color-ink-2); }
   .tess-icon-btn--sm { width: 32px; height: 32px; }
+  .tess-icon-btn--lg { width: 48px; height: 48px; }
+  .tess-icon-btn--lg > tess-icon, .tess-icon-btn--lg > svg { width: 22px; height: 22px; }
+  /* Primary icon action (send, record, add): accent fill */
+  .tess-icon-btn--accent { background: var(--tess-color-accent); color: var(--tess-color-accent-ink); box-shadow: 0 2px 8px color-mix(in oklab, var(--tess-color-accent) 30%, transparent); }
+  @media (hover: hover) { .tess-icon-btn--accent:hover { background: color-mix(in oklab, var(--tess-color-accent) 88%, var(--tess-color-ink)); } }
+  .tess-icon-btn:disabled { opacity: .4; cursor: default; }
   .tess-icon-btn.is-spinning > * { animation: tess-spin .8s linear infinite; }
 
   /* ── Inputs ── */

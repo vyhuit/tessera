@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "chips", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "copy"];
+const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "chips", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "tabs", "range", "player", "table", "progress", "copy"];
 
 test("components", async ({ page }) => {
   const errors = [];

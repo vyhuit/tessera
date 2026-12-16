@@ -1,0 +1,35 @@
+<!-- Kanban board | Columns of cards that scroll sideways inside the board, never the page. Tasks, pipelines, hiring, content calendars. | app | bold -->
+<style>
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(272px, 300px); gap: 14px; height: 100%; padding: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 16px; }
+  .col { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-radius: var(--tess-radius-lg); background: var(--tess-color-surface-2); scroll-snap-align: start; }
+  .col__head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: var(--tess-weight-semibold); }
+  .col__list { display: grid; gap: 10px; align-content: start; padding: 0 10px 10px; overflow-y: auto; }
+  .task { display: grid; gap: 8px; padding: 12px; }
+</style>
+<body class="tess-shell tess-shell--fixed">
+  <header class="tess-appbar"><div class="tess-appbar__in" style="max-width:none">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="kanban"></tess-icon></span><div style="min-width:0"><div class="tess-appbar__title">Website relaunch</div><div class="tess-appbar__sub">Sprint 14 · 9 days left</div></div></div>
+    <span class="tess-spacer"></span>
+    <button class="tess-icon-btn tess-icon-btn--plain" aria-label="Filter"><tess-icon name="filter"></tess-icon></button>
+    <button class="tess-btn tess-btn--sm"><tess-icon name="plus"></tess-icon><span class="tess-hide-phone">Add task</span></button>
+  </div></header>
+  <main class="tess-shell__main" style="overflow:hidden">
+    <div class="board" role="list" aria-label="Board">
+      <section class="col" role="listitem"><div class="col__head"><span class="tess-dot"></span>To do<span class="tess-badge tess-badge--neutral">3</span></div>
+        <div class="col__list">
+          <article class="tess-card task"><b>Write pricing FAQ</b><div class="tess-cluster"><span class="tess-badge tess-badge--info">Copy</span><span class="tess-caption">Due Fri</span></div></article>
+          <article class="tess-card task"><b>Compress hero video</b><div class="tess-cluster"><span class="tess-badge tess-badge--accent">Media</span></div></article>
+          <article class="tess-card task"><b>Cookie banner wording</b><div class="tess-cluster"><span class="tess-badge tess-badge--warn">Legal</span></div></article>
+        </div></section>
+      <section class="col" role="listitem"><div class="col__head"><span class="tess-dot tess-dot--info"></span>In progress<span class="tess-badge tess-badge--neutral">2</span></div>
+        <div class="col__list">
+          <article class="tess-card task"><b>New checkout flow</b><div class="tess-meter" style="--value:60%"></div><div class="tess-spread"><span class="tess-caption">3 of 5 steps</span><span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#1c7ed6">DK</span></div></article>
+          <article class="tess-card task"><b>Dark mode for blog</b><div class="tess-spread"><span class="tess-badge tess-badge--accent">Design</span><span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#d6336c">EM</span></div></article>
+        </div></section>
+      <section class="col" role="listitem"><div class="col__head"><span class="tess-dot tess-dot--warn"></span>Review<span class="tess-badge tess-badge--neutral">1</span></div>
+        <div class="col__list"><article class="tess-card task"><b>Product page SEO</b><div class="tess-cluster"><span class="tess-badge tess-badge--info">Copy</span><span class="tess-caption">2 comments</span></div></article></div></section>
+      <section class="col" role="listitem"><div class="col__head"><span class="tess-dot tess-dot--ok"></span>Done<span class="tess-badge tess-badge--neutral">8</span></div>
+        <div class="col__list"><article class="tess-card task"><b>New logo files</b><span class="tess-caption">Shipped Mon</span></article></div></section>
+    </div>
+  </main>
+</body>

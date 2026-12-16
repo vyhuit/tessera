@@ -119,3 +119,38 @@
     });
   }
 }
+
+// ── Layouts gallery (/layouts) ──
+{
+  const lays = document.getElementById("lays");
+  if (lays) {
+    let style = "modern", device = "desktop", cat = "all";
+    const theme = () => (Tessera.theme.isDark() ? "dark" : "light");
+    const url = (slug) => `/layouts/${slug}/?style=${style}&theme=${theme()}`;
+    const fit = (frame) => { const f = frame.querySelector("iframe"); f.style.transform = `scale(${frame.clientWidth / (device === "phone" ? 390 : 1280)})`; };
+    const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
+    for (const fr of lays.querySelectorAll(".lay__frame")) ro.observe(fr);
+    const refresh = () => {
+      lays.classList.toggle("is-phone", device === "phone");
+      for (const card of lays.querySelectorAll(".lay")) {
+        card.hidden = cat !== "all" && card.dataset.cat !== cat;
+        const f = card.querySelector("iframe"), u = url(card.dataset.slug);
+        if (f.getAttribute("src") !== u) f.setAttribute("src", u);
+        card.querySelector("[data-open]").href = u;
+        fit(card.querySelector(".lay__frame"));
+      }
+      for (const b of document.querySelectorAll("[data-style-pick]")) b.setAttribute("aria-pressed", String(b.dataset.stylePick === style));
+    };
+    document.addEventListener("click", (e) => {
+      const pick = e.target.closest("[data-style-pick]"), tryS = e.target.closest("[data-try-style]"), c = e.target.closest("#lay-cat .tess-chip");
+      const copyB = e.target.closest("[data-copy-layout]");
+      if (pick) { style = pick.dataset.stylePick; refresh(); Tessera.toast(`Style: ${pick.querySelector(".style-card__name").textContent}`); }
+      if (tryS) { style = tryS.dataset.tryStyle; refresh(); }
+      if (c) { cat = c.dataset.cat; for (const x of document.querySelectorAll("#lay-cat .tess-chip")) x.setAttribute("aria-pressed", String(x === c)); refresh(); }
+      if (copyB) fetch(`/layouts/${copyB.dataset.copyLayout}/`).then((r) => r.text()).then((h) => Tessera.copy(h.replace(/<!-- Catalog preview only[\s\S]*?<\/script>\n/, "").replace(/"\/(v1|assets)\//g, `"${location.origin}/$1/`).replace("<html lang=\"en\">", style === "modern" ? "<html lang=\"en\">" : `<html lang="en" data-tess-style="${style}">`), "layout HTML"));
+    });
+    document.getElementById("lay-device").addEventListener("change", (e) => { device = e.detail.value; refresh(); });
+    document.documentElement.addEventListener("tess-theme", () => refresh());
+    refresh();
+  }
+}

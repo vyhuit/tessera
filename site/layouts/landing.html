@@ -1,0 +1,52 @@
+<!-- Landing page | Hero with a clear promise, social proof, a feature grid, a testimonial and a closing call to action. Product sites and launches. | content | bold -->
+<style>
+  .hero { display: grid; gap: 28px; padding: clamp(40px, 9vw, 112px) 0 clamp(32px, 6vw, 72px); }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; } }
+  .hero .tess-display { font-size: clamp(38px, 7vw, 72px); line-height: 1.02; }
+  .shot { aspect-ratio: 4 / 3; border-radius: var(--tess-radius-xl); background: linear-gradient(145deg, color-mix(in oklab, var(--tess-color-accent) 55%, var(--tess-color-surface)), color-mix(in oklab, var(--tess-color-accent) 12%, var(--tess-color-surface-2))); box-shadow: var(--tess-shadow-lg); display: grid; place-items: center; padding: 24px; }
+  .shot .tess-card { width: 100%; max-width: 340px; }
+  .logos { display: flex; flex-wrap: wrap; gap: 12px 32px; color: var(--tess-color-ink-3); font-weight: var(--tess-weight-bold); letter-spacing: -.01em; font-size: var(--tess-text-lg); }
+  .band { padding: clamp(40px, 7vw, 88px) 0; }
+  .feat .tess-tile__icon { margin-bottom: 4px; }
+  .quote { font-family: var(--tess-font-display); font-size: clamp(22px, 3.4vw, 34px); line-height: 1.25; letter-spacing: -.015em; max-width: 30ch; }
+  .cta { border-radius: var(--tess-radius-xl); padding: clamp(28px, 6vw, 56px); background: var(--tess-color-accent); color: var(--tess-color-accent-ink); display: grid; gap: 16px; justify-items: start; }
+  .cta .tess-btn { --btn-bg: var(--tess-color-accent-ink); --btn-ink: var(--tess-color-accent); }
+  .foot { padding: 40px 0 56px; border-top: 1px solid var(--tess-color-line); }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="sparkle"></tess-icon></span><span class="tess-appbar__title">Lumen</span></div>
+    <nav class="tess-tabs tess-hide-phone" aria-label="Main" style="margin-left:12px"><a class="tess-tabs__item" href="#features">Features</a><a class="tess-tabs__item" href="#">Pricing</a><a class="tess-tabs__item" href="#">Docs</a></nav>
+    <span class="tess-spacer"></span>
+    <a class="tess-btn tess-btn--ghost tess-btn--sm tess-hide-phone" href="#">Sign in</a>
+    <a class="tess-btn tess-btn--sm" href="#">Start free</a>
+  </div></header>
+  <main class="tess-shell__main"><div class="tess-page" style="padding-bottom:0">
+    <section class="hero">
+      <div class="tess-stack tess-stack--loose">
+        <span class="tess-badge tess-badge--accent" style="justify-self:start">New · Team spaces</span>
+        <h1 class="tess-display">Money, finally in one calm place.</h1>
+        <p class="tess-lead" style="max-width:46ch">Lumen pulls every account, card and bill into one timeline, then tells you what changed this week — in plain words.</p>
+        <div class="tess-cluster"><a class="tess-btn tess-btn--lg" href="#">Start free</a><a class="tess-btn tess-btn--lg tess-btn--secondary" href="#"><tess-icon name="play"></tess-icon>Watch 2-min demo</a></div>
+        <p class="tess-caption">Free for 30 days · no card needed</p>
+      </div>
+      <div class="shot"><div class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-small">This week</span><span class="tess-stat__value">−$412</span><div class="tess-bars" style="height:72px"><i style="--value:40%"></i><i style="--value:62%"></i><i style="--value:35%"></i><i style="--value:80%"></i><i style="--value:55%"></i><i style="--value:30%"></i><i style="--value:90%"></i></div><div class="tess-banner tess-banner--warn"><div class="tess-banner__main">Groceries are 18% over your usual.</div></div></div></div></div>
+    </section>
+    <div class="logos" aria-label="Trusted by"><span>ACME</span><span>Northwind</span><span>Globex</span><span>Initech</span><span>Umbrella</span></div>
+    <section class="band tess-stack tess-stack--loose" id="features">
+      <h2 class="tess-title" style="max-width:20ch">Everything you check every morning, on one screen.</h2>
+      <div class="tess-grid feat" style="--tess-grid-min:240px">
+        <article class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-tile__icon"><tess-icon name="bolt"></tess-icon></span><b>Instant sync</b><span class="tess-small">Banks and cards update every 15 minutes, with no manual imports.</span></div></article>
+        <article class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-tile__icon"><tess-icon name="chart"></tess-icon></span><b>Plain-word insights</b><span class="tess-small">“You spent more on taxis than last month” beats a pie chart.</span></div></article>
+        <article class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-tile__icon"><tess-icon name="users"></tess-icon></span><b>Shared spaces</b><span class="tess-small">Split a household budget without sharing passwords.</span></div></article>
+        <article class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><span class="tess-tile__icon"><tess-icon name="shield"></tess-icon></span><b>Private by default</b><span class="tess-small">Read-only access, encrypted at rest, delete anytime.</span></div></article>
+      </div>
+    </section>
+    <section class="band tess-stack" style="border-top:1px solid var(--tess-color-line)">
+      <p class="quote">“We stopped arguing about money the week we switched. It just shows the truth.”</p>
+      <div class="tess-cluster"><span class="tess-avatar" style="--tess-avatar-bg:#0c8599">HN</span><div><b>Hà Nguyễn</b><div class="tess-small">Designer, Đà Nẵng</div></div></div>
+    </section>
+    <section class="cta"><h2 class="tess-title">Try Lumen free for 30 days.</h2><p>Set up in 4 minutes. Cancel with one tap.</p><a class="tess-btn tess-btn--lg" href="#">Create your space</a></section>
+    <footer class="foot tess-spread" style="flex-wrap:wrap"><span class="tess-small">© 2026 Lumen Labs</span><span class="tess-cluster tess-small"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a></span></footer>
+  </div></main>
+</body>

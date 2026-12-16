@@ -1,0 +1,25 @@
+/* ── Style presets: the few component details tokens cannot express (tokens live in src/tokens/styles.json) ── */
+@layer tessera.components {
+  /* Classic: serif headings set loose, small caps section labels */
+  [data-tess-style="classic"] :is(.tess-display, .tess-title, .tess-h1, .tess-h2, .tess-h3) { letter-spacing: -.005em; }
+  [data-tess-style="classic"] :is(.tess-section__title, .tess-nav__label) { font-variant-caps: all-small-caps; letter-spacing: .06em; font-size: var(--tess-text-sm); text-transform: none; }
+  [data-tess-style="classic"] .tess-btn { letter-spacing: .01em; }
+
+  /* Bold: 2px ink outlines + hard shadows, press = shadow collapses */
+  [data-tess-style="bold"] :is(.tess-card, .tess-list, .tess-stat, .tess-tile, .tess-table-wrap, .tess-toolbar, .tess-icon-btn, .tess-chip, .tess-seg, tess-segmented) {
+    box-shadow: var(--tess-shadow-sm), inset 0 0 0 2px var(--tess-color-line-strong);
+  }
+  [data-tess-style="bold"] .tess-stat--plain, [data-tess-style="bold"] .tess-card > .tess-list, [data-tess-style="bold"] .tess-toolbar .tess-icon-btn,
+  [data-tess-style="bold"] .tess-icon-btn--plain { box-shadow: none; }
+  [data-tess-style="bold"] .tess-btn { box-shadow: inset 0 0 0 2px var(--tess-color-line-strong), 3px 3px 0 var(--tess-color-line-strong); }
+  [data-tess-style="bold"] .tess-btn--ghost { box-shadow: none; }
+  [data-tess-style="bold"] .tess-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: inset 0 0 0 2px var(--tess-color-line-strong); }
+  [data-tess-style="bold"] :is(.tess-input, .tess-select, .tess-textarea) { border-width: 2px; }
+  [data-tess-style="bold"] :is(.tess-display, .tess-title, .tess-h1) { letter-spacing: -.045em; }
+  [data-tess-style="bold"] :is(.tess-section__title, .tess-nav__label, .tess-badge) { text-transform: uppercase; letter-spacing: .06em; }
+  [data-tess-style="bold"] .tess-chip[aria-pressed="true"], [data-tess-style="bold"] .tess-chip.is-on { box-shadow: inset 0 0 0 2px var(--tess-color-line-strong); }
+
+  /* Minimal: no tints on hover, underline links */
+  [data-tess-style="minimal"] .tess-link { text-decoration: underline; text-underline-offset: 3px; }
+  [data-tess-style="minimal"] :is(.tess-display, .tess-title, .tess-h1) { letter-spacing: -.035em; }
+}

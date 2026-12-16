@@ -1,0 +1,42 @@
+<!-- Article & docs | A comfortable reading column with a table of contents beside it on wide screens. Blogs, documentation, help centres, reports. | content | classic -->
+<style>
+  .read { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .read { grid-template-columns: minmax(0, 68ch) 220px; justify-content: center; } }
+  .prose { font-size: 18px; line-height: 1.7; display: grid; gap: 18px; }
+  .prose h2 { font-family: var(--tess-font-display); font-size: var(--tess-text-xl); font-weight: var(--tess-weight-semibold); margin-top: 18px; letter-spacing: -.01em; }
+  .prose blockquote { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--tess-color-accent); color: var(--tess-color-ink-2); font-style: italic; }
+  .prose figure { display: grid; gap: 8px; }
+  .prose figure > div { aspect-ratio: 16 / 8; border-radius: var(--tess-radius-lg); background: linear-gradient(120deg, var(--tess-color-surface-3), color-mix(in oklab, var(--tess-color-accent) 22%, var(--tess-color-surface-2))); }
+  .toc { position: sticky; top: calc(var(--tess-size-appbar) + 24px); align-self: start; display: grid; gap: 6px; font-size: var(--tess-text-sm); }
+  .toc a { color: var(--tess-color-ink-2); } .toc a.is-on { color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="book"></tess-icon></span><span class="tess-appbar__title">The Ledger</span></div>
+    <span class="tess-spacer"></span><button class="tess-icon-btn tess-icon-btn--plain" aria-label="Search"><tess-icon name="search"></tess-icon></button><button class="tess-btn tess-btn--sm tess-btn--outline">Subscribe</button></div></header>
+  <main class="tess-shell__main"><div class="tess-page" style="max-width:1100px">
+    <div class="read">
+      <article class="tess-stack tess-stack--loose">
+        <header class="tess-stack">
+          <span class="tess-caption">ESSAY · 9 MIN READ</span>
+          <h1 class="tess-display" style="font-size:clamp(34px,5.5vw,54px)">The quiet power of a weekly money review</h1>
+          <p class="tess-lead">Ten minutes every Sunday beats any budgeting app feature. Here is the ritual, and why it works.</p>
+          <div class="tess-cluster"><span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#c2255c">LP</span><span class="tess-small"><b>Linh Phạm</b> · Dec 14, 2026</span></div>
+        </header>
+        <div class="prose">
+          <p>Most people look at their money in two moods: panic and celebration. Neither is a good time to make decisions. A weekly review moves money from a mood to a habit.</p>
+          <h2 id="s1">1. Same time, same place</h2>
+          <p>Pick a slot you already protect — Sunday coffee works. Keep it short enough that skipping it feels silly.</p>
+          <blockquote>“What gets reviewed weekly rarely becomes an emergency monthly.”</blockquote>
+          <h2 id="s2">2. Three questions only</h2>
+          <p>What came in? What went out that surprised me? What is due next week? Write the answers in one line each.</p>
+          <figure><div role="img" aria-label="Chart of a weekly review"></div><figcaption class="tess-caption">Fig. 1 — Surprises shrink after the fourth week.</figcaption></figure>
+          <h2 id="s3">3. One small move</h2>
+          <p>End with a single action: cancel one subscription, move $20, or book the dentist. Small and done beats big and planned.</p>
+        </div>
+        <div class="tess-banner tess-banner--info"><tess-icon name="info"></tess-icon><div class="tess-banner__main">This article is part of the series <b>Money habits</b>.</div></div>
+      </article>
+      <nav class="toc tess-hide-phone" aria-label="On this page"><span class="tess-caption">ON THIS PAGE</span><a class="is-on" href="#s1">Same time, same place</a><a href="#s2">Three questions only</a><a href="#s3">One small move</a></nav>
+    </div>
+  </div></main>
+</body>

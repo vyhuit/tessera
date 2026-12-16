@@ -1,0 +1,51 @@
+<!-- Inbox · list + detail | A split view: a searchable list on the left and the open item on the right. On phones one pane at a time, with a back button. Mail, tickets, CRM, admin records. | app | modern -->
+<style>
+  .msg { display: grid; gap: 2px; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; color: inherit; border-bottom: 1px solid var(--tess-color-line); cursor: pointer; }
+  .msg[aria-current="true"] { background: color-mix(in oklab, var(--tess-color-accent) 9%, transparent); }
+  .msg__top { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+  .msg__from { font-weight: var(--tess-weight-semibold); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg__sub, .msg__pre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .msg__pre { font-size: var(--tess-text-sm); color: var(--tess-color-ink-3); }
+  .msg.is-unread .msg__from::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--tess-color-accent); vertical-align: middle; }
+</style>
+<body class="tess-shell tess-shell--fixed">
+  <header class="tess-appbar"><div class="tess-appbar__in" style="max-width:none">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="mail"></tess-icon></span><span class="tess-appbar__title">Support</span></div>
+    <span class="tess-spacer"></span>
+    <button class="tess-btn tess-btn--sm"><tess-icon name="plus"></tess-icon><span class="tess-hide-phone">New ticket</span></button>
+  </div></header>
+  <main class="tess-shell__main">
+    <div class="tess-split" id="split" data-view="list">
+      <section class="tess-split__list" aria-label="Tickets">
+        <div class="tess-stack tess-stack--tight" style="padding:12px 16px;position:sticky;top:0;background:var(--tess-color-canvas);z-index:1">
+          <label class="tess-search"><input class="tess-input" type="search" placeholder="Search tickets" aria-label="Search tickets"></label>
+          <div class="tess-chips tess-chips--scroll"><button class="tess-chip" aria-pressed="true">Open <span class="tess-chip__count">12</span></button><button class="tess-chip">Mine</button><button class="tess-chip">Urgent <span class="tess-chip__dot"></span></button><button class="tess-chip">Closed</button></div>
+        </div>
+        <div id="msgs">
+          <button class="msg is-unread" aria-current="true"><span class="msg__top"><span class="msg__from">Sarah Chen</span><span class="tess-caption">09:41</span></span><span class="msg__sub">Card charged twice for order #10482</span><span class="msg__pre">Hi, I see two charges of $248 on my statement from this morning…</span></button>
+          <button class="msg is-unread"><span class="msg__top"><span class="msg__from">David Kim</span><span class="tess-caption">08:12</span></span><span class="msg__sub">Can I change the delivery address?</span><span class="msg__pre">I moved last week and the order still shows the old…</span></button>
+          <button class="msg"><span class="msg__top"><span class="msg__from">Emma Moore</span><span class="tess-caption">Mon</span></span><span class="msg__sub">Invoice for November</span><span class="msg__pre">Could you send the invoice with our company tax code…</span></button>
+          <button class="msg"><span class="msg__top"><span class="msg__from">Liam Nguyen</span><span class="tess-caption">Sun</span></span><span class="msg__sub">Thanks for the quick refund!</span><span class="msg__pre">Just wanted to say the refund arrived already.</span></button>
+        </div>
+      </section>
+      <section class="tess-split__detail" aria-label="Ticket">
+        <div class="tess-page tess-page--narrow tess-stack">
+          <button class="tess-btn tess-btn--ghost tess-btn--sm tess-split__back" style="justify-self:start;margin-left:-12px" onclick="document.getElementById('split').dataset.view = 'list'"><tess-icon name="chevron-left"></tess-icon>Tickets</button>
+          <div class="tess-spread" style="align-items:flex-start"><div><h1 class="tess-h1">Card charged twice for order #10482</h1><p class="tess-small">Opened 09:41 · via email</p></div><span class="tess-badge tess-badge--bad">Urgent</span></div>
+          <div class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight">
+            <div class="tess-cluster"><span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#e8590c">SC</span><b>Sarah Chen</b><span class="tess-caption">sarah.chen@example.com</span></div>
+            <p>Hi, I see two charges of $248 on my statement from this morning for the same order. Can you refund one of them? Thanks!</p>
+          </div></div>
+          <ol class="tess-steps tess-steps--vertical">
+            <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Ticket received</span><span class="tess-step__sub">09:41</span></span></li>
+            <li class="tess-step" aria-current="step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Checking with payments</span><span class="tess-step__sub">Assigned to you</span></span></li>
+            <li class="tess-step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Resolved</span></span></li>
+          </ol>
+          <label class="tess-field"><span class="tess-field__label">Reply</span><textarea class="tess-textarea" placeholder="Write a reply…"></textarea></label>
+          <div class="tess-cluster" style="justify-content:flex-end"><button class="tess-btn tess-btn--secondary">Add note</button><button class="tess-btn"><tess-icon name="send"></tess-icon>Send reply</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>document.getElementById("msgs").addEventListener("click", (e) => { const m = e.target.closest(".msg"); if (!m) return; for (const x of document.querySelectorAll(".msg")) x.setAttribute("aria-current", String(x === m)); document.getElementById("split").dataset.view = "detail"; });</script>
+</body>

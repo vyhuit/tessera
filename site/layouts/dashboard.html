@@ -1,0 +1,59 @@
+<!-- Admin dashboard | Sidebar navigation, KPI row, a trend chart, a data table and an activity feed. The default for back-office and ops tools. | app | modern -->
+<body class="tess-shell tess-has-tabbar">
+  <header class="tess-appbar"><div class="tess-appbar__in" style="max-width:none">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="activity"></tess-icon></span><span class="tess-appbar__title">Northwind Ops</span></div>
+    <span class="tess-spacer"></span>
+    <label class="tess-search tess-hide-phone" style="width:280px"><input class="tess-input" type="search" placeholder="Search orders, people…" aria-label="Search"></label>
+    <button class="tess-icon-btn tess-icon-btn--plain" aria-label="Notifications"><tess-icon name="bell"></tess-icon></button>
+    <span class="tess-avatar tess-avatar--sm" style="--tess-avatar-bg:#9c36b5">AL</span>
+  </div></header>
+  <nav class="tess-shell__side" aria-label="Main">
+    <div class="tess-nav">
+      <div class="tess-nav__label">Workspace</div>
+      <a class="tess-nav__item" aria-current="page" href="#"><tess-icon name="home"></tess-icon><span>Overview</span></a>
+      <a class="tess-nav__item" href="#"><tess-icon name="cart"></tess-icon><span>Orders</span><span class="tess-nav__count">24</span></a>
+      <a class="tess-nav__item" href="#"><tess-icon name="users"></tess-icon><span>Customers</span></a>
+      <a class="tess-nav__item" href="#"><tess-icon name="package"></tess-icon><span>Products</span></a>
+      <a class="tess-nav__item" href="#"><tess-icon name="chart"></tess-icon><span>Reports</span></a>
+      <div class="tess-nav__label">Account</div>
+      <a class="tess-nav__item" href="#"><tess-icon name="card"></tess-icon><span>Billing</span></a>
+      <a class="tess-nav__item" href="#"><tess-icon name="settings"></tess-icon><span>Settings</span></a>
+    </div>
+  </nav>
+  <main class="tess-shell__main"><div class="tess-page tess-stack tess-stack--loose" style="max-width:1200px">
+    <div class="tess-page-head"><div><h1 class="tess-title">Overview</h1><p class="tess-small">Tuesday, Dec 16 · updated 2 min ago</p></div>
+      <div class="tess-cluster"><tess-segmented value="7d"><button value="24h">24h</button><button value="7d">7 days</button><button value="30d">30 days</button></tess-segmented></div></div>
+    <div class="tess-stats">
+      <div class="tess-stat"><div class="tess-stat__label">Revenue</div><div class="tess-stat__value">$48.2k</div><div class="tess-stat__sub" style="color:var(--tess-color-ok)">▲ 12% vs last week</div></div>
+      <div class="tess-stat"><div class="tess-stat__label">Orders</div><div class="tess-stat__value">1,284</div><div class="tess-stat__sub">31 waiting to ship</div></div>
+      <div class="tess-stat"><div class="tess-stat__label">Refunds</div><div class="tess-stat__value">0.8%</div><div class="tess-stat__sub" style="color:var(--tess-color-bad)">▲ 0.2 pts</div></div>
+      <div class="tess-stat"><div class="tess-stat__label">NPS</div><div class="tess-stat__value">62</div><div class="tess-stat__sub">from 418 replies</div></div>
+    </div>
+    <div class="tess-grid tess-grid--2">
+      <article class="tess-card"><div class="tess-card__head"><div class="tess-card__title">Revenue per day</div><span class="tess-badge tess-badge--ok">On target</span></div>
+        <div class="tess-card__body"><div class="tess-bars" style="height:160px"><i style="--value:38%"></i><i style="--value:52%"></i><i style="--value:44%"></i><i style="--value:61%"></i><i style="--value:57%"></i><i style="--value:72%"></i><i style="--value:66%"></i><i style="--value:80%"></i><i style="--value:74%"></i><i style="--value:69%"></i><i style="--value:88%"></i><i style="--value:83%"></i><i style="--value:91%"></i><i style="--value:96%"></i></div>
+        <div class="tess-axis"><span>Dec 3</span><span>Dec 9</span><span>Today</span></div></div></article>
+      <article class="tess-card"><div class="tess-card__head"><div class="tess-card__title">Goals this month</div></div>
+        <div class="tess-card__body tess-stack">
+          <div class="tess-cluster" style="gap:16px;flex-wrap:nowrap"><div class="tess-ring" style="--value:72%"><b>72%</b></div><div><b>Revenue</b><div class="tess-small">$148k of $205k</div></div></div>
+          <div class="tess-cluster" style="gap:16px;flex-wrap:nowrap"><div class="tess-ring tess-ring--warn" style="--value:91%"><b>91%</b></div><div><b>Support budget</b><div class="tess-small">Slows down after the 20th</div></div></div>
+          <div class="tess-cluster" style="gap:16px;flex-wrap:nowrap"><div class="tess-ring tess-ring--ok" style="--value:100%"><b>✓</b></div><div><b>New customers</b><div class="tess-small">412 · goal reached</div></div></div>
+        </div></article>
+    </div>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Latest orders</h2><a class="tess-link tess-small" href="#">See all</a></div>
+      <div class="tess-table-wrap"><table class="tess-table tess-table--hover">
+        <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="tess-num">Total</th><th>Placed</th></tr></thead>
+        <tbody>
+          <tr><td><b>#10482</b></td><td>Sarah Chen</td><td><span class="tess-badge tess-badge--ok">Paid</span></td><td class="tess-num">$248.00</td><td>2 min ago</td></tr>
+          <tr><td><b>#10481</b></td><td>David Kim</td><td><span class="tess-badge tess-badge--warn">Pending</span></td><td class="tess-num">$89.50</td><td>14 min ago</td></tr>
+          <tr><td><b>#10480</b></td><td>Emma Moore</td><td><span class="tess-badge tess-badge--info">Shipped</span></td><td class="tess-num">$1,204.00</td><td>1 h ago</td></tr>
+          <tr><td><b>#10479</b></td><td>Liam Nguyen</td><td><span class="tess-badge tess-badge--bad">Refunded</span></td><td class="tess-num">$42.00</td><td>3 h ago</td></tr>
+        </tbody></table></div></section>
+  </div></main>
+  <nav class="tess-tabbar tess-tabbar--auto">
+    <a class="tess-tabbar__item" aria-current="page" href="#"><tess-icon name="home"></tess-icon>Overview</a>
+    <a class="tess-tabbar__item" href="#"><tess-icon name="cart"></tess-icon>Orders</a>
+    <a class="tess-tabbar__item" href="#"><tess-icon name="users"></tess-icon>Customers</a>
+    <a class="tess-tabbar__item" href="#"><tess-icon name="more"></tess-icon>More</a>
+  </nav>
+</body>

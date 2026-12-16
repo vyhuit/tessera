@@ -25,11 +25,11 @@
   }
 
   /* Type */
-  .tess-display { font-size: var(--tess-text-4xl); font-weight: var(--tess-weight-bold); line-height: 1.05; letter-spacing: -.03em; }
-  .tess-title { font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.025em; }
-  .tess-h1 { font-size: var(--tess-text-2xl); font-weight: var(--tess-weight-bold); line-height: var(--tess-leading-tight); letter-spacing: -.02em; }
-  .tess-h2 { font-size: var(--tess-text-xl); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.015em; }
-  .tess-h3 { font-size: var(--tess-text-lg); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.01em; }
+  .tess-display { font-family: var(--tess-font-display); font-size: var(--tess-text-4xl); font-weight: var(--tess-weight-display); line-height: 1.05; letter-spacing: -.03em; }
+  .tess-title { font-family: var(--tess-font-display); font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-display); line-height: var(--tess-leading-tight); letter-spacing: -.025em; }
+  .tess-h1 { font-family: var(--tess-font-display); font-size: var(--tess-text-2xl); font-weight: var(--tess-weight-display); line-height: var(--tess-leading-tight); letter-spacing: -.02em; }
+  .tess-h2 { font-family: var(--tess-font-display); font-size: var(--tess-text-xl); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.015em; }
+  .tess-h3 { font-family: var(--tess-font-display); font-size: var(--tess-text-lg); font-weight: var(--tess-weight-semibold); line-height: var(--tess-leading-snug); letter-spacing: -.01em; }
   .tess-lead { font-size: var(--tess-text-lg); color: var(--tess-color-ink-2); line-height: var(--tess-leading-normal); }
   .tess-small { font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); }
   .tess-caption { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); }
@@ -41,7 +41,7 @@
   .tess-link:hover { text-decoration: underline; }
 
   /* Large iOS-style page title + action row */
-  .tess-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--tess-space-3); margin: var(--tess-space-2) 0 var(--tess-space-4); }
+  .tess-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--tess-space-3); margin: var(--tess-space-2) 0 var(--tess-space-4); }
   .tess-page-head > * { min-width: 0; }
 
   /* Labelled group: <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">… */
@@ -50,6 +50,10 @@
   .tess-section__head { display: flex; align-items: center; justify-content: space-between; gap: var(--tess-space-3); min-height: 32px; padding-inline: var(--tess-space-1); }
   .tess-section__title { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-2); letter-spacing: 0; }
   .tess-section__note { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); padding-inline: var(--tess-space-1); }
+
+  /* Responsive visibility (same breakpoint as the tab bar ↔ tabs switch): labels on wide screens only, etc. */
+  @media (max-width: 759.98px) { .tess-hide-phone { display: none !important; } }
+  @media (min-width: 760px) { .tess-only-phone { display: none !important; } }
 
   .tess-divider { height: 1px; background: var(--tess-color-line); border: 0; margin: 0; }
   .tess-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

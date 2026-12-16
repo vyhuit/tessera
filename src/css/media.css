@@ -1,0 +1,112 @@
+/* ── Range, media player, data table, progress ring, progress dots, steps ── */
+@layer tessera.components {
+  /* Range slider: <input type="range" class="tess-range">. The filled part follows --tess-range-fill (0–100%),
+     which tessera.js keeps in sync on input (call Tessera.syncRange(el) after setting .value from code). */
+  .tess-range {
+    --fill: var(--tess-range-fill, 0%);
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; height: var(--tess-size-tap); margin: 0; padding: 0;
+    background: transparent; cursor: pointer; touch-action: pan-y;
+  }
+  .tess-range:disabled { opacity: .45; cursor: default; }
+  .tess-range::-webkit-slider-runnable-track {
+    height: 6px; border-radius: var(--tess-radius-full);
+    background: linear-gradient(to right, var(--tess-color-accent) var(--fill), var(--tess-color-surface-3) var(--fill));
+  }
+  .tess-range::-moz-range-track { height: 6px; border-radius: var(--tess-radius-full); background: var(--tess-color-surface-3); }
+  .tess-range::-moz-range-progress { height: 6px; border-radius: var(--tess-radius-full); background: var(--tess-color-accent); }
+  .tess-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 0; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06);
+    transition: transform var(--tess-motion-fast) var(--tess-motion-ease);
+  }
+  .tess-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06); }
+  .tess-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+  .tess-range:focus-visible { outline: none; }
+  .tess-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 35%, transparent), 0 1px 4px rgba(0, 0, 0, .28); }
+  .tess-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 35%, transparent), 0 1px 4px rgba(0, 0, 0, .28); }
+  .tess-range--sm { height: 32px; }
+  .tess-range--sm::-webkit-slider-runnable-track { height: 4px; }
+  .tess-range--sm::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
+  .tess-range--sm::-moz-range-thumb { width: 18px; height: 18px; }
+
+  /* Labelled slider with its value: <label class="tess-range-field"><span class="tess-range-field__label">Focal length</span>
+     <output class="tess-range-field__value">50 mm</output><input type="range" class="tess-range"></label> */
+  .tess-range-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--tess-space-3); min-width: 0; }
+  .tess-range-field > .tess-range { grid-column: 1 / -1; margin-top: -6px; }
+  .tess-range-field__label { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-medium); color: var(--tess-color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-range-field__value { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); font-variant-numeric: tabular-nums; color: var(--tess-color-ink); }
+  .tess-range-field__value > input { width: 7ch; min-height: 30px; padding: 0 6px; border: 1px solid var(--tess-color-line-strong); border-radius: var(--tess-radius-xs); background: var(--tess-color-surface); text-align: right; font-size: max(16px, var(--tess-text-sm)); font-variant-numeric: tabular-nums; }
+
+  /* Media player bar: <tess-player> (renders its own controls; extra controls you put inside go at the end) */
+  tess-player { container-type: inline-size; display: block; min-width: 0; }
+  .tess-player { display: flex; align-items: center; gap: var(--tess-space-2); min-width: 0; }
+  .tess-player > * { flex: none; }
+  .tess-player__play { width: 40px; height: 40px; }
+  .tess-player__play > tess-icon { width: 20px; height: 20px; }
+  .tess-player__seek { flex: 1 1 0; min-width: 60px; }
+  .tess-player__time { font: var(--tess-weight-medium) var(--tess-text-xs) / 1 var(--tess-font-mono); color: var(--tess-color-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tess-player__extra { display: flex; align-items: center; gap: var(--tess-space-1); }
+  @container (max-width: 340px) { .tess-player__dur { display: none; } }
+  .tess-player--stage { padding: var(--tess-space-2) var(--tess-space-3); border-radius: var(--tess-radius-md); background: color-mix(in oklab, var(--tess-color-stage) 72%, transparent); color: var(--tess-color-stage-ink);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .tess-player--stage .tess-player__time { color: var(--tess-color-stage-ink); }
+  .tess-player--stage .tess-icon-btn { background: transparent; box-shadow: none; color: var(--tess-color-stage-ink); }
+
+  /* ── Data table: wrap it so wide tables scroll inside their card, never the page.
+     <div class="tess-table-wrap"><table class="tess-table"><thead>… <td class="tess-num">… */
+  .tess-table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--tess-radius-lg); background: var(--tess-color-surface); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); }
+  .tess-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--tess-text-sm); }
+  .tess-table th, .tess-table td { padding: var(--tess-space-3) var(--tess-space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--tess-color-line); white-space: nowrap; }
+  .tess-table th { position: sticky; top: 0; z-index: 1; background: var(--tess-color-surface); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-3); text-transform: uppercase; letter-spacing: .04em; }
+  .tess-table tbody tr:last-child > * { border-bottom: 0; }
+  .tess-table :is(th, td).tess-num, .tess-table :is(th, td)[data-num] { text-align: right; font-variant-numeric: tabular-nums; }
+  .tess-table td.tess-wrap { white-space: normal; min-width: 16ch; }
+  @media (hover: hover) { .tess-table--hover tbody tr:hover > td { background: color-mix(in oklab, var(--tess-color-surface-2) 55%, transparent); } }
+  .tess-table tr[aria-selected="true"] > td { background: color-mix(in oklab, var(--tess-color-accent) 9%, transparent); }
+  .tess-table--compact :is(th, td) { padding: var(--tess-space-2) var(--tess-space-3); }
+  .tess-table th[aria-sort] > button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .tess-table th[aria-sort="ascending"] > button::after { content: "↑"; color: var(--tess-color-accent); }
+  .tess-table th[aria-sort="descending"] > button::after { content: "↓"; color: var(--tess-color-accent); }
+
+  /* ── Progress ring: <div class="tess-ring tess-ring--warn" style="--value: 72%" role="img" aria-label="72%"><b>72%</b></div> ── */
+  .tess-ring {
+    --tone: var(--tess-color-accent); --size: 64px; --thick: 7px;
+    position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); border-radius: 50%;
+    background: conic-gradient(var(--tone) calc(var(--value, 0%) * 1), var(--tess-color-surface-3) 0);
+    font-size: calc(var(--size) * .24); font-weight: var(--tess-weight-semibold); font-variant-numeric: tabular-nums;
+  }
+  .tess-ring::before { content: ""; position: absolute; inset: var(--thick); border-radius: 50%; background: var(--tess-ring-hole, var(--tess-color-surface)); }
+  .tess-ring > * { position: relative; }
+  .tess-ring--sm { --size: 40px; --thick: 5px; }
+  .tess-ring--lg { --size: 120px; --thick: 10px; }
+
+  /* ── Progress dots (onboarding, carousel, pager): <div class="tess-dots" role="tablist"><button aria-current="true">… ── */
+  .tess-dots { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .tess-dots > * { width: 7px; height: 7px; padding: 0; border: 0; border-radius: var(--tess-radius-full); background: var(--tess-color-surface-3); transition: width var(--tess-motion-base) var(--tess-motion-ease), background-color var(--tess-motion-fast); position: relative; }
+  .tess-dots > button::after { content: ""; position: absolute; inset: -10px -4px; } /* bigger touch area */
+  .tess-dots > [aria-current="true"], .tess-dots > [aria-selected="true"], .tess-dots > .is-on { width: 20px; background: var(--tess-color-accent); }
+
+  /* ── Steps: numbered progress for a flow (wizard, order tracking).
+     <ol class="tess-steps"><li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><b class="tess-step__title">Paid</b><span class="tess-step__sub">10:24</span></span></li>
+     <li class="tess-step" aria-current="step">… — horizontal by default, --vertical for a timeline. */
+  .tess-steps { display: flex; gap: 0; min-width: 0; counter-reset: tess-step; }
+  .tess-step { --tone: var(--tess-color-ink-3); flex: 1 1 0; min-width: 0; position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; counter-increment: tess-step; }
+  .tess-step__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tess-color-surface); box-shadow: inset 0 0 0 2px var(--tess-color-line-strong); color: var(--tess-color-ink-3); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-bold); }
+  .tess-step__dot:empty::before { content: counter(tess-step); }
+  .tess-step + .tess-step::before { content: ""; position: absolute; top: 13px; right: calc(50% + 18px); left: calc(-50% + 18px); height: 2px; border-radius: 2px; background: var(--tess-color-line-strong); }
+  .tess-step__main { display: grid; gap: 1px; min-width: 0; }
+  .tess-step__title { font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-2); overflow: hidden; text-overflow: ellipsis; }
+  .tess-step__sub { font-size: var(--tess-text-xs); color: var(--tess-color-ink-3); }
+  .tess-step.is-done .tess-step__dot { background: var(--tess-color-accent); box-shadow: none; color: var(--tess-color-accent-ink); }
+  .tess-step.is-done .tess-step__dot:empty::before { content: ""; width: 12px; height: 12px; background: currentColor; clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); }
+  .tess-step.is-done + .tess-step::before, .tess-step.is-done + .tess-step[aria-current="step"]::before { background: var(--tess-color-accent); }
+  .tess-step[aria-current="step"] .tess-step__dot { box-shadow: inset 0 0 0 2px var(--tess-color-accent), 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 18%, transparent); color: var(--tess-color-accent); }
+  .tess-step[aria-current="step"] .tess-step__title { color: var(--tess-color-ink); }
+  .tess-step.is-bad .tess-step__dot { background: var(--tess-color-bad); box-shadow: none; color: #fff; }
+  .tess-steps--vertical { flex-direction: column; gap: var(--tess-space-5); }
+  .tess-steps--vertical .tess-step { grid-template-columns: 28px minmax(0, 1fr); justify-items: start; align-items: start; text-align: left; column-gap: var(--tess-space-3); }
+  .tess-steps--vertical .tess-step__main { padding-top: 3px; }
+  .tess-steps--vertical .tess-step + .tess-step::before { content: none; }
+  .tess-steps--vertical .tess-step:not(:last-child)::after { content: ""; position: absolute; top: 32px; bottom: calc(-1 * var(--tess-space-5) + 4px); left: 13px; width: 2px; border-radius: 2px; background: var(--tess-color-line-strong); }
+  .tess-steps--vertical .tess-step.is-done:not(:last-child)::after { background: var(--tess-color-accent); }
+}

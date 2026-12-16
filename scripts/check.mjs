@@ -42,6 +42,20 @@ for (const mode of ["light", "dark"]) {
   }
 }
 
+// style presets: merge overrides over base colours and check the same pairs
+const STYLES = JSON.parse(readFileSync(join(root, "src/tokens/styles.json"), "utf8"));
+for (const [name, ov] of Object.entries(STYLES).filter(([k]) => !k.startsWith("$"))) {
+  const col = (k) => (ov[`color-${k}`] || C[k].$value);
+  let worst = Infinity, failed = [];
+  for (const mode of ["light", "dark"]) for (const [fg, bg, min] of PAIRS) {
+    const b = rgb(col(bg)[mode]);
+    const r = ratio(over(rgb(col(fg)[mode]), b), b);
+    worst = Math.min(worst, r / min);
+    if (r < min) failed.push(`${mode} ${fg}/${bg} ${r.toFixed(2)} < ${min}`);
+  }
+  failed.length ? failed.forEach((f) => bad(`style ${name}: ${f}`)) : ok(`style ${name}: all ${PAIRS.length * 2} pairs pass`);
+}
+
 // ── 2. dist + JS ──
 console.log("dist:");
 try { execFileSync(process.execPath, ["--check", join(root, "dist/tessera.js")]); ok("tessera.js parses"); } catch (e) { bad("tessera.js syntax error: " + e.message); }
@@ -54,13 +68,29 @@ const opens = (css.match(/{/g) || []).length, closes = (css.match(/}/g) || []).l
 // ── 3. no hard-coded colours in components ──
 console.log("Tokens are the law:");
 const ALLOW = /#fff\b|#000\b|%23|rgba\(0, 0, 0|rgba\(255, 255, 255/; // pure white/black (switch knob, shadows), data URIs
-for (const f of ["layout.css", "components.css", "chrome.css", "overlays.css"]) {
+for (const f of ["layout.css", "components.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
   const lines = readFileSync(join(root, "src/css", f), "utf8").split("\n");
   const real = lines.map((l, i) => [l, i + 1]).filter(([l]) => {
     const colors = l.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || [];
     return colors.some((c) => !ALLOW.test(c)) && !l.includes("data:image");
   });
   real.length ? real.forEach(([l, n]) => bad(`${f}:${n} hard-coded colour: ${l.trim().slice(0, 90)}`)) : ok(`${f}: no hard-coded colours`);
+}
+
+// ── 4. phone-safe grids: a bare 1fr column never shrinks below its content → page wider than the phone ──
+console.log("Phone-safe grids (minmax(0, 1fr), never a bare 1fr):");
+for (const f of ["layout.css", "components.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
+  const lines = readFileSync(join(root, "src/css", f), "utf8").split("\n");
+  const hits = lines.map((l, i) => [l, i + 1]).filter(([l]) => /grid-template-columns:[^;]*/.test(l)).filter(([l]) => {
+    let v = l.match(/grid-template-columns:([^;]*)/)[1], i;
+    while ((i = v.indexOf("minmax(")) >= 0) { // drop every minmax(…) with balanced parentheses
+      let d = 0, j = i + 6;
+      for (; j < v.length; j++) { if (v[j] === "(") d++; else if (v[j] === ")" && --d === 0) break; }
+      v = v.slice(0, i) + v.slice(j + 1);
+    }
+    return /(^|[\s(,])\d*\.?\d*fr\b/.test(v);
+  });
+  hits.length ? hits.forEach(([l, n]) => bad(`${f}:${n} bare fr column: ${l.trim().slice(0, 90)}`)) : ok(`${f}: grids are phone-safe`);
 }
 
 console.log(fail ? `\n${fail} failed` : "\nAll checks passed");

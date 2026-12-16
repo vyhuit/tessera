@@ -1,0 +1,31 @@
+<!-- Layouts — Tessera | Full-page starting points built only from Tessera: dashboard, inbox, editor, settings, chat, kanban, media, landing, pricing, article, gallery, feed, sign-in and checkout — each in five styles. | layouts -->
+<div class="doc" style="grid-template-columns:minmax(0,1fr)">
+  <header class="doc-head">
+    <div class="kicker">Layouts</div>
+    <h1>Start a screen from a working page.</h1>
+    <p>Every layout below is a complete page: it runs live in the preview, works from 320px phones up to wide desktops, and uses only Tessera classes plus a few lines of tokenised CSS. Pick a style to see the same page as Modern, Classic, Bold, Soft or Minimal. Then open it, or copy the HTML into your app.</p>
+  </header>
+
+  <section class="tess-stack" id="styles">
+    <h2 class="tess-h2">Styles</h2>
+    <p class="tess-small" style="max-width:70ch">A style is one attribute: <code class="tess-code">&lt;html data-tess-style="classic"&gt;</code>. It swaps the colours, the heading font, the corner radii and the shadows, all as tokens. Every component and every app accent keeps working, in light and dark. You can also put the attribute on one element to style only that part of the page. Every style passes the same WCAG AA contrast checks as the base. To switch from code, call <code class="tess-code">Tessera.style.set("bold")</code>.</p>
+    <div class="style-cards">{{styles}}</div>
+  </section>
+
+  <div class="lay-bar">
+    <div class="tess-chips tess-chips--scroll" id="lay-cat" role="group" aria-label="Category">
+      <button class="tess-chip" aria-pressed="true" data-cat="all">All</button><button class="tess-chip" data-cat="app">App screens</button><button class="tess-chip" data-cat="content">Content</button><button class="tess-chip" data-cat="flow">Flows</button>
+    </div>
+    <span class="tess-spacer"></span>
+    <tess-segmented id="lay-device" value="desktop" aria-label="Preview size"><button value="desktop"><tess-icon name="sidebar" style="width:16px;height:16px"></tess-icon>Desktop</button><button value="phone">Phone</button></tess-segmented>
+  </div>
+
+  <div class="lays" id="lays">
+{{layouts}}
+  </div>
+
+  <section class="tess-stack" style="margin-top:48px">
+    <h2 class="tess-h2">For AI agents and tools</h2>
+    <p class="tess-small" style="max-width:70ch">Two files describe the whole catalog, and both are regenerated with every release. <a class="tess-link" href="/manifest.json">/manifest.json</a> lists every component and pattern with a summary and its exact example HTML, plus all layouts (full HTML), styles, icons and the house rules. <a class="tess-link" href="/llms.txt">/llms.txt</a> is the short version. A design agent should pick a layout and a style first, then fill it in with components.</p>
+  </section>
+</div>

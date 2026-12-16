@@ -1,4 +1,4 @@
-/*! Tessera 1.4.0 — tokens · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.5.0 — tokens · MIT License · https://tessera.trustedhub.qzz.io */
 @layer tessera.tokens, tessera.reset, tessera.base, tessera.components;
 @layer tessera.tokens {
 :root, :host {
@@ -25,6 +25,7 @@
   --tess-color-stage-ink: light-dark(#ffffff, #f3f3f4);
   --tess-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --tess-font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --tess-font-display: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --tess-text-2xs: 11px;
   --tess-text-xs: 12px;
   --tess-text-sm: 14px;
@@ -41,6 +42,7 @@
   --tess-weight-medium: 500;
   --tess-weight-semibold: 600;
   --tess-weight-bold: 700;
+  --tess-weight-display: 700;
   --tess-space-1: 4px;
   --tess-space-2: 8px;
   --tess-space-3: 12px;
@@ -69,6 +71,9 @@
   --tess-size-tabbar: 58px;
   --tess-size-page: 1080px;
   --tess-size-page-narrow: 680px;
+  --tess-size-panel: 360px;
+  --tess-size-sidenav: 248px;
+  --tess-size-panel-phone: 46dvh;
   --tess-z-bar: 10;
   --tess-z-overlay: 100;
   --tess-z-toast: 200;

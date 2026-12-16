@@ -57,17 +57,27 @@ ${light.join("\n")}
 }
 `;
 
+// ── style presets (src/tokens/styles.json) → [data-tess-style="…"] overrides, emitted last so they win ──
+const styles = JSON.parse(readFileSync(src("tokens/styles.json"), "utf8"));
+const STYLE_NAMES = Object.keys(styles).filter((k) => !k.startsWith("$"));
+const stylesCss = `@layer tessera.tokens {\n${STYLE_NAMES.map((name) => {
+  const decl = Object.entries(styles[name]).filter(([k]) => !k.startsWith("$")).map(([k, v]) =>
+    `  --tess-${k}: ${typeof v === "object" ? `light-dark(${v.light}, ${v.dark})` : v};`).join("\n");
+  return `:root[data-tess-style="${name}"], [data-tess-style="${name}"] {\n${decl}\n}`;
+}).join("\n")}\n}\n`;
+
 // ── gom CSS ─────────────────────────────────────────────────
 const LAYERS = "@layer tessera.tokens, tessera.reset, tessera.base, tessera.components;\n";
-const cssParts = ["base.css", "layout.css", "components.css", "chrome.css", "overlays.css"].map((f) => readFileSync(src("css/" + f), "utf8"));
+const cssParts = ["base.css", "layout.css", "components.css", "chrome.css", "app.css", "media.css", "styles.css", "overlays.css"].map((f) => readFileSync(src("css/" + f), "utf8"));
 const fonts = readFileSync(src("fonts/fonts.css"), "utf8");
-const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
+const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + stylesCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
 
 // ── bundle JS (order = dependencies) ─────────────────────────
-const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "viewer.js", "dialog.js", "controls.js", "index.js"];
+const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "viewer.js", "dialog.js", "controls.js", "tabs.js", "workspace.js", "player.js", "index.js"];
 const js = banner("JS") + `(() => {
 "use strict";
 const VERSION = ${JSON.stringify(VERSION)};
+const STYLES = ${JSON.stringify(["modern", ...STYLE_NAMES])};
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 ${jsOrder.map((f) => `// ─── ${f} ───\n` + readFileSync(src("js/" + f), "utf8")).join("\n")}
 })();
@@ -80,6 +90,7 @@ writeFileSync(join(out, "tessera.css"), css);
 writeFileSync(join(out, "tessera.js"), js);
 writeFileSync(join(out, "tokens.css"), banner("tokens") + LAYERS + tokensCss);
 writeFileSync(join(out, "tokens.json"), JSON.stringify(tokens, null, 2) + "\n");
+writeFileSync(join(out, "styles.json"), JSON.stringify(styles, null, 2) + "\n");
 for (const f of readdirSync(src("fonts"))) if (f.endsWith(".woff2") || f === "OFL.txt") cpSync(src("fonts/" + f), join(out, "fonts", f));
 
 const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1) + " KB";
@@ -87,4 +98,4 @@ const gz = (s) => (gzipSync(s).length / 1024).toFixed(1) + " KB gzip";
 console.log(`Tessera ${VERSION} → dist/`);
 console.log(`  tessera.css  ${kb(css)} (${gz(css)})`);
 console.log(`  tessera.js   ${kb(js)} (${gz(js)})`);
-console.log(`  ${flat.length} token`);
+console.log(`  ${flat.length} token · styles: ${STYLE_NAMES.join(", ")}`);

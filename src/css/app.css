@@ -1,0 +1,126 @@
+/* ── App structure: shell, sidebar nav, workspace (canvas + inspector), toolbar ──
+   Phone-safe by construction: every grid column that holds content is minmax(0, …), never a bare 1fr.
+   A bare 1fr column never shrinks below its content's min-content (a tab strip, a code editor, a wide app bar),
+   so one long row makes the whole page wider than the phone. */
+@layer tessera.components {
+  /* Shell: <body class="tess-shell"> header.tess-appbar · [nav.tess-shell__side] · main.tess-shell__main · [nav.tess-tabbar] */
+  .tess-shell {
+    display: grid; min-height: 100vh; min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "bar" "main" "foot";
+  }
+  .tess-shell > * { min-width: 0; }
+  .tess-shell > .tess-appbar { grid-area: bar; }
+  .tess-shell__main { grid-area: main; min-width: 0; min-height: 0; }
+  .tess-shell__side { grid-area: side; display: none; min-width: 0; min-height: 0; }
+  .tess-shell > .tess-tabbar, .tess-shell__foot { grid-area: foot; }
+  /* App mode: exactly one screen tall, only main scrolls (editors, chat, maps). */
+  .tess-shell--fixed { height: 100vh; height: 100dvh; overflow: hidden; }
+  .tess-shell--fixed > .tess-shell__main { overflow: auto; overscroll-behavior: contain; }
+  .tess-shell--fixed > .tess-tabbar { position: static; }
+  body.tess-shell.tess-has-tabbar:has(> .tess-tabbar) { padding-bottom: 0; }
+  .tess-shell:has(> .tess-tabbar) > .tess-tabbar { position: sticky; bottom: 0; }
+
+  /* Sidebar nav column from 1000px (phones use the tab bar or a sheet menu instead) */
+  @media (min-width: 1000px) {
+    .tess-shell:has(> .tess-shell__side) {
+      grid-template-columns: var(--tess-size-sidenav) minmax(0, 1fr);
+      grid-template-areas: "bar bar" "side main" "foot foot";
+    }
+    .tess-shell__side { display: block; position: sticky; top: var(--tess-size-appbar); align-self: start; max-height: calc(100dvh - var(--tess-size-appbar)); overflow-y: auto; padding: var(--tess-space-4) var(--tess-space-3); border-right: 1px solid var(--tess-color-line); }
+    .tess-shell--fixed > .tess-shell__side { position: static; max-height: none; height: 100%; }
+    .tess-shell:has(> .tess-shell__side) > .tess-tabbar--auto { display: none; }
+  }
+  /* 760–999px: no sidebar yet, so a shell with a sidebar keeps its tab bar (chrome.css hides --auto from 760px) */
+  @media (min-width: 760px) and (max-width: 999.98px) { .tess-shell:has(> .tess-shell__side) > .tess-tabbar--auto { display: grid; } }
+
+  /* Vertical nav: <nav class="tess-nav"><div class="tess-nav__label">…</div><a class="tess-nav__item" aria-current="page"><tess-icon>…</tess-icon>Overview<span class="tess-nav__count">3</span></a> */
+  .tess-nav { display: grid; gap: 2px; align-content: start; min-width: 0; }
+  .tess-nav__label { padding: var(--tess-space-4) var(--tess-space-3) var(--tess-space-1); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold); color: var(--tess-color-ink-3); text-transform: uppercase; letter-spacing: .06em; }
+  .tess-nav__label:first-child { padding-top: 0; }
+  .tess-nav__item {
+    display: flex; align-items: center; gap: var(--tess-space-3); min-height: 40px; padding: 0 var(--tess-space-3); border: 0; border-radius: var(--tess-radius-sm);
+    background: none; color: var(--tess-color-ink-2); font-size: var(--tess-text-sm); font-weight: var(--tess-weight-medium); text-align: left; width: 100%;
+    transition: background-color var(--tess-motion-fast), color var(--tess-motion-fast);
+  }
+  .tess-nav__item > tess-icon, .tess-nav__item > svg { width: 19px; height: 19px; flex: none; }
+  .tess-nav__item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (hover: hover) { .tess-nav__item:hover { background: var(--tess-color-surface-2); color: var(--tess-color-ink); } }
+  .tess-nav__item[aria-current="page"], .tess-nav__item[aria-current="true"], .tess-nav__item.is-on { background: color-mix(in oklab, var(--tess-color-accent) 12%, transparent); color: var(--tess-color-accent); font-weight: var(--tess-weight-semibold); }
+  .tess-nav__count { margin-left: auto; font-size: var(--tess-text-xs); font-variant-numeric: tabular-nums; color: var(--tess-color-ink-3); }
+
+  /* ── Workspace: a work surface + one inspector panel with tabs ──
+     <tess-workspace>
+       <div class="tess-workspace__main"> canvas …  <div class="tess-toolbar tess-toolbar--float">…</div> </div>
+       <aside class="tess-workspace__panel">
+         <div class="tess-tabs" role="tablist"><button role="tab" aria-controls="p-a" aria-selected="true">…</button>…</div>
+         <div class="tess-workspace__body"><section role="tabpanel" id="p-a">…</section>…</div>
+       </aside>
+     </tess-workspace>
+     ≥ 900px: panel on the right (or left with [side="left"]) at --tess-size-panel, full height, scrolls on its own.
+     Phones: panel docks under the canvas (≤ --tess-size-panel-phone tall); tapping the open tab again collapses it. */
+  tess-workspace, .tess-workspace {
+    display: grid; min-width: 0; min-height: 0; height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "main" "panel";
+  }
+  .tess-workspace__main { grid-area: main; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--tess-color-canvas); }
+  .tess-workspace__panel {
+    grid-area: panel; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0;
+    background: var(--tess-color-surface); box-shadow: 0 -1px 0 var(--tess-color-line);
+  }
+  .tess-workspace__panel > .tess-tabs { padding: var(--tess-space-2) var(--tess-space-3); border-bottom: 1px solid var(--tess-color-line); }
+  .tess-workspace__body { min-height: 0; max-height: var(--tess-size-panel-phone); overflow-y: auto; overscroll-behavior: contain; padding: var(--tess-space-4); padding-bottom: max(var(--tess-space-4), env(safe-area-inset-bottom)); }
+  .tess-workspace__body > [role="tabpanel"] { display: grid; gap: var(--tess-space-4); align-content: start; }
+  :is(tess-workspace, .tess-workspace)[collapsed] .tess-workspace__body { display: none; }
+  :is(tess-workspace, .tess-workspace)[collapsed] .tess-workspace__panel > .tess-tabs { border-bottom: 0; padding-bottom: max(var(--tess-space-2), env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) {
+    tess-workspace, .tess-workspace { grid-template-columns: minmax(0, 1fr) var(--tess-size-panel); grid-template-rows: minmax(0, 1fr); grid-template-areas: "main panel"; }
+    :is(tess-workspace, .tess-workspace)[side="left"] { grid-template-columns: var(--tess-size-panel) minmax(0, 1fr); grid-template-areas: "panel main"; }
+    .tess-workspace__panel { box-shadow: -1px 0 0 var(--tess-color-line); }
+    :is(tess-workspace, .tess-workspace)[side="left"] .tess-workspace__panel { box-shadow: 1px 0 0 var(--tess-color-line); }
+    .tess-workspace__body { max-height: none; }
+    /* collapsing is a phone affordance; on wide screens the panel always shows its body */
+    :is(tess-workspace, .tess-workspace)[collapsed] .tess-workspace__body { display: block; }
+  }
+
+  /* ── Toolbar: a row of controls. --float sits over a canvas (top centre), --bottom at the bottom.
+     Scrolls sideways on narrow screens instead of wrapping or overflowing. */
+  .tess-toolbar {
+    display: flex; align-items: center; gap: var(--tess-space-1); min-width: 0; max-width: 100%;
+    padding: var(--tess-space-1); border-radius: var(--tess-radius-md); background: var(--tess-color-surface);
+    box-shadow: var(--tess-shadow-md), inset 0 0 0 1px var(--tess-color-line);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .tess-toolbar::-webkit-scrollbar { display: none; }
+  .tess-toolbar > * { flex: none; }
+  .tess-toolbar .tess-icon-btn { box-shadow: none; background: transparent; width: 36px; height: 36px; border-radius: var(--tess-radius-sm); color: var(--tess-color-ink-2); }
+  @media (hover: hover) { .tess-toolbar .tess-icon-btn:hover { background: var(--tess-color-surface-2); color: var(--tess-color-ink); } }
+  .tess-toolbar .tess-icon-btn[aria-pressed="true"], .tess-toolbar .tess-icon-btn.is-on { background: color-mix(in oklab, var(--tess-color-accent) 14%, transparent); color: var(--tess-color-accent); }
+  .tess-toolbar__sep { width: 1px; align-self: stretch; margin: var(--tess-space-1) 2px; background: var(--tess-color-line); }
+  .tess-toolbar--float, .tess-toolbar--bottom { position: absolute; z-index: 2; left: 50%; translate: -50% 0; max-width: calc(100% - 2 * var(--tess-space-3)); }
+  .tess-toolbar--float { top: var(--tess-space-3); }
+  .tess-toolbar--bottom { bottom: max(var(--tess-space-3), env(safe-area-inset-bottom)); }
+  .tess-toolbar--plain { background: none; box-shadow: none; padding: 0; }
+}
+
+/* ── Split view: list + detail (mail, chat, settings, admin records).
+   <div class="tess-split" data-view="list|detail"><section class="tess-split__list">…</section><section class="tess-split__detail">
+     <button class="tess-split__back">…</button>…</section></div>
+   ≥ 900px both panes show side by side (list at --tess-size-panel). Phones show one pane: set data-view="detail"
+   when a row is opened and back to "list" from the back button (which only shows on phones). */
+@layer tessera.components {
+  .tess-split { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; height: 100%; }
+  .tess-split__list, .tess-split__detail { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .tess-split__detail { display: none; }
+  .tess-split[data-view="detail"] > .tess-split__list { display: none; }
+  .tess-split[data-view="detail"] > .tess-split__detail { display: block; }
+  @media (min-width: 900px) {
+    .tess-split { grid-template-columns: var(--tess-size-panel) minmax(0, 1fr); }
+    .tess-split > .tess-split__list { display: block; border-right: 1px solid var(--tess-color-line); }
+    .tess-split > .tess-split__detail { display: block; }
+    .tess-split__back { display: none !important; }
+  }
+}

@@ -5,9 +5,9 @@
     <h1>The screens every app needs.</h1>
     <p>Components are the bricks; patterns are how you lay them. Every pattern below is built entirely from Tessera classes — copy it and you have a working screen.</p>
   </header>
-  <nav class="toc" aria-label="On this page"><a href="#shell">App shell</a><a href="#detail">List → detail</a><a href="#states">Empty · loading · error</a><a href="#destructive">Destructive actions</a><a href="#writing">Writing</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#shell">App shell</a><a href="#workspace">Workspace</a><a href="#sidebar">Sidebar shell</a><a href="#detail">List → detail</a><a href="#states">Empty · loading · error</a><a href="#destructive">Destructive actions</a><a href="#writing">Writing</a></nav>
   <div class="doc-body">
-    <nav class="toc-chips" aria-label="On this page"><a href="#shell">App shell</a><a href="#detail">Detail</a><a href="#states">States</a><a href="#destructive">Destructive</a><a href="#writing">Writing</a></nav>
+    <nav class="toc-chips" aria-label="On this page"><a href="#shell">App shell</a><a href="#workspace">Workspace</a><a href="#sidebar">Sidebar</a><a href="#detail">Detail</a><a href="#states">States</a><a href="#destructive">Destructive</a><a href="#writing">Writing</a></nav>
 
     <section id="shell">
       <h2><a class="anchor" href="#shell">App shell: top bar, large title, bottom tab bar</a></h2>
@@ -59,6 +59,99 @@
   </nav>
 </body>
 ```
+    </section>
+
+    <section id="workspace">
+      <h2><a class="anchor" href="#workspace">Workspace: canvas + inspector</a></h2>
+      <p>This layout suits editors, studios, maps and admin screens with a list and a detail view. <code>&lt;tess-workspace&gt;</code> has a work surface (<code>__main</code>) and <strong>one</strong> inspector panel with tabs. From 900px wide the panel sits on the right (<code>side="left"</code> moves it). On phones it docks under the canvas, and tapping the open tab again collapses it, so the canvas gets the whole screen. Put a <code>tess-toolbar--float</code> over the canvas for tools. Canvases redraw on <code>tess-resize</code>, which fires whenever the main area changes size. That includes the panel opening or closing, not only the window resizing.</p>
+      <p><strong>Three layers, one rule:</strong> (1) the <em>work surface</em> and its toolbar hold what people use every few seconds. (2) The <em>inspector</em> holds the properties of the selected thing. (3) <em>Sheets and dialogs</em> hold rare or destructive tasks. A new control goes in the deepest layer that still works. Move it up only when people really reach for it often.</p>
+      <div class="demo" data-style="padding:0;display:block"><div class="ws-frame"><tess-workspace id="demo-ws">
+  <div class="tess-workspace__main ws-canvas">
+    <div class="tess-toolbar tess-toolbar--float" role="toolbar" aria-label="Tools">
+      <button class="tess-icon-btn" aria-label="Move" aria-pressed="true"><tess-icon name="move"></tess-icon></button>
+      <button class="tess-icon-btn" aria-label="Rotate"><tess-icon name="rotate"></tess-icon></button>
+      <button class="tess-icon-btn" aria-label="Flip"><tess-icon name="flip-horizontal"></tess-icon></button>
+      <span class="tess-toolbar__sep"></span>
+      <button class="tess-icon-btn" aria-label="Undo"><tess-icon name="undo"></tess-icon></button>
+      <button class="tess-icon-btn" aria-label="Redo"><tess-icon name="redo"></tess-icon></button>
+      <span class="tess-toolbar__sep"></span>
+      <button class="tess-icon-btn" aria-label="Camera"><tess-icon name="camera"></tess-icon></button>
+    </div>
+    <div class="ws-size tess-caption" aria-live="polite"></div>
+    <tess-player class="tess-player--stage tess-toolbar--bottom" style="width:min(420px, calc(100% - 24px))"></tess-player>
+  </div>
+  <aside class="tess-workspace__panel" aria-label="Inspector">
+    <div class="tess-tabs" role="tablist" aria-label="Inspector">
+      <button role="tab" aria-controls="ws-pose" aria-selected="true">Pose</button>
+      <button role="tab" aria-controls="ws-light">Light</button>
+      <button role="tab" aria-controls="ws-export">Export</button>
+    </div>
+    <div class="tess-workspace__body">
+      <section role="tabpanel" id="ws-pose">
+        <label class="tess-range-field"><span class="tess-range-field__label">Head turn</span><output class="tess-range-field__value">12°</output><input class="tess-range" type="range" min="-90" max="90" value="12" oninput="this.previousElementSibling.textContent = this.value + '°'"></label>
+        <label class="tess-range-field"><span class="tess-range-field__label">Elbow bend</span><output class="tess-range-field__value">35°</output><input class="tess-range" type="range" min="0" max="150" value="35" oninput="this.previousElementSibling.textContent = this.value + '°'"></label>
+        <div class="tess-chips"><button class="tess-chip" aria-pressed="true">Standing</button><button class="tess-chip">Sitting</button><button class="tess-chip">Walking</button></div>
+      </section>
+      <section role="tabpanel" id="ws-light" hidden>
+        <label class="tess-range-field"><span class="tess-range-field__label">Key light</span><output class="tess-range-field__value">70%</output><input class="tess-range" type="range" value="70" oninput="this.previousElementSibling.textContent = this.value + '%'"></label>
+        <tess-segmented block value="soft"><button value="soft">Soft</button><button value="hard">Hard</button><button value="rim">Rim</button></tess-segmented>
+      </section>
+      <section role="tabpanel" id="ws-export" hidden>
+        <div class="tess-list"><label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Depth map</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label><label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">OpenPose</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label></div>
+        <button class="tess-btn tess-btn--block"><tess-icon name="download"></tess-icon>Export PNG</button>
+      </section>
+    </div>
+  </aside>
+</tess-workspace>
+<!--hide--><script>document.getElementById("demo-ws").addEventListener("tess-resize", (e) => { e.currentTarget.querySelector(".ws-size").textContent = `canvas ${Math.round(e.detail.width)} × ${Math.round(e.detail.height)}`; });
+customElements.whenDefined("tess-player").then(() => document.querySelector("#demo-ws tess-player").update({ time: 3.2, duration: 12 }));</script><!--/hide--></div></div><!--/demo-->
+```html
+<body class="tess-shell tess-shell--fixed">            <!-- one screen tall, only main scrolls -->
+  <header class="tess-appbar">…</header>
+  <main class="tess-shell__main">
+    <tess-workspace>
+      <div class="tess-workspace__main">
+        <canvas></canvas>
+        <div class="tess-toolbar tess-toolbar--float" role="toolbar">…</div>
+      </div>
+      <aside class="tess-workspace__panel">
+        <div class="tess-tabs" role="tablist"><button role="tab" aria-controls="p1" aria-selected="true">Pose</button>…</div>
+        <div class="tess-workspace__body"><section role="tabpanel" id="p1">…</section>…</div>
+      </aside>
+    </tess-workspace>
+  </main>
+</body>
+```
+```js
+ws.addEventListener("tess-resize", (e) => renderer.setSize(e.detail.width, e.detail.height));
+ws.tab = "p2";          // open a tab from code · ws.collapsed = true — collapse the panel (phones)
+```
+    </section>
+
+    <section id="sidebar">
+      <h2><a class="anchor" href="#sidebar">Sidebar app shell (admin, tools)</a></h2>
+      <p>Use <code>tess-shell</code> on <code>&lt;body&gt;</code>. Its grid only has <code>minmax(0, 1fr)</code> columns, so no single wide row (an app bar full of actions, a code block, a tab strip) can make the page wider than a phone. Add a <code>tess-shell__side</code> with a <code>tess-nav</code> to get a sidebar from 1000px wide. Below that width, keep the same items in a <code>tess-tabbar--auto</code> (which hides itself when the sidebar shows) or in a sheet menu. See the <a class="tess-link" href="/layouts">layouts gallery</a> for full pages that use it.</p>
+```html
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">…</div></header>
+  <nav class="tess-shell__side" aria-label="Main">
+    <div class="tess-nav">
+      <div class="tess-nav__label">Workspace</div>
+      <a class="tess-nav__item" aria-current="page" href="/"><tess-icon name="home"></tess-icon><span>Overview</span></a>
+      <a class="tess-nav__item" href="/inbox"><tess-icon name="mail"></tess-icon><span>Inbox</span><span class="tess-nav__count">12</span></a>
+    </div>
+  </nav>
+  <main class="tess-shell__main"><div class="tess-page">…</div></main>
+  <nav class="tess-tabbar tess-tabbar--auto">…</nav>   <!-- phones; hidden once the sidebar shows -->
+</body>
+```
+      <p><strong>Phone-safe rules</strong> (checked by <code>scripts/check.mjs</code> and by the 360px overflow test on every catalog page and layout):</p>
+      <ul class="plain">
+        <li>A grid column that holds content is <code>minmax(0, 1fr)</code>, never a bare <code>1fr</code>. A <code>1fr</code> column never shrinks below its widest child.</li>
+        <li>Flex children that hold text get <code>min-width: 0</code>. Action groups in an app bar must be allowed to shrink (no <code>flex: none</code> on the group itself).</li>
+        <li>Wide content (tables, code, chip rows, tab strips) scrolls <em>inside</em> its own box: <code>tess-table-wrap</code>, <code>tess-pre</code>, <code>tess-chips--scroll</code>, <code>tess-tabs</code>.</li>
+        <li><strong>Show/hide with the <code>hidden</code> attribute.</strong> Tessera's <code>[hidden] { display: none !important }</code> sits in a cascade layer, so it always wins, even over an app rule like <code>.panel { display: flex }</code>. That is deliberate: <code>hidden</code> means hidden. To show an element, remove the attribute (<code>el.hidden = false</code>). Don't write CSS such as <code>.x:not([hidden]) { display: … }</code> to bring it back. To keep an element in the layout but invisible, use <code>visibility: hidden</code> or <code>opacity: 0</code>, not <code>hidden</code>.</li>
+      </ul>
     </section>
 
     <section id="detail">

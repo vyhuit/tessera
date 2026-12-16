@@ -1,0 +1,48 @@
+<!-- Chat & assistant | A conversation list beside a thread, message bubbles and a composer pinned above the keyboard. Messaging, AI assistants, support chat. | app | soft -->
+<style>
+  .thread { display: grid; gap: 10px; align-content: end; min-height: 100%; padding: 16px; }
+  .bubble { max-width: min(78%, 520px); padding: 10px 14px; border-radius: 18px; background: var(--tess-color-surface); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); line-height: 1.45; overflow-wrap: anywhere; }
+  .bubble--me { justify-self: end; background: var(--tess-color-accent); color: var(--tess-color-accent-ink); box-shadow: none; border-bottom-right-radius: 6px; }
+  .bubble--them { border-bottom-left-radius: 6px; }
+  .bubble__meta { display: block; margin-top: 4px; font-size: var(--tess-text-xs); opacity: .7; }
+  .day { justify-self: center; }
+  .composer { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--tess-color-canvas) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--tess-color-line); }
+  .composer .tess-textarea { min-height: 44px; max-height: 160px; resize: none; padding-block: 10px; border-radius: 22px; }
+  .detail { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  .detail__scroll { overflow-y: auto; min-height: 0; }
+</style>
+<body class="tess-shell tess-shell--fixed">
+  <header class="tess-appbar"><div class="tess-appbar__in" style="max-width:none">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="chat"></tess-icon></span><span class="tess-appbar__title">Messages</span></div>
+    <span class="tess-spacer"></span><button class="tess-icon-btn tess-icon-btn--plain" aria-label="New chat"><tess-icon name="edit"></tess-icon></button>
+  </div></header>
+  <main class="tess-shell__main" style="overflow:hidden">
+    <div class="tess-split" id="split" data-view="detail">
+      <section class="tess-split__list" aria-label="Chats">
+        <div style="padding:12px 16px"><label class="tess-search"><input class="tess-input" type="search" placeholder="Search" aria-label="Search chats"></label></div>
+        <ul class="tess-list tess-list--plain tess-list--avatars">
+          <li><a class="tess-item" href="#" aria-current="true"><span class="tess-avatar" style="--tess-avatar-bg:#5f3dc4"><tess-icon name="bot" style="width:20px;height:20px"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Assistant</span><span class="tess-item__sub">Here is a 3-day plan for Hội An…</span></span><span class="tess-item__end tess-caption">09:41</span></a></li>
+          <li><a class="tess-item" href="#"><span class="tess-avatar" style="--tess-avatar-bg:#e8590c">SC</span><span class="tess-item__main"><span class="tess-item__title">Sarah Chen</span><span class="tess-item__sub">See you at 7!</span></span><span class="tess-item__end"><span class="tess-badge tess-badge--solid tess-badge--accent">2</span></span></a></li>
+          <li><a class="tess-item" href="#"><span class="tess-avatar" style="--tess-avatar-bg:#2f9e44">FM</span><span class="tess-item__main"><span class="tess-item__title">Family</span><span class="tess-item__sub">Mom: photo</span></span><span class="tess-item__end tess-caption">Mon</span></a></li>
+        </ul>
+      </section>
+      <section class="tess-split__detail" aria-label="Assistant">
+        <div class="detail">
+          <div class="detail__scroll"><div class="thread">
+            <button class="tess-btn tess-btn--ghost tess-btn--sm tess-split__back" style="justify-self:start" onclick="document.getElementById('split').dataset.view='list'"><tess-icon name="chevron-left"></tess-icon>Chats</button>
+            <span class="tess-badge tess-badge--neutral day">Today</span>
+            <div class="bubble bubble--me">Plan 3 days in Hội An for two, food first, not too much walking.<span class="bubble__meta">09:40</span></div>
+            <div class="bubble bubble--them"><b>Day 1 — Old Town at dusk</b><br>Cao lầu at a family stall, lantern boat at 18:30, then bánh mì Phượng. Everything is within 600 m.<span class="bubble__meta">09:41</span></div>
+            <div class="bubble bubble--them">Want me to book the cooking class for day 2?<div class="tess-chips" style="margin-top:8px"><button class="tess-chip">Yes, morning</button><button class="tess-chip">Show options</button></div></div>
+          </div></div>
+          <form class="composer" onsubmit="event.preventDefault()">
+            <button class="tess-icon-btn tess-icon-btn--plain" type="button" aria-label="Attach"><tess-icon name="paperclip"></tess-icon></button>
+            <textarea class="tess-textarea" rows="1" placeholder="Message" aria-label="Message"></textarea>
+            <button class="tess-icon-btn tess-icon-btn--plain" type="button" aria-label="Voice"><tess-icon name="mic"></tess-icon></button>
+            <button class="tess-icon-btn tess-icon-btn--accent" style="width:44px;height:44px" aria-label="Send"><tess-icon name="arrow-up"></tess-icon></button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>

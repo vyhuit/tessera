@@ -1,0 +1,62 @@
+<!-- Editor workspace | A canvas with a floating toolbar, a playback bar and one inspector panel with tabs. Phones get the panel under the canvas; tap the open tab to collapse it. Design tools, studios, maps. | app | modern -->
+<style>
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; background:
+    radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--tess-color-accent) 18%, var(--tess-color-surface-2)), var(--tess-color-surface-2) 62%); }
+  .stage__card { width: min(56%, 420px); aspect-ratio: 3 / 4; border-radius: var(--tess-radius-lg); background: var(--tess-color-surface); box-shadow: var(--tess-shadow-lg); display: grid; place-items: center; color: var(--tess-color-ink-3); }
+</style>
+<body class="tess-shell tess-shell--fixed">
+  <header class="tess-appbar"><div class="tess-appbar__in" style="max-width:none">
+    <button class="tess-icon-btn tess-icon-btn--plain" aria-label="Back"><tess-icon name="chevron-left"></tess-icon></button>
+    <div style="min-width:0"><div class="tess-appbar__title">Poster · Spring sale</div><div class="tess-appbar__sub">Saved 10 s ago</div></div>
+    <span class="tess-spacer"></span>
+    <button class="tess-btn tess-btn--secondary tess-btn--sm tess-hide-phone"><tess-icon name="share"></tess-icon>Share</button>
+    <button class="tess-btn tess-btn--sm"><tess-icon name="download"></tess-icon><span class="tess-hide-phone">Export</span></button>
+  </div></header>
+  <main class="tess-shell__main" style="overflow:hidden">
+    <tess-workspace>
+      <div class="tess-workspace__main">
+        <div class="stage"><div class="stage__card"><tess-icon name="image" style="width:48px;height:48px"></tess-icon></div></div>
+        <div class="tess-toolbar tess-toolbar--float" role="toolbar" aria-label="Tools">
+          <button class="tess-icon-btn" aria-label="Select" aria-pressed="true"><tess-icon name="move"></tess-icon></button>
+          <button class="tess-icon-btn" aria-label="Crop"><tess-icon name="crop"></tess-icon></button>
+          <button class="tess-icon-btn" aria-label="Rotate"><tess-icon name="rotate"></tess-icon></button>
+          <button class="tess-icon-btn" aria-label="Flip"><tess-icon name="flip-horizontal"></tess-icon></button>
+          <span class="tess-toolbar__sep"></span>
+          <button class="tess-icon-btn" aria-label="Undo"><tess-icon name="undo"></tess-icon></button>
+          <button class="tess-icon-btn" aria-label="Redo"><tess-icon name="redo"></tess-icon></button>
+          <span class="tess-toolbar__sep"></span>
+          <button class="tess-icon-btn" aria-label="Zoom out"><tess-icon name="zoom-out"></tess-icon></button>
+          <button class="tess-icon-btn" aria-label="Zoom in"><tess-icon name="zoom-in"></tess-icon></button>
+        </div>
+        <tess-player class="tess-player--stage tess-toolbar--bottom" style="width:min(440px, calc(100% - 24px))" id="pl"></tess-player>
+      </div>
+      <aside class="tess-workspace__panel" aria-label="Inspector">
+        <div class="tess-tabs" role="tablist" aria-label="Inspector">
+          <button role="tab" aria-controls="i-style" aria-selected="true">Style</button>
+          <button role="tab" aria-controls="i-text">Text</button>
+          <button role="tab" aria-controls="i-layers">Layers</button>
+        </div>
+        <div class="tess-workspace__body">
+          <section role="tabpanel" id="i-style">
+            <label class="tess-range-field"><span class="tess-range-field__label">Corner radius</span><output class="tess-range-field__value">16 px</output><input class="tess-range" type="range" max="48" value="16" oninput="this.previousElementSibling.textContent = this.value + ' px'"></label>
+            <label class="tess-range-field"><span class="tess-range-field__label">Shadow</span><output class="tess-range-field__value">60%</output><input class="tess-range" type="range" value="60" oninput="this.previousElementSibling.textContent = this.value + '%'"></label>
+            <tess-segmented block value="fill"><button value="fill">Fill</button><button value="fit">Fit</button><button value="crop">Crop</button></tess-segmented>
+            <div class="tess-list"><label class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Snap to grid</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label></div>
+          </section>
+          <section role="tabpanel" id="i-text" hidden>
+            <label class="tess-field"><span class="tess-field__label">Headline</span><input class="tess-input" value="Spring sale −30%"></label>
+            <label class="tess-field"><span class="tess-field__label">Font</span><select class="tess-select"><option>Be Vietnam Pro</option><option>Serif</option></select></label>
+          </section>
+          <section role="tabpanel" id="i-layers" hidden>
+            <ul class="tess-list">
+              <li class="tess-item"><tess-icon name="file"></tess-icon><span class="tess-item__main"><span class="tess-item__title">Headline</span></span><tess-icon name="eye"></tess-icon></li>
+              <li class="tess-item"><tess-icon name="image"></tess-icon><span class="tess-item__main"><span class="tess-item__title">Photo</span></span><tess-icon name="eye"></tess-icon></li>
+              <li class="tess-item"><tess-icon name="layers"></tess-icon><span class="tess-item__main"><span class="tess-item__title">Background</span></span><tess-icon name="eye-off"></tess-icon></li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </tess-workspace>
+  </main>
+  <script>customElements.whenDefined("tess-player").then(() => document.getElementById("pl").update({ time: 4.2, duration: 15 }));</script>
+</body>

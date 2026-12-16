@@ -1,0 +1,39 @@
+<!-- Checkout wizard | Steps across the top, one task per screen, an order summary that sits beside the form on desktop and folds below it on phones. Checkout, onboarding, booking, any multi-step form. | flow | modern -->
+<style>
+  .co { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 960px) { .co { grid-template-columns: minmax(0, 1fr) 340px; } .co__sum { position: sticky; top: calc(var(--tess-size-appbar) + 16px); } }
+  .pay { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+  .pay label { display: flex; gap: 10px; align-items: center; padding: 14px; border-radius: var(--tess-radius-md); box-shadow: inset 0 0 0 1px var(--tess-color-line-strong); background: var(--tess-color-surface); cursor: pointer; }
+  .pay label:has(:checked) { box-shadow: inset 0 0 0 2px var(--tess-color-accent); }
+  .two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="cart"></tess-icon></span><span class="tess-appbar__title">Checkout</span></div>
+    <span class="tess-spacer"></span><span class="tess-small tess-cluster"><tess-icon name="lock" style="width:16px;height:16px"></tess-icon>Secure</span></div></header>
+  <main class="tess-shell__main"><div class="tess-page tess-stack tess-stack--loose">
+    <ol class="tess-steps">
+      <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Cart</span></span></li>
+      <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Address</span></span></li>
+      <li class="tess-step" aria-current="step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Payment</span></span></li>
+      <li class="tess-step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Done</span></span></li>
+    </ol>
+    <div class="co">
+      <form class="tess-card" onsubmit="event.preventDefault(); Tessera.toast('Order placed', { tone: 'ok' })"><div class="tess-card__body tess-stack tess-stack--loose">
+        <h1 class="tess-h1">How would you like to pay?</h1>
+        <div class="pay" role="radiogroup" aria-label="Payment method">
+          <label><input class="tess-check" type="radio" name="pm" checked><tess-icon name="card"></tess-icon>Card</label>
+          <label><input class="tess-check" type="radio" name="pm"><tess-icon name="wallet"></tess-icon>Bank QR</label>
+          <label><input class="tess-check" type="radio" name="pm"><tess-icon name="package"></tess-icon>On delivery</label>
+        </div>
+        <label class="tess-field"><span class="tess-field__label">Card number</span><input class="tess-input" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234"></label>
+        <div class="two"><label class="tess-field"><span class="tess-field__label">Expiry</span><input class="tess-input" autocomplete="cc-exp" placeholder="MM / YY"></label><label class="tess-field"><span class="tess-field__label">CVC</span><input class="tess-input" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></label></div>
+        <label class="tess-item" style="padding:0"><input class="tess-check" type="checkbox" checked><span class="tess-item__main"><span class="tess-item__title">Billing address is the same as shipping</span></span></label>
+        <div class="tess-spread"><button class="tess-btn tess-btn--ghost" type="button"><tess-icon name="chevron-left"></tess-icon>Address</button><button class="tess-btn tess-btn--lg">Pay $259.50</button></div>
+      </div></form>
+      <aside class="tess-card co__sum"><div class="tess-card__head"><div class="tess-card__title">Order summary</div><span class="tess-badge tess-badge--neutral">2 items</span></div>
+        <ul class="tess-list tess-list--plain"><li class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Linen shirt · M</span><span class="tess-item__sub">Qty 1</span></span><span class="tess-item__end">$89.00</span></li><li class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Canvas tote</span><span class="tess-item__sub">Qty 2</span></span><span class="tess-item__end">$150.00</span></li></ul>
+        <div class="tess-card__foot tess-stack tess-stack--tight"><div class="tess-spread tess-small"><span>Shipping</span><span>$12.00</span></div><div class="tess-spread tess-small"><span>Tax</span><span>$8.50</span></div><div class="tess-spread"><b>Total</b><b class="tess-num">$259.50</b></div></div></aside>
+    </div>
+  </div></main>
+</body>

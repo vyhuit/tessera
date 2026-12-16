@@ -9,11 +9,12 @@
     <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card & stats</a><a href="#field">Field</a><a href="#switch">Switch & checkbox</a>
     <a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge & status</a><a href="#meter">Meter & charts</a><a href="#banner">Inline banner</a>
     <a href="#empty">Empty & loading</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code & keys</a>
+    <a href="#tabs">Tabs</a><a href="#range">Range</a><a href="#player">Player</a><a href="#table">Table</a><a href="#progress">Ring & steps</a>
     <a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
   </nav>
   <div class="doc-body">
     <nav class="toc-chips" aria-label="On this page">
-      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#tabs">Tabs</a><a href="#range">Range</a><a href="#player">Player</a><a href="#table">Table</a><a href="#progress">Steps</a><a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
     </nav>
 
     <section id="button">
@@ -257,6 +258,98 @@
 <div class="tess-secret">hb_live_4f9c2a7d1e8b6c3f0a5d9e2b7c4f1a8d</div>
 <pre class="tess-pre">--tess-color-accent: light-dark(#4d7c0f, #c8f169);</pre></div><!--/demo-->
       <p><code>tess-secret</code> selects the whole string with a single tap. Use it when showing an API key exactly once.</p>
+    </section>
+
+    <section id="tabs">
+      <h2><a class="anchor" href="#tabs">Tabs</a></h2>
+      <p>Use plain markup with <code>role="tablist"</code>, <code>role="tab"</code> and <code>aria-controls</code>. Tessera handles the rest: clicks, <kbd class="tess-kbd">←</kbd> <kbd class="tess-kbd">→</kbd> <kbd class="tess-kbd">Home</kbd> <kbd class="tess-kbd">End</kbd>, <code>aria-selected</code>, roving focus and hiding the other panels. Listen for <code>tess-tab</code>. Its <code>detail.reselect</code> tells you the open tab was tapped again. For 2–4 views of the <em>same</em> data, use <a class="tess-link" href="#segmented">segmented</a> instead.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><div class="tess-tabs" role="tablist" aria-label="Character">
+  <button role="tab" id="t-look" aria-controls="p-look" aria-selected="true">Look</button>
+  <button role="tab" id="t-voice" aria-controls="p-voice">Voice</button>
+  <button role="tab" id="t-story" aria-controls="p-story">Story</button>
+</div>
+<div class="tess-card"><div class="tess-card__body">
+  <section role="tabpanel" id="p-look" aria-labelledby="t-look">Hair, eyes, build and outfit.</section>
+  <section role="tabpanel" id="p-voice" aria-labelledby="t-voice" hidden>Pitch, pace and accent.</section>
+  <section role="tabpanel" id="p-story" aria-labelledby="t-story" hidden>Backstory and goals.</section>
+</div></div></div><!--/demo-->
+    </section>
+
+    <section id="range">
+      <h2><a class="anchor" href="#range">Range slider</a></h2>
+      <p>Use <code>class="tess-range"</code> on a native <code>&lt;input type="range"&gt;</code>. Its thumb is 24px, it has a 44px touch area and it keeps the native keyboard support. The filled part updates as you drag. If you change <code>.value</code> from code, call <code>Tessera.syncRange(el)</code>. Wrap the slider in <code>tess-range-field</code> to give it a label and a live value. Put an <code>&lt;input&gt;</code> in the value slot when users need to type exact numbers.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><label class="tess-range-field">
+  <span class="tess-range-field__label">Focal length</span>
+  <output class="tess-range-field__value" id="focal-v">50 mm</output>
+  <input class="tess-range" type="range" min="14" max="200" value="50" oninput="document.getElementById('focal-v').textContent = this.value + ' mm'">
+</label>
+<label class="tess-range-field">
+  <span class="tess-range-field__label">Elbow bend</span>
+  <span class="tess-range-field__value"><input type="number" min="0" max="150" value="35" aria-label="Elbow bend, degrees" oninput="const r = this.closest('label').querySelector('.tess-range'); r.value = this.value; Tessera.syncRange(r)"></span>
+  <input class="tess-range" type="range" min="0" max="150" value="35" oninput="this.closest('label').querySelector('input[type=number]').value = this.value">
+</label>
+<input class="tess-range tess-range--sm" type="range" value="70" aria-label="Volume">
+<input class="tess-range" type="range" value="30" disabled aria-label="Disabled"></div><!--/demo-->
+    </section>
+
+    <section id="player">
+      <h2><a class="anchor" href="#player">Media player</a></h2>
+      <p><code>&lt;tess-player&gt;</code> is a play/pause, seek and time bar for anything that plays. To control an <code>&lt;audio&gt;</code> or <code>&lt;video&gt;</code>, point <code>for</code> at its id. Any other clock (a scene engine, a game loop, Web Audio) can be bound with <code>player.media = { paused, play(), pause(), currentTime, duration }</code>. Or drive it yourself with <code>player.update({ time, duration, playing })</code> and listen for <code>tess-toggle</code> and <code>tess-seek</code>. Extra controls you put inside go at the end of the bar. Set <code>precision="1"</code> to show tenths of a second. The bar never overflows a phone screen, and it hides the total time when space runs out.</p>
+      <div class="demo" data-style="max-width:560px;width:100%;justify-self:center"><tess-player id="demo-player">
+  <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" type="button" aria-label="Mute" aria-pressed="false" onclick="const on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); this.firstElementChild.setAttribute('name', on ? 'volume-off' : 'volume')"><tess-icon name="volume"></tess-icon></button>
+</tess-player>
+<!--hide--><script>
+  // demo clock: a 95-second "scene" that plays in real time — any object with this shape works
+  (() => { const clock = { paused: true, t: 0, duration: 95, last: 0,
+      get currentTime() { if (!this.paused) { const n = performance.now(); this.t = Math.min(this.duration, this.t + (n - this.last) / 1000); this.last = n; if (this.t >= this.duration) this.paused = true; } return this.t; },
+      set currentTime(v) { this.t = v; this.last = performance.now(); },
+      play() { this.paused = false; this.last = performance.now(); }, pause() { this.currentTime; this.paused = true; } };
+    customElements.whenDefined("tess-player").then(() => { document.getElementById("demo-player").media = clock; }); })();
+</script><!--/hide--></div><!--/demo-->
+```js
+const p = document.querySelector("tess-player");
+p.media = document.querySelector("video");                       // or: <tess-player for="my-video">
+p.media = { get paused() { return !stage.playing; }, play() { stage.playing = true; }, pause() { stage.playing = false; },
+            get currentTime() { return stage.time; }, set currentTime(t) { stage.seekTo(t); }, get duration() { return stage.duration; } };
+p.addEventListener("tess-seek", (e) => console.log("user moved to", e.detail.time));
+```
+    </section>
+
+    <section id="table">
+      <h2><a class="anchor" href="#table">Data table</a></h2>
+      <p>Put <code>tess-table</code> inside <code>tess-table-wrap</code>. A wide table then scrolls inside its card and never widens the page. Header cells stick to the top. Numbers go in <code>td.tess-num</code> so they align right with tabular figures. To make a column sortable, put a <code>&lt;button&gt;</code> in the header and set <code>aria-sort</code>. Use <code>tess-table--hover</code> for clickable rows and <code>aria-selected</code> for the chosen one. On phones, a <a class="tess-link" href="#list">list</a> is usually better than more than 3 columns.</p>
+      <div class="demo"><div class="tess-table-wrap"><table class="tess-table tess-table--hover">
+  <thead><tr><th aria-sort="descending"><button type="button">App</button></th><th>Status</th><th class="tess-num">Requests</th><th class="tess-num">p95</th><th>Owner</th></tr></thead>
+  <tbody>
+    <tr><td><b>Mow</b></td><td><span class="tess-badge tess-badge--ok">Healthy</span></td><td class="tess-num">48,210</td><td class="tess-num">84 ms</td><td>Finance</td></tr>
+    <tr aria-selected="true"><td><b>GymBook</b></td><td><span class="tess-badge tess-badge--warn">Slow</span></td><td class="tess-num">12,904</td><td class="tess-num">640 ms</td><td>Health</td></tr>
+    <tr><td><b>Reel</b></td><td><span class="tess-badge tess-badge--bad">Down</span></td><td class="tess-num">0</td><td class="tess-num">–</td><td>Studio</td></tr>
+    <tr><td><b>Play</b></td><td><span class="tess-badge tess-badge--ok">Healthy</span></td><td class="tess-num">7,388</td><td class="tess-num">102 ms</td><td>Games</td></tr>
+  </tbody>
+</table></div></div><!--/demo-->
+    </section>
+
+    <section id="progress">
+      <h2><a class="anchor" href="#progress">Ring, dots & steps</a></h2>
+      <p><strong>Ring</strong>: shows progress towards a goal (budget, timer, upload), set with <code>--value</code> and a tone. <strong>Dots</strong>: show the position in a pager, carousel or onboarding. <strong>Steps</strong>: show a fixed sequence (wizard, order tracking). Mark finished steps <code>is-done</code> and the current one <code>aria-current="step"</code>. Use <code>tess-steps--vertical</code> for a timeline.</p>
+      <div class="demo"><div class="tess-cluster" style="gap:20px">
+  <div class="tess-ring" style="--value:42%" role="img" aria-label="42% of budget"><b>42%</b></div>
+  <div class="tess-ring tess-ring--warn" style="--value:86%" role="img" aria-label="86% of budget"><b>86%</b></div>
+  <div class="tess-ring tess-ring--ok tess-ring--lg" style="--value:100%" role="img" aria-label="Done"><tess-icon name="check" style="width:40px;height:40px;color:var(--tess-color-ok)"></tess-icon></div>
+  <div class="tess-dots" aria-label="Page 2 of 4"><button aria-label="Page 1"></button><button aria-current="true" aria-label="Page 2"></button><button aria-label="Page 3"></button><button aria-label="Page 4"></button></div>
+</div>
+<ol class="tess-steps">
+  <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Details</span></span></li>
+  <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Address</span></span></li>
+  <li class="tess-step" aria-current="step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Payment</span></span></li>
+  <li class="tess-step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Done</span></span></li>
+</ol>
+<ol class="tess-steps tess-steps--vertical" style="max-width:360px">
+  <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Booking confirmed</span><span class="tess-step__sub">Mon 09:12</span></span></li>
+  <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Caregiver on the way</span><span class="tess-step__sub">Mon 13:40 · 12 min away</span></span></li>
+  <li class="tess-step" aria-current="step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Visit in progress</span><span class="tess-step__sub">Started 14:02</span></span></li>
+  <li class="tess-step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Review</span></span></li>
+</ol></div><!--/demo-->
     </section>
 
     <section id="sheet">

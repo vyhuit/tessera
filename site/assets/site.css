@@ -233,3 +233,26 @@ details.demo__code[open] > summary tess-icon { rotate: 90deg; }
 .site-foot__links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: var(--tess-text-sm); color: var(--tess-color-ink-2); font-weight: 500; }
 .site-foot__links a:hover { color: var(--tess-color-accent); }
 .play tess-segmented { justify-self: start; }
+
+/* workspace demo frame (patterns) */
+.ws-frame { height: 560px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--tess-color-line); }
+.ws-canvas { background: radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--tess-color-accent) 16%, var(--tess-color-surface-2)), var(--tess-color-surface-2) 60%); }
+.ws-size { position: absolute; left: 12px; top: 64px; }
+
+/* ── Layouts gallery ── */
+.style-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.style-card { display: grid; gap: 8px; align-content: start; padding: 16px; border: 0; text-align: left; border-radius: var(--tess-radius-lg); background: var(--tess-color-canvas); color: var(--tess-color-ink); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); cursor: pointer; font: inherit; }
+.style-card[aria-pressed="true"] { box-shadow: 0 0 0 3px color-mix(in oklab, var(--tess-color-accent) 45%, transparent), inset 0 0 0 1px var(--tess-color-line); }
+.style-card__demo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+.style-card__name { font-weight: var(--tess-weight-semibold); }
+.lay-bar { position: sticky; top: var(--tess-size-appbar); z-index: 5; display: flex; align-items: center; gap: 12px; margin: 32px 0 16px; padding: 10px 0; background: color-mix(in oklab, var(--tess-color-canvas) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); min-width: 0; }
+.lay-bar > .tess-chips { min-width: 0; }
+.lays { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.lays.is-phone { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.lay { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.lay[hidden] { display: none; }
+.lay__frame { position: relative; aspect-ratio: 1280 / 800; border-radius: 14px; overflow: hidden; background: var(--tess-color-surface-2); box-shadow: var(--tess-shadow-md), inset 0 0 0 1px var(--tess-color-line); }
+.lays.is-phone .lay__frame { aspect-ratio: 390 / 780; border-radius: 26px; }
+.lay__frame iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; background: var(--tess-color-canvas); }
+.lays.is-phone .lay__frame iframe { width: 390px; height: 780px; }
+.lay__meta { display: grid; gap: 6px; }

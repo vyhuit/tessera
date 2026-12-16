@@ -1,0 +1,36 @@
+<!-- Social feed | One centred column of posts with a composer on top, reactions and a trending side column on wide screens. Communities, team updates, journals. | content | soft -->
+<style>
+  .feedgrid { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .feedgrid { grid-template-columns: minmax(0, 600px) 300px; justify-content: center; } }
+  .post__media { aspect-ratio: 16 / 10; border-radius: var(--tess-radius-md); background: linear-gradient(140deg, color-mix(in oklab, var(--tess-color-accent) 35%, var(--tess-color-surface-2)), var(--tess-color-surface-3)); }
+  .acts { display: flex; gap: 4px; } .acts .tess-btn { flex: 1; }
+</style>
+<body class="tess-shell tess-has-tabbar">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="heart"></tess-icon></span><span class="tess-appbar__title">Circle</span></div>
+    <span class="tess-spacer"></span><button class="tess-icon-btn tess-icon-btn--plain" aria-label="Notifications"><tess-icon name="bell"></tess-icon></button></div></header>
+  <main class="tess-shell__main"><div class="tess-page">
+    <div class="feedgrid">
+      <div class="tess-stack">
+        <div class="tess-card"><div class="tess-card__body tess-cluster" style="flex-wrap:nowrap"><span class="tess-avatar" style="--tess-avatar-bg:#1c7ed6">MT</span><input class="tess-input tess-input--filled" placeholder="Share something with the circle…" aria-label="New post"><button class="tess-icon-btn tess-icon-btn--plain" aria-label="Add photo"><tess-icon name="image"></tess-icon></button></div></div>
+        <article class="tess-card"><div class="tess-card__body tess-stack">
+          <div class="tess-cluster" style="flex-wrap:nowrap"><span class="tess-avatar" style="--tess-avatar-bg:#e8590c">SC</span><div style="min-width:0"><b>Sarah Chen</b><div class="tess-caption">2 h · Đà Lạt hikers</div></div><span class="tess-spacer"></span><button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" aria-label="More"><tess-icon name="more"></tess-icon></button></div>
+          <p>Sunrise at Langbiang was worth the 4 a.m. alarm. Trail is muddy after the rain — bring proper shoes!</p>
+          <div class="post__media" role="img" aria-label="Sunrise over mountains"></div>
+          <div class="tess-spread tess-small"><span>❤️ 48 · 💬 12</span><span>3 shares</span></div>
+          <div class="acts"><button class="tess-btn tess-btn--ghost tess-btn--sm"><tess-icon name="heart"></tess-icon>Like</button><button class="tess-btn tess-btn--ghost tess-btn--sm"><tess-icon name="chat"></tess-icon>Comment</button><button class="tess-btn tess-btn--ghost tess-btn--sm"><tess-icon name="share"></tess-icon>Share</button></div>
+        </div></article>
+        <article class="tess-card"><div class="tess-card__body tess-stack">
+          <div class="tess-cluster" style="flex-wrap:nowrap"><span class="tess-avatar" style="--tess-avatar-bg:#2f9e44">QL</span><div><b>Quang Lê</b><div class="tess-caption">Yesterday</div></div></div>
+          <p>Poll: weekend ride — Saturday or Sunday?</p>
+          <div class="tess-stack tess-stack--tight"><div class="tess-spread tess-small"><span>Saturday</span><b>64%</b></div><div class="tess-meter" style="--value:64%"></div><div class="tess-spread tess-small"><span>Sunday</span><b>36%</b></div><div class="tess-meter" style="--value:36%"></div></div>
+        </div></article>
+      </div>
+      <aside class="tess-stack tess-hide-phone">
+        <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Trending</h2></div>
+          <ul class="tess-list"><li class="tess-item"><span class="tess-item__main"><span class="tess-item__title">#langbiang</span><span class="tess-item__sub">128 posts</span></span></li><li class="tess-item"><span class="tess-item__main"><span class="tess-item__title">#coffeeroute</span><span class="tess-item__sub">64 posts</span></span></li></ul></section>
+      </aside>
+    </div>
+  </div></main>
+  <nav class="tess-tabbar tess-tabbar--auto"><a class="tess-tabbar__item" aria-current="page" href="#"><tess-icon name="home"></tess-icon>Home</a><a class="tess-tabbar__item" href="#"><tess-icon name="search"></tess-icon>Explore</a><a class="tess-tabbar__item" href="#"><tess-icon name="bell"></tess-icon>Activity</a><a class="tess-tabbar__item" href="#"><tess-icon name="user"></tess-icon>Me</a></nav>
+</body>

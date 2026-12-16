@@ -1,0 +1,43 @@
+<!-- Watch & listen | A video with the shared player bar, chapters, and an up-next list. Courses, podcasts, video libraries, music. | app | minimal -->
+<style>
+  .screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--tess-radius-lg); overflow: hidden; background: var(--tess-color-stage); color: var(--tess-color-stage-ink); display: grid; place-items: center; }
+  .screen__title { font-size: clamp(20px, 4vw, 36px); font-weight: var(--tess-weight-display); letter-spacing: -.02em; text-align: center; padding: 0 24px; }
+  .screen tess-player { position: absolute; left: 12px; right: 12px; bottom: 12px; }
+  .thumb { flex: none; width: 112px; aspect-ratio: 16 / 9; border-radius: var(--tess-radius-sm); background: linear-gradient(135deg, color-mix(in oklab, var(--tess-color-accent) 40%, var(--tess-color-surface-3)), var(--tess-color-surface-3)); }
+  @media (min-width: 1000px) { .watch { grid-template-columns: minmax(0, 1fr) 340px !important; } }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="film"></tess-icon></span><span class="tess-appbar__title">Learn</span></div>
+    <span class="tess-spacer"></span><button class="tess-icon-btn tess-icon-btn--plain" aria-label="Search"><tess-icon name="search"></tess-icon></button>
+  </div></header>
+  <main class="tess-shell__main"><div class="tess-page">
+    <div class="watch tess-grid" style="grid-template-columns:minmax(0,1fr);align-items:start">
+      <div class="tess-stack">
+        <div class="screen"><div class="screen__title">How cascade layers work</div>
+          <tess-player class="tess-player--stage" id="pl" precision="0">
+            <button class="tess-icon-btn tess-icon-btn--sm" aria-label="Mute"><tess-icon name="volume"></tess-icon></button>
+            <button class="tess-icon-btn tess-icon-btn--sm" aria-label="Full screen"><tess-icon name="maximize"></tess-icon></button>
+          </tess-player></div>
+        <div><h1 class="tess-h1">How cascade layers work</h1><p class="tess-small">CSS in depth · lesson 4 of 12 · 14 min</p></div>
+        <div class="tess-cluster"><button class="tess-btn tess-btn--secondary tess-btn--sm"><tess-icon name="bookmark"></tess-icon>Save</button><button class="tess-btn tess-btn--secondary tess-btn--sm"><tess-icon name="share"></tess-icon>Share</button><button class="tess-btn tess-btn--secondary tess-btn--sm"><tess-icon name="download"></tess-icon>Notes</button></div>
+        <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Chapters</h2></div>
+          <ol class="tess-steps tess-steps--vertical">
+            <li class="tess-step is-done"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Why specificity wars happen</span><span class="tess-step__sub">0:00</span></span></li>
+            <li class="tess-step" aria-current="step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">Declaring layer order</span><span class="tess-step__sub">3:12</span></span></li>
+            <li class="tess-step"><span class="tess-step__dot"></span><span class="tess-step__main"><span class="tess-step__title">!important flips the order</span><span class="tess-step__sub">8:40</span></span></li>
+          </ol></section>
+      </div>
+      <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Up next</h2></div>
+        <ul class="tess-list tess-list--plain">
+          <li><a class="tess-item" href="#"><span class="thumb"></span><span class="tess-item__main"><span class="tess-item__title">Container queries</span><span class="tess-item__sub">11 min</span></span></a></li>
+          <li><a class="tess-item" href="#"><span class="thumb"></span><span class="tess-item__main"><span class="tess-item__title">light-dark() and color-scheme</span><span class="tess-item__sub">9 min</span></span></a></li>
+          <li><a class="tess-item" href="#"><span class="thumb"></span><span class="tess-item__main"><span class="tess-item__title">:has() in real layouts</span><span class="tess-item__sub">16 min</span></span></a></li>
+        </ul></section>
+    </div>
+  </div></main>
+  <script>customElements.whenDefined("tess-player").then(() => { const c = { paused: true, t: 192, duration: 840, last: 0,
+    get currentTime() { if (!this.paused) { const n = performance.now(); this.t = Math.min(this.duration, this.t + (n - this.last) / 1000); this.last = n; } return this.t; },
+    set currentTime(v) { this.t = v; this.last = performance.now(); }, play() { this.paused = false; this.last = performance.now(); }, pause() { this.currentTime; this.paused = true; } };
+    document.getElementById("pl").media = c; });</script>
+</body>

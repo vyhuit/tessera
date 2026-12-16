@@ -1,0 +1,38 @@
+<!-- Pricing | Monthly/yearly switch, three plan cards with the middle one highlighted, a comparison table and an FAQ. | content | modern -->
+<style>
+  .plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
+  .plan { display: grid; gap: 16px; align-content: start; padding: 24px; }
+  .plan--hot { box-shadow: var(--tess-shadow-lg), inset 0 0 0 2px var(--tess-color-accent); }
+  .price { font-size: var(--tess-text-4xl); font-weight: var(--tess-weight-display); letter-spacing: -.03em; font-family: var(--tess-font-display); }
+  .feat { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: var(--tess-text-sm); }
+  .feat li { display: flex; gap: 8px; align-items: flex-start; } .feat tess-icon { width: 18px; height: 18px; color: var(--tess-color-ok); flex: none; margin-top: 1px; }
+  details.q { padding: 14px 16px; } details.q summary { cursor: pointer; font-weight: var(--tess-weight-semibold); }
+  details.q p { margin-top: 8px; color: var(--tess-color-ink-2); }
+</style>
+<body class="tess-shell">
+  <header class="tess-appbar"><div class="tess-appbar__in">
+    <div class="tess-brand"><span class="tess-brand__mark"><tess-icon name="sparkle"></tess-icon></span><span class="tess-appbar__title">Lumen</span></div>
+    <span class="tess-spacer"></span><a class="tess-btn tess-btn--sm" href="#">Start free</a></div></header>
+  <main class="tess-shell__main"><div class="tess-page tess-stack tess-stack--loose">
+    <div class="tess-stack" style="justify-items:center;text-align:center;padding-top:24px">
+      <h1 class="tess-display" style="font-size:clamp(34px,6vw,56px)">Simple plans. Cancel anytime.</h1>
+      <p class="tess-lead">Every plan includes unlimited accounts and bank-grade encryption.</p>
+      <tess-segmented value="year" id="period"><button value="month">Monthly</button><button value="year">Yearly · save 20%</button></tess-segmented>
+    </div>
+    <div class="plans">
+      <article class="tess-card plan"><div><b>Personal</b><p class="tess-small">For one person getting started.</p></div><div><span class="price">$0</span> <span class="tess-small">forever</span></div><button class="tess-btn tess-btn--secondary tess-btn--block">Start free</button>
+        <ul class="feat"><li><tess-icon name="check"></tess-icon>3 linked accounts</li><li><tess-icon name="check"></tess-icon>Weekly summary</li><li><tess-icon name="check"></tess-icon>Mobile app</li></ul></article>
+      <article class="tess-card plan plan--hot"><div class="tess-spread"><b>Household</b><span class="tess-badge tess-badge--solid tess-badge--accent">Most popular</span></div><p class="tess-small">Share a budget with up to 5 people.</p><div><span class="price" data-m="$9" data-y="$7">$7</span> <span class="tess-small">/ month</span></div><button class="tess-btn tess-btn--block">Try free for 30 days</button>
+        <ul class="feat"><li><tess-icon name="check"></tess-icon>Unlimited accounts</li><li><tess-icon name="check"></tess-icon>Shared spaces & roles</li><li><tess-icon name="check"></tess-icon>Bill reminders</li><li><tess-icon name="check"></tess-icon>Export to CSV & PDF</li></ul></article>
+      <article class="tess-card plan"><div><b>Business</b><p class="tess-small">Small teams with receipts and approvals.</p></div><div><span class="price" data-m="$29" data-y="$23">$23</span> <span class="tess-small">/ month</span></div><button class="tess-btn tess-btn--secondary tess-btn--block">Talk to us</button>
+        <ul class="feat"><li><tess-icon name="check"></tess-icon>Everything in Household</li><li><tess-icon name="check"></tess-icon>Receipt capture</li><li><tess-icon name="check"></tess-icon>Approval flows</li><li><tess-icon name="check"></tess-icon>Priority support</li></ul></article>
+    </div>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Compare plans</h2></div>
+      <div class="tess-table-wrap"><table class="tess-table">
+        <thead><tr><th>Feature</th><th>Personal</th><th>Household</th><th>Business</th></tr></thead>
+        <tbody><tr><td>Linked accounts</td><td>3</td><td>Unlimited</td><td>Unlimited</td></tr><tr><td>People</td><td>1</td><td>5</td><td>20</td></tr><tr><td>History</td><td>12 months</td><td>Unlimited</td><td>Unlimited</td></tr><tr><td>Support</td><td>Email</td><td>Email</td><td>Priority chat</td></tr></tbody></table></div></section>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Questions</h2></div>
+      <div class="tess-list"><details class="q"><summary>Can I switch plans later?</summary><p>Yes. Changes apply right away and we prorate the difference.</p></details><details class="q"><summary>Do you store my bank password?</summary><p>Never. We connect through read-only tokens issued by your bank.</p></details></div></section>
+  </div></main>
+  <script>document.getElementById("period").addEventListener("change", (e) => { for (const p of document.querySelectorAll(".price[data-m]")) p.textContent = e.detail.value === "year" ? p.dataset.y : p.dataset.m; });</script>
+</body>

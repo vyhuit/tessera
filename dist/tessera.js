@@ -1,15 +1,16 @@
-/*! Tessera 1.4.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.5.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
+const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
 // ── Shared helpers + UI strings ──
 // Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
 // Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
-  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh" },
-  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image" },
+  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua" },
+  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek" },
 };
 const t = (k) => {
   const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";
@@ -205,6 +206,46 @@ const ICONS = {
   heart: '<path d="M12 20s-8-4.7-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.3 12 20 12 20z"/>',
   kanban: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 8v8M12 8v4M16 8v6"/>',
   cloud: '<path d="M7.2 18.5h10.3a4 4 0 0 0 .7-7.9 6 6 0 0 0-11.5-1A4.5 4.5 0 0 0 7.2 18.5z"/>',
+  // media
+  play: 'fill:<path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/>',
+  pause: 'fill:<rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/>',
+  "skip-back": '<path d="M18 6v12l-8.5-6zM6 6v12"/>',
+  "skip-forward": '<path d="M6 6v12l8.5-6zM18 6v12"/>',
+  video: '<rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
+  film: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 3.5v17M16 3.5v17M3.5 8H8M3.5 12H8M3.5 16H8M16 8h4.5M16 12h4.5M16 16h4.5"/>',
+  volume: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  "volume-off": '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  camera: '<path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13" r="3.4"/>',
+  // editing
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  move: '<path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
+  rotate: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  "flip-horizontal": '<path d="M12 3v18"/><path d="M9 7L3.5 17H9zM15 7l5.5 10H15z"/>',
+  crop: '<path d="M6 2.5V18h15.5M2.5 6H18v15.5"/>',
+  "zoom-in": '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.2 11h5.6M11 8.2v5.6"/>',
+  "zoom-out": '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.2 11h5.6"/>',
+  maximize: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  minimize: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>',
+  // navigation & lists
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  filter: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+  sort: '<path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/>',
+  "eye-off": '<path d="M3 3l18 18M10.6 5.2A9.9 9.9 0 0 1 12 5c5.2 0 8.6 4.6 9.5 7-.4 1-1.2 2.4-2.4 3.7M6.6 6.6C4.4 8 3 10.2 2.5 12c.9 2.4 4.3 7 9.5 7 1.8 0 3.3-.5 4.6-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  send: '<path d="M4 12L20 4l-6.5 16-2.5-6.5z"/><path d="M11 13.5L20 4"/>',
+  paperclip: '<path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.1-8.1a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>',
+  "map-pin": '<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  tag: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+  folder: '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+  file: '<path d="M6 3.5h8l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M14 3.5V8h4.5"/>',
+  bookmark: '<path d="M6.5 4.5A1 1 0 0 1 7.5 3.5h9a1 1 0 0 1 1 1V20l-5.5-4-5.5 4z"/>',
+  share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/>',
+  flag: '<path d="M5 21V4M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/>',
+  cart: '<path d="M3 4h2.5l2.2 11h10.6l2-8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  pin: '<path d="M9 3.5h6M10 3.5v6l-3 4h10l-3-4v-6M12 13.5V21"/>',
   tessera: 'fill:<rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2.2" opacity=".55"/><rect x="13.6" y="13.6" width="6.8" height="6.8" rx="1.8" transform="rotate(12 17 17)"/>',
 };
 
@@ -892,12 +933,263 @@ const theme = {
   isDark() { const m = this.get(); return m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); },
 };
 
+// Style preset: Tessera.style.set("classic" | "bold" | "soft" | "minimal" | "modern") → <html data-tess-style>.
+// "modern" is the base look (no attribute). Scope a preset to part of a page with data-tess-style on any element.
+const styleApi = {
+  key: "tess-style",
+  list: STYLES,
+  get() { return document.documentElement.dataset.tessStyle || "modern"; },
+  set(name, { persist = false } = {}) {
+    const root = document.documentElement;
+    if (name && name !== "modern" && STYLES.includes(name)) root.dataset.tessStyle = name; else delete root.dataset.tessStyle;
+    if (persist) { try { name === "modern" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, name); } catch { /* ignore */ } }
+    root.dispatchEvent(new CustomEvent("tess-style", { bubbles: true, detail: { style: this.get() } }));
+  },
+  restore() { try { const s = localStorage.getItem(this.key); if (s) this.set(s); } catch { /* ignore */ } },
+};
+
+// ─── tabs.js ───
+// ── Tabs behaviour + range fill: plain markup, no element to register ──
+// <div class="tess-tabs" role="tablist" aria-label="…">
+//   <button role="tab" aria-controls="p-body" aria-selected="true">Body</button>
+//   <button role="tab" aria-controls="p-light">Light</button>
+// </div>
+// <section role="tabpanel" id="p-body">…</section><section role="tabpanel" id="p-light" hidden>…</section>
+// Click / ← → Home End select a tab: aria-selected + roving tabindex, its panel shown, the others get [hidden].
+// Fires a bubbling "tess-tab" event on the tablist: detail { tab, id, panel, reselect } (reselect = it was already open).
+// Select from code: Tessera.selectTab(tabElement).
+function selectTab(tab, { focus = false, reselect = false } = {}) {
+  const list = tab?.closest('[role="tablist"]');
+  if (!list) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')].filter((t) => t.closest('[role="tablist"]') === list);
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+    const p = t.getAttribute("aria-controls") && document.getElementById(t.getAttribute("aria-controls"));
+    if (p) p.hidden = !on;
+  }
+  if (focus) tab.focus();
+  const panel = document.getElementById(tab.getAttribute("aria-controls") || "") || null;
+  list.dispatchEvent(new CustomEvent("tess-tab", { bubbles: true, detail: { tab, id: tab.getAttribute("aria-controls") || tab.dataset.value || "", panel, reselect } }));
+}
+function initTablist(list) {
+  if (list._tessTabs) return;
+  list._tessTabs = true;
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const on = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
+  for (const t of tabs) {
+    if (t.tagName === "BUTTON" && !t.getAttribute("type")) t.type = "button";
+    t.setAttribute("aria-selected", String(t === on));
+    t.tabIndex = t === on ? 0 : -1;
+    const p = t.getAttribute("aria-controls") && document.getElementById(t.getAttribute("aria-controls"));
+    if (p) { p.hidden = t !== on; if (!p.hasAttribute("tabindex")) p.tabIndex = 0; if (!p.getAttribute("aria-labelledby") && t.id) p.setAttribute("aria-labelledby", t.id); }
+  }
+}
+const initAllTabs = (root = document) => root.querySelectorAll?.('[role="tablist"]').forEach(initTablist);
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
+  if (!tab || tab.disabled || tab.getAttribute("aria-disabled") === "true") return;
+  initTablist(tab.closest('[role="tablist"]'));
+  selectTab(tab, { reselect: tab.getAttribute("aria-selected") === "true" });
+});
+document.addEventListener("keydown", (e) => {
+  const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
+  if (!tab || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+  const list = tab.closest('[role="tablist"]');
+  const vertical = list.getAttribute("aria-orientation") === "vertical";
+  if (!vertical && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')].filter((t) => !t.disabled);
+  const i = tabs.indexOf(tab);
+  const next = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs.at(-1)
+    : tabs[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length];
+  e.preventDefault();
+  initTablist(list);
+  selectTab(next, { focus: true });
+});
+
+// Range fill: the coloured part of .tess-range (WebKit has no ::range-progress)
+function syncRange(el) {
+  const min = Number(el.min || 0), max = Number(el.max || 100), v = Number(el.value);
+  const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
+  el.style.setProperty("--tess-range-fill", `${Math.max(0, Math.min(100, p))}%`);
+}
+document.addEventListener("input", (e) => { if (e.target.classList?.contains("tess-range")) syncRange(e.target); });
+const initAllRanges = (root = document) => root.querySelectorAll?.(".tess-range").forEach(syncRange);
+const onReady = (f) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", f, { once: true }) : f());
+onReady(() => { initAllTabs(); initAllRanges(); });
+
+// ─── workspace.js ───
+// ── <tess-workspace>: work surface + one inspector panel (markup and layout in app.css) ──
+// Attributes: side="left" (panel on the left ≥ 900px) · collapsed (phone: only the tab row shows).
+// Phones (< 900px): tapping the tab that is already open collapses the panel; tapping any tab opens it again.
+// Fires "tess-resize" (detail { width, height }) whenever .tess-workspace__main changes size — canvases re-measure
+// there instead of listening to window resize (the panel opening/collapsing changes the main area too).
+// .collapsed (read/write) · .tab (id of the open panel, read/write) · .narrow (true below 900px)
+class TessWorkspace extends HTMLElement {
+  static WIDE = "(min-width: 900px)";
+  connectedCallback() {
+    if (this._ready) return;
+    this._ready = true;
+    this.addEventListener("tess-tab", (e) => {
+      if (!e.target.closest(".tess-workspace__panel") || e.target.closest("tess-workspace") !== this) return;
+      if (this.narrow) this.collapsed = e.detail.reselect ? !this.collapsed : false;
+    });
+    const main = this.querySelector(":scope > .tess-workspace__main");
+    if (main && "ResizeObserver" in window) {
+      let last = "";
+      this._ro = new ResizeObserver(([en]) => {
+        const { width, height } = en.contentRect;
+        const k = `${Math.round(width)}x${Math.round(height)}`;
+        if (k === last) return;
+        last = k;
+        this.dispatchEvent(new CustomEvent("tess-resize", { bubbles: true, detail: { width, height } }));
+      });
+      this._ro.observe(main);
+    }
+    onReady(() => initAllTabs(this));
+  }
+  disconnectedCallback() { this._ro?.disconnect(); this._ready = false; }
+  get narrow() { return !matchMedia(TessWorkspace.WIDE).matches; }
+  get collapsed() { return this.hasAttribute("collapsed"); }
+  set collapsed(v) {
+    if (v === this.collapsed) return;
+    this.toggleAttribute("collapsed", !!v);
+    for (const t of this.querySelectorAll('.tess-workspace__panel [role="tab"][aria-selected="true"]')) t.setAttribute("aria-expanded", String(!v));
+    this.dispatchEvent(new CustomEvent("tess-collapse", { bubbles: true, detail: { collapsed: !!v } }));
+  }
+  get tab() { return this.querySelector('.tess-workspace__panel [role="tab"][aria-selected="true"]')?.getAttribute("aria-controls") || ""; }
+  set tab(id) {
+    const t = this.querySelector(`.tess-workspace__panel [role="tab"][aria-controls="${CSS.escape(id)}"]`);
+    if (t) { initTablist(t.closest('[role="tablist"]')); selectTab(t); this.collapsed = false; }
+  }
+}
+
+// ─── player.js ───
+// ── <tess-player>: play/pause + seek + time for any media ──
+// <video id="v" src="…"></video>
+// <tess-player for="v"></tess-player>                          ← bind an <audio>/<video> by id
+// player.media = controller                                     ← or anything with the same shape:
+//   { paused, play(), pause(), currentTime (get/set), duration }   (a scene engine, a Web Audio clock, a game loop…)
+// player.update({ time, duration, playing })                    ← or drive it by hand (no media) and listen to events
+// Events (bubbling): "tess-toggle" detail { playing } · "tess-seek" detail { time } — fired for user actions in every mode.
+// Attributes: precision="1" (decimals of seconds shown, default 0) · disabled.
+// Anything you put inside <tess-player> (a volume button, a speed select…) is kept and shown at the end of the bar.
+// Keys while focus is in the bar: Space/K play-pause, J/L −/+ 5 s; the slider has the usual arrow keys.
+class TessPlayer extends HTMLElement {
+  connectedCallback() {
+    if (!this._ready) {
+      this._ready = true;
+      const extra = [...this.childNodes];
+      this.innerHTML = `<div class="tess-player">
+        <button class="tess-icon-btn tess-player__play" type="button"><tess-icon name="play"></tess-icon></button>
+        <span class="tess-player__time tess-player__cur">0:00</span>
+        <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0">
+        <span class="tess-player__time tess-player__dur">0:00</span>
+        <span class="tess-player__extra"></span></div>`;
+      const $ = (s) => this.querySelector(s);
+      this._b = $(".tess-player__play"); this._r = $(".tess-player__seek"); this._c = $(".tess-player__cur"); this._d = $(".tess-player__dur");
+      const ex = $(".tess-player__extra");
+      ex.append(...extra);
+      ex.hidden = !ex.childNodes.length || ![...ex.childNodes].some((n) => n.nodeType === 1 || n.textContent.trim());
+      this._r.setAttribute("aria-label", t("seek"));
+      this._state = { time: 0, duration: 0, playing: false };
+      this._b.addEventListener("click", () => this.toggle());
+      this._r.addEventListener("pointerdown", () => { this._scrub = true; this._resume = this.playing; if (this.playing) this.#pause(); });
+      const endScrub = () => { if (!this._scrub) return; this._scrub = false; if (this._resume) this.#play(); };
+      this._r.addEventListener("pointerup", endScrub);
+      this._r.addEventListener("pointercancel", endScrub);
+      this._r.addEventListener("change", endScrub);
+      this._r.addEventListener("input", () => this.seek(Number(this._r.value), { user: true }));
+      this.addEventListener("keydown", (e) => {
+        if (e.target === this._r && !["k", "K", " "].includes(e.key)) return;
+        if (e.key === " " || e.key === "k" || e.key === "K") { if (e.target.closest("button") && e.target !== this._b && e.key === " ") return; e.preventDefault(); this.toggle(); }
+        else if (e.key === "j" || e.key === "J") this.seek(this.time - 5, { user: true });
+        else if (e.key === "l" || e.key === "L") this.seek(this.time + 5, { user: true });
+      });
+    }
+    const id = this.getAttribute("for");
+    if (id && !this._media) { const m = document.getElementById(id); if (m) this.media = m; else onReady(() => { const m2 = document.getElementById(id); if (m2 && !this._media) this.media = m2; }); }
+    this.#render();
+    this.#loop();
+  }
+  disconnectedCallback() { cancelAnimationFrame(this._raf); this._raf = 0; }
+  static get observedAttributes() { return ["disabled", "precision"]; }
+  attributeChangedCallback() { if (this._ready) this.#render(true); }
+
+  get media() { return this._media || null; }
+  set media(m) { this._media = m || null; this.#render(true); if (this.isConnected) this.#loop(); }
+  get playing() { return this._media ? !this._media.paused : this._state.playing; }
+  get time() { return this._media ? Number(this._media.currentTime) || 0 : this._state.time; }
+  get duration() { const d = this._media ? Number(this._media.duration) : this._state.duration; return Number.isFinite(d) && d > 0 ? d : 0; }
+
+  // Manual mode: the app owns the clock and tells the bar what to show
+  update({ time, duration, playing } = {}) {
+    if (time != null) this._state.time = Number(time) || 0;
+    if (duration != null) this._state.duration = Number(duration) || 0;
+    if (playing != null) this._state.playing = !!playing;
+    this.#render();
+  }
+  toggle() { this.playing ? this.#pause(true) : this.#play(true); }
+  seek(time, { user = false } = {}) {
+    const d = this.duration;
+    const v = Math.max(0, d ? Math.min(d, time) : time);
+    if (this._media) { try { this._media.currentTime = v; } catch { /* not seekable yet */ } }
+    else this._state.time = v;
+    if (user) this.dispatchEvent(new CustomEvent("tess-seek", { bubbles: true, detail: { time: v } }));
+    this.#render(true);
+  }
+  #play(user) {
+    if (this._media) { const r = this._media.play?.(); r?.catch?.(() => {}); } else this._state.playing = true;
+    if (user) this.dispatchEvent(new CustomEvent("tess-toggle", { bubbles: true, detail: { playing: true } }));
+    this.#render(true);
+  }
+  #pause(user) {
+    if (this._media) this._media.pause?.(); else this._state.playing = false;
+    if (user) this.dispatchEvent(new CustomEvent("tess-toggle", { bubbles: true, detail: { playing: false } }));
+    this.#render(true);
+  }
+  #fmt(s) {
+    const p = Math.max(0, Math.min(3, Number(this.getAttribute("precision")) || 0));
+    s = Math.max(0, s || 0);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const ss = p ? sec.toFixed(p).padStart(3 + p, "0") : String(Math.floor(sec)).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+  }
+  #render(force) {
+    if (!this._b) return;
+    const d = this.duration, tm = this.time, on = this.playing;
+    const dis = this.hasAttribute("disabled") || !d;   // nothing to play until a duration is known
+    const key = `${on}|${this.#fmt(tm)}|${this.#fmt(d)}|${dis}|${this._scrub ? "" : tm.toFixed(2)}`;
+    if (!force && key === this._key) return;
+    this._key = key;
+    this._b.disabled = this._r.disabled = dis;
+    this._b.setAttribute("aria-label", on ? t("pause") : t("play"));
+    const ic = this._b.firstElementChild;
+    if (ic.getAttribute("name") !== (on ? "pause" : "play")) ic.setAttribute("name", on ? "pause" : "play");
+    if (this._r.max !== String(d)) this._r.max = String(d);
+    if (!this._scrub && document.activeElement !== this._r) this._r.value = String(tm);
+    syncRange(this._r);
+    this._c.textContent = this.#fmt(tm);
+    this._d.textContent = this.#fmt(d);
+    this._r.setAttribute("aria-valuetext", `${this.#fmt(tm)} / ${this.#fmt(d)}`);
+  }
+  // One cheap frame loop while a media/controller is bound: works for <video> and for clocks that fire no events.
+  #loop() {
+    if (this._raf || !this._media) return;
+    const tick = () => { this._raf = 0; if (!this.isConnected || !this._media) return; this.#render(); this._raf = requestAnimationFrame(tick); };
+    this._raf = requestAnimationFrame(tick);
+  }
+}
+
 // ─── index.js ───
 // ── Register elements + public API on window.Tessera ──
 const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
 define("tess-icon", TessIcon);
 define("tess-sheet", TessSheet);
 define("tess-segmented", TessSegmented);
+define("tess-workspace", TessWorkspace);
+define("tess-player", TessPlayer);
 
 const Tessera = Object.freeze({
   version: VERSION,
@@ -906,6 +1198,8 @@ const Tessera = Object.freeze({
   viewer, Viewer,
   dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
   toast, copy, theme,
+  selectTab, initTabs: initAllTabs, syncRange,
+  styles: STYLES, style: styleApi,
   esc, avatar, initials, avatarColor,
   strings: STRINGS,
 });

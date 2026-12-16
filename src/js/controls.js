@@ -77,3 +77,18 @@ const theme = {
   restore() { try { const m = localStorage.getItem(this.key); if (m) this.set(m, { persist: false }); } catch { /* ignore */ } },
   isDark() { const m = this.get(); return m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); },
 };
+
+// Style preset: Tessera.style.set("classic" | "bold" | "soft" | "minimal" | "modern") → <html data-tess-style>.
+// "modern" is the base look (no attribute). Scope a preset to part of a page with data-tess-style on any element.
+const styleApi = {
+  key: "tess-style",
+  list: STYLES,
+  get() { return document.documentElement.dataset.tessStyle || "modern"; },
+  set(name, { persist = false } = {}) {
+    const root = document.documentElement;
+    if (name && name !== "modern" && STYLES.includes(name)) root.dataset.tessStyle = name; else delete root.dataset.tessStyle;
+    if (persist) { try { name === "modern" ? localStorage.removeItem(this.key) : localStorage.setItem(this.key, name); } catch { /* ignore */ } }
+    root.dispatchEvent(new CustomEvent("tess-style", { bubbles: true, detail: { style: this.get() } }));
+  },
+  restore() { try { const s = localStorage.getItem(this.key); if (s) this.set(s); } catch { /* ignore */ } },
+};

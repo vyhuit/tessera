@@ -2,6 +2,31 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.5.0 — 2026-12-16
+
+App structure, media and progress components, five style presets, a layouts gallery, and a machine-readable catalog for AI agents. Every addition is phone-safe by construction, and a new 360px test checks every catalog page and every layout in every style.
+
+- **Phone-safe app shell** (`tess-shell` on `<body>`): a grid whose columns are all `minmax(0, 1fr)`, so one wide row (app bar actions, a code block, a tab strip) can no longer make the page wider than the phone. `tess-shell--fixed` makes the shell one screen tall with only the main area scrolling (editors, chat). Add `tess-shell__side` with a `tess-nav` to get a **sidebar** from 1000px; a `tess-tabbar--auto` stays visible until the sidebar shows.
+- **Vertical nav** (`tess-nav`, `__item`, `__label`, `__count`).
+- **Workspace** (`<tess-workspace>`): a work surface plus one inspector panel with tabs. The panel sits on the right from 900px (`side="left"` moves it) and docks under the canvas on phones, where tapping the open tab again collapses it. It fires `tess-resize` when the main area changes size, so canvases can re-measure. Also `.collapsed` and `.tab` from code. Documented in Patterns with the three-layer rule.
+- **Toolbar** (`tess-toolbar`, `--float`, `--bottom`, `--plain`, `__sep`): a row of tools that scrolls sideways instead of overflowing.
+- **Split view** (`tess-split`, `__list`, `__detail`, `__back`): list and detail side by side from 900px, one pane at a time on phones (`data-view="list|detail"`).
+- **Tabs behaviour** for plain `role="tablist"` markup: click, arrow keys, Home/End, roving focus, panels toggled with `hidden`. Fires `tess-tab` with `detail.reselect`. API: `Tessera.selectTab()`, `Tessera.initTabs()`. `.tess-tabs > [role="tab"]` is styled like `.tess-tabs__item`.
+- **Range slider** (`tess-range`, `--sm`) with a filled track, a 24px thumb and a 44px touch area. `tess-range-field` adds a label and a live value or number input. Call `Tessera.syncRange(el)` after setting `.value` from code.
+- **Media player** (`<tess-player>`): play/pause, seek and time. It binds an `<audio>`/`<video>` (`for="id"`), or any controller shaped like `{ paused, play(), pause(), currentTime, duration }`, or runs in manual mode (`update({ time, duration, playing })`). Events `tess-toggle` and `tess-seek`; keys Space/K/J/L; `precision` attribute; extra controls slot. `tess-player--stage` is the dark variant for use over media.
+- **Data table** (`tess-table` in `tess-table-wrap`): scrolls inside its card, sticky header, numeric columns (`td.tess-num`), sortable headers (`aria-sort`), hover and selected rows, `--compact`.
+- **Progress ring** (`tess-ring`, tones, `--sm`/`--lg`), **progress dots** (`tess-dots`), **steps** (`tess-steps`, `tess-step`, `is-done`, `aria-current="step"`, `is-bad`, `--vertical` timeline).
+- **Icon buttons**: `tess-icon-btn--accent` (primary icon action: send, record, add), `--lg`, and a disabled state.
+- **Responsive visibility**: `tess-hide-phone` and `tess-only-phone`, at the same 760px breakpoint as the tab bar.
+- **`tess-page-head` wraps** on narrow screens instead of overflowing.
+- **36 new icons**: play, pause, skip-back, skip-forward, video, film, volume, volume-off, camera, undo, redo, move, rotate, flip-horizontal, crop, zoom-in, zoom-out, maximize, minimize, sidebar, menu, filter, sort, eye-off, bell, mail, send, paperclip, map-pin, tag, folder, file, bookmark, share, flag, cart, pin.
+- **Style presets** (`data-tess-style` on `<html>` or any element): **classic** (paper, serif headings, hairlines), **bold** (neo-brutalist: ink outlines, hard shadows), **soft** (rounded pastel, diffuse shadows) and **minimal** (monochrome, flat). **Modern** is the base look. They are defined as token overrides in `src/tokens/styles.json` (shipped as `/v1/styles.json`), and every one passes the same WCAG AA contrast checks as the base. API: `Tessera.style.set(name)`, `.get()`, `.list`.
+- **New tokens**: `font.display` and `weight.display` (headings now use them, so styles can switch to a serif), `size.panel`, `size.panel-phone` and `size.sidenav`.
+- **Layouts gallery** (`/layouts`): 14 complete, live pages built only from Tessera. They are an admin dashboard, an inbox (list + detail), an editor workspace, settings, chat, kanban, watch & listen, a landing page, pricing, an article, a gallery, a feed, sign-in and checkout. Each one previews in any style, at desktop or phone size, and can be opened or copied.
+- **For AI agents**: `/manifest.json` lists every component and pattern with its summary and exact example HTML, plus the layouts (full HTML), styles, icons and house rules. `/llms.txt` is the short version.
+- **Docs**: the Patterns page explains the `hidden` attribute rule (Tessera's `[hidden]` always wins; remove the attribute to show an element) and the phone-safe rules.
+- **Checks**: `scripts/check.mjs` now rejects a bare `fr` grid column in component CSS and checks contrast for every style preset. New Playwright tests cover 360px overflow (every page × every style), tabs, the workspace on desktop and phone, the player, style presets and the manifest.
+
 ## 1.4.0 — 2026-12-16
 
 Touch gestures that work the same on phones and tablets, built on one shared helper (`dragGesture` + `canDragFrom` in `util.js`).

@@ -44,10 +44,13 @@ Your own identity — override tokens only, after `tessera.css`:
 | Tier | Contents |
 |---|---|
 | **Tokens** (`src/tokens/tokens.json`, W3C DTCG) | light/dark colours (`light-dark()`), type (Be Vietnam Pro, OFL), spacing, radius, shadows, motion |
-| **Base CSS** (`@layer tessera.*` — app CSS always wins) | page, type, card, inset grouped list, buttons, inputs, switch, select, segmented, chips, badge, meter, stats, bar chart, banner, empty/skeleton, avatar, launcher tiles, app bar, tab bar |
-| **Web Components** (`window.Tessera`) | `<tess-icon>` · `<tess-sheet>`/`Tessera.sheet()` (bottom sheet, or side panel on wide screens) · `Tessera.viewer()` (full-screen image viewer) · `Tessera.confirm/prompt/alert/choose` · `Tessera.toast()` · `<tess-segmented>` · `data-tess-copy` · `Tessera.theme` |
+| **Style presets** (`src/tokens/styles.json`) | `data-tess-style="classic | bold | soft | minimal"` on `<html>` or any element swaps colours, heading font, radii and shadows; modern is the default. All pass the same contrast checks |
+| **Base CSS** (`@layer tessera.*` — app CSS always wins) | page, type, card, inset grouped list, buttons, inputs, switch, select, segmented, chips, badge, meter, stats, bar chart, banner, empty/skeleton, avatar, launcher tiles, app bar, tab bar, phone-safe app shell + sidebar nav, split view, toolbar, range slider, data table, progress ring/dots/steps |
+| **Web Components** (`window.Tessera`) | `<tess-icon>` · `<tess-sheet>`/`Tessera.sheet()` (bottom sheet, or side panel on wide screens) · `Tessera.viewer()` (full-screen image viewer) · `Tessera.confirm/prompt/alert/choose` · `Tessera.toast()` · `<tess-segmented>` · `<tess-workspace>` (canvas + inspector) · `<tess-player>` (media bar for any clock) · tabs for `role="tablist"` markup · `data-tess-copy` · `Tessera.theme` · `Tessera.style` |
+| **Layouts** (`site/layouts/`, catalog `/layouts`) | 14 full pages to start from: dashboard, inbox, editor, settings, chat, kanban, media, landing, pricing, article, gallery, feed, sign-in, checkout |
+| **For agents** | `/manifest.json` (components + patterns with example HTML, layouts, styles, icons, rules) and `/llms.txt` |
 
-~10 KB gzip CSS + ~10 KB gzip JS, no dependencies.
+~18 KB gzip CSS + ~21 KB gzip JS, no dependencies.
 
 ## Development
 

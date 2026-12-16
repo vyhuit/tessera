@@ -1,0 +1,32 @@
+<!-- Settings | Grouped lists with switches, inline values and a danger zone, in a narrow column. iOS-style settings that also read well on desktop. | app | modern -->
+<body class="tess-shell">
+  <header class="tess-appbar tess-appbar--narrow"><div class="tess-appbar__in">
+    <button class="tess-icon-btn tess-icon-btn--plain" aria-label="Back"><tess-icon name="chevron-left"></tess-icon></button>
+    <span class="tess-appbar__title">Settings</span>
+  </div></header>
+  <main class="tess-shell__main"><div class="tess-page tess-page--narrow tess-stack tess-stack--loose">
+    <div class="tess-card"><div class="tess-item"><span class="tess-avatar tess-avatar--lg" style="--tess-avatar-bg:#1c7ed6">MT</span><span class="tess-item__main"><span class="tess-h2">Minh Tran</span><span class="tess-item__sub">minh.tran@example.com · Pro plan</span></span><button class="tess-btn tess-btn--sm tess-btn--secondary">Edit</button></div></div>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Preferences</h2></div>
+      <div class="tess-list">
+        <label class="tess-item"><span class="tess-item__lead"><tess-icon name="bell"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Push notifications</span><span class="tess-item__sub">Reminders and weekly summary</span></span><input class="tess-switch" type="checkbox" role="switch" checked></label>
+        <label class="tess-item"><span class="tess-item__lead"><tess-icon name="moon"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Appearance</span></span>
+          <select class="tess-inline-input" aria-label="Appearance"><option>System</option><option>Light</option><option>Dark</option></select></label>
+        <label class="tess-item"><span class="tess-item__lead"><tess-icon name="globe"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Language</span></span>
+          <select class="tess-inline-input" aria-label="Language"><option>English</option><option>Tiếng Việt</option></select></label>
+        <label class="tess-item"><span class="tess-item__lead"><tess-icon name="wallet"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Currency</span></span><input class="tess-inline-input" value="USD" aria-label="Currency"></label>
+      </div></section>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Privacy & security</h2></div>
+      <div class="tess-list">
+        <label class="tess-item"><span class="tess-item__lead"><tess-icon name="lock"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">App lock</span><span class="tess-item__sub">Ask for Face ID after 5 minutes</span></span><input class="tess-switch" type="checkbox" role="switch"></label>
+        <a class="tess-item tess-item--nav" href="#"><span class="tess-item__lead"><tess-icon name="key"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Passkeys</span></span><span class="tess-item__end">2</span></a>
+        <a class="tess-item tess-item--nav" href="#"><span class="tess-item__lead"><tess-icon name="server"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Active sessions</span></span><span class="tess-item__end">3 devices</span></a>
+      </div>
+      <p class="tess-section__note">Turning on app lock also hides amounts in the app switcher.</p></section>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Storage</h2><span class="tess-caption">2.1 of 5 GB</span></div>
+      <div class="tess-card"><div class="tess-card__body tess-stack tess-stack--tight"><div class="tess-meter tess-meter--lg" style="--value:42%"></div><div class="tess-spread tess-small"><span>Photos 1.6 GB · Backups 0.5 GB</span><a class="tess-link" href="#">Manage</a></div></div></div></section>
+    <section class="tess-section"><div class="tess-section__head"><h2 class="tess-section__title">Danger zone</h2></div>
+      <div class="tess-list">
+        <button class="tess-item tess-item--danger" onclick="Tessera.confirm({ title: 'Delete your account?', text: 'All your data is removed after 30 days.', confirmLabel: 'Delete account', tone: 'danger' })"><span class="tess-item__lead" style="color:inherit"><tess-icon name="trash"></tess-icon></span><span class="tess-item__main"><span class="tess-item__title">Delete account</span></span></button>
+      </div></section>
+  </div></main>
+</body>
