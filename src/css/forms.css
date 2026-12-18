@@ -101,6 +101,11 @@
   tess-stepper[size="sm"] > input { width: var(--tess-stepper-width, 3.5ch); }
   tess-stepper[size="sm"] .tess-stepper__btn > svg { width: 16px; height: 16px; }
   tess-stepper[size="sm"] .tess-stepper__btn::after { inset: -7px -3px; }
+  /* Large: the number is the focus of the screen (portion, quantity) */
+  tess-stepper[size="lg"] { min-height: 60px; gap: var(--tess-space-2); padding: 4px; border-radius: var(--tess-radius-lg); }
+  tess-stepper[size="lg"] .tess-stepper__btn { width: 52px; height: 52px; border-radius: calc(var(--tess-radius-lg) - 4px); }
+  tess-stepper[size="lg"] .tess-stepper__btn > svg { width: 22px; height: 22px; }
+  tess-stepper[size="lg"] > input { width: var(--tess-stepper-width, 3.5ch); height: 52px; font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-bold); }
   /* Unit after the number: <tess-stepper unit="kg"> */
   .tess-stepper__unit { padding-inline-end: var(--tess-space-1); color: var(--tess-color-ink-3); font-size: var(--tess-text-sm); }
 

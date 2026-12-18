@@ -1,7 +1,7 @@
-/*! Tessera 1.6.1 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.7.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.6.1";
+const VERSION = "1.7.0";
 const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
@@ -1034,19 +1034,21 @@ class TessStepper extends HTMLElement {
 }
 
 // ── Money / grouped number input ──
-// const m = Tessera.money(input, { locale, decimals = 0, submitRaw = true })
+// const m = Tessera.money(input, { locale, decimals = 0, signed = false, submitRaw = true })
 // Groups digits as you type (1234567 → 1,234,567 or 1.234.567 in vi), keeps the caret after the same digit,
-// accepts pasted "1.234.567 ₫" or "1,234.50". m.value → number | null; m.set(n); m.destroy().
+// accepts pasted "1.234.567 ₫" or "1,234.50". A leading "-" counts only with signed (balances, adjustments).
+// m.value → number | null; m.set(n); m.destroy().
 // With submitRaw, the input's name moves to a hidden input that holds the plain number, so forms post 1234567.
-// Markup shortcut: <input class="tess-input tess-input--num" data-tess-money data-decimals="2">.
+// Markup shortcut: <input class="tess-input tess-input--num" data-tess-money data-decimals="2" data-signed>.
 function numberSymbols(locale) {
   const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
   return { group: parts.find((p) => p.type === "group")?.value ?? ",", decimal: parts.find((p) => p.type === "decimal")?.value ?? "." };
 }
-function money(input, { locale, decimals, submitRaw = true } = {}) {
+function money(input, { locale, decimals, signed, submitRaw = true } = {}) {
   if (input._tessMoney) return input._tessMoney;
   locale = locale || input.dataset.locale || (document.documentElement.lang || "en").replace(/^vi$/i, "vi-VN");
   decimals = decimals ?? (input.dataset.decimals != null ? +input.dataset.decimals : 0);
+  signed = signed ?? ("signed" in input.dataset);
   const { group, decimal } = numberSymbols(locale);
   const fmtInt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: true });
   input.inputMode = decimals ? "decimal" : "numeric";
@@ -1062,7 +1064,7 @@ function money(input, { locale, decimals, submitRaw = true } = {}) {
   // and it is not a thousands group (so a pasted "1.234.567 ₫" is one number and "1,234.50" keeps its cents).
   const parse = (s, loose = false) => {
     s = String(s ?? "");
-    const neg = /^\s*-/.test(s);
+    const neg = signed && /^\s*-/.test(s);
     let int = s, frac = null;
     if (decimals) {
       let idx = s.lastIndexOf(decimal);
@@ -1112,7 +1114,7 @@ function money(input, { locale, decimals, submitRaw = true } = {}) {
     get value() { const v = input.dataset.value; return v === "" || v == null ? null : Number(v); },
     set(n) {
       if (n == null || n === "" || !Number.isFinite(+n)) input.value = "";
-      else { const [i, f] = Math.abs(+n).toFixed(decimals).split("."); input.value = render({ int: i, frac: decimals && f && +f ? f.replace(/0+$/, "") : null, neg: +n < 0 }); }
+      else { const [i, f] = Math.abs(+n).toFixed(decimals).split("."); input.value = render({ int: i, frac: decimals && f && +f ? f.replace(/0+$/, "") : null, neg: signed && +n < 0 }); }
       update("loose");
       return api;
     },

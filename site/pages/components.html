@@ -166,6 +166,10 @@
   <div class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Sets</span></span><tess-stepper><input type="number" min="1" max="10" step="1" value="3" aria-label="Sets"></tess-stepper></div>
   <div class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Weight</span></span><tess-stepper unit="kg"><input type="number" min="0" max="300" step="2.5" value="40" aria-label="Weight in kg"></tess-stepper></div>
 </div>
+<div class="tess-field" style="justify-items:center">
+  <span class="tess-field__label" id="portion-label">Portions</span>
+  <tess-stepper size="lg"><input type="number" min="0.5" max="20" step="0.5" value="1.5" aria-labelledby="portion-label"></tess-stepper>
+</div>
 <label class="tess-field">
   <span class="tess-field__label">Monthly budget</span>
   <input class="tess-input tess-input--num" data-tess-money name="budget" value="15000000">
@@ -180,8 +184,8 @@ document.querySelector('[name="budget"]')?.closest('label').addEventListener('in
 document.getElementById('demo-pin')?.addEventListener('complete', (e) => e.detail.value === '123456' ? Tessera.toast('Code accepted', { tone: 'ok' }) : e.target.error());
 </script><!--/hide--></div><!--/demo-->
       <div class="api-wrap"><table class="api"><thead><tr><th>API</th><th>Use</th></tr></thead><tbody>
-        <tr><td>&lt;tess-stepper&gt;</td><td>Wraps <code>&lt;input type="number" min max step value aria-label&gt;</code>. Attributes: <code>size="sm"</code>, <code>unit="kg"</code>. <code>.step(n)</code>, <code>.value</code>, <code>.valueAsNumber</code>. The input fires <code>input</code> on every step and <code>change</code> when a press ends. Set <code>--tess-stepper-width</code> for long numbers.</td></tr>
-        <tr><td>Tessera.money(input, opts)</td><td>Returns <code>{ value, set(n), format(n), destroy() }</code>. <code>opts</code>: <code>locale</code> (default from <code>&lt;html lang&gt;</code>), <code>decimals</code> (default 0), <code>submitRaw</code> (default true: the input’s <code>name</code> moves to a hidden input with the plain number). Markup: <code>data-tess-money</code>, <code>data-decimals</code>, <code>data-locale</code>. The plain value is also in <code>input.dataset.value</code>.</td></tr>
+        <tr><td>&lt;tess-stepper&gt;</td><td>Wraps <code>&lt;input type="number" min max step value aria-label&gt;</code>. Attributes: <code>size="sm"</code> or <code>size="lg"</code> (the number is the focus of the screen), <code>unit="kg"</code>. <code>.step(n)</code>, <code>.value</code>, <code>.valueAsNumber</code>. The input fires <code>input</code> on every step and <code>change</code> when a press ends. Set <code>--tess-stepper-width</code> for long numbers.</td></tr>
+        <tr><td>Tessera.money(input, opts)</td><td>Returns <code>{ value, set(n), format(n), destroy() }</code>. <code>opts</code>: <code>locale</code> (default from <code>&lt;html lang&gt;</code>), <code>decimals</code> (default 0), <code>signed</code> (default false: a leading “-” is ignored; phone number pads have no minus key, so pair signed inputs with a ± toggle), <code>submitRaw</code> (default true: the input’s <code>name</code> moves to a hidden input with the plain number). Markup: <code>data-tess-money</code>, <code>data-decimals</code>, <code>data-locale</code>, <code>data-signed</code>. Using Svelte or React? See <a href="https://github.com/vyhuit/tessera/blob/main/docs/frameworks.md">docs/frameworks.md</a>. The plain value is also in <code>input.dataset.value</code>.</td></tr>
         <tr><td>&lt;tess-pin&gt;</td><td>Attributes: <code>length</code> (default 6), <code>name</code>, <code>mask</code> (dots), <code>pattern="alnum"</code>, <code>disabled</code>. Events: <code>input</code>, <code>complete</code> (<code>detail.value</code>). Methods: <code>.value</code>, <code>.clear()</code>, <code>.error()</code> (shakes, clears and keeps focus, with no shake under reduced motion).</td></tr>
       </tbody></table></div>
     </section>

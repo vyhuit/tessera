@@ -70,6 +70,8 @@ test("stepper: −/+ clamp to min/max, disable at the ends, arrows step, typed v
   await input.focus();
   await page.keyboard.press("ArrowDown");
   await expect(input).toHaveValue("9");
+  // large size: 52px buttons
+  expect((await page.locator('#number tess-stepper[size="lg"] .tess-stepper__btn').first().boundingBox()).height).toBeGreaterThanOrEqual(52);
   // decimals follow the step: 40 + 2.5
   const kg = page.locator("#number tess-stepper[unit] input");
   await page.locator("#number tess-stepper[unit] .tess-stepper__btn").last().click();
@@ -133,6 +135,13 @@ test("money: groups as you type, keeps the caret, posts the plain number, parses
   expect(r.b).toEqual(["1.234.567", 1234567]);
   expect(r.c).toEqual(["12,50", 12.5]);
   expect(r.d).toEqual(["123", 123]);
+  // a leading "-" only counts with signed
+  const neg = await page.evaluate(() => {
+    const mk = (o) => { const i = document.createElement("input"); document.body.append(i); const a = Tessera.money(i, { submitRaw: false, ...o }); i.value = "-1500"; i.dispatchEvent(new InputEvent("input", { inputType: "insertText", data: "0", bubbles: true })); return [i.value, a.value]; };
+    return { plain: mk({}), signed: mk({ signed: true }) };
+  });
+  expect(neg.plain).toEqual(["1,500", 1500]);
+  expect(neg.signed).toEqual(["-1,500", -1500]);
 });
 
 test("pin: paste fills every cell and fires complete; error shakes and clears", async ({ page }) => {

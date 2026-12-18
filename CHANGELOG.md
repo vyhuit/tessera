@@ -2,6 +2,12 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.7.0 — 2026-12-18
+
+- **Money input: `signed`** (`Tessera.money(input, { signed: true })` or `data-signed`). A leading “-” now counts only when the input is signed. In 1.6.x every money input accepted negative amounts. Phone number pads have no minus key, so pair a signed input with a ± toggle.
+- **Large stepper** (`<tess-stepper size="lg">`): 52px buttons and a large number, for screens where the quantity is the focus (portions, servings).
+- **Docs**: `docs/frameworks.md` explains how to use the Web Components and helpers from Svelte and React (binding, actions, cleanup), with migration notes for apps that have their own stepper or money input.
+
 ## 1.6.1 — 2026-12-18
 
 - **Fix — long toasts overflowed phones.** The toaster's implicit grid track grew to the text, so a long message was wider than the screen and its end was cut off (seen in Posa at 412px). The track is now `minmax(0, 1fr)`. Long messages wrap onto up to 3 lines instead of being cut with an ellipsis, because a toast often carries an instruction. A one-line toast keeps its pill shape, and wrapped text gets soft corners. A regression test checks a long toast at 360px.
