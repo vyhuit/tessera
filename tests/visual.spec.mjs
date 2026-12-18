@@ -159,6 +159,22 @@ test("no horizontal overflow", async ({ page }) => {
   }
 });
 
+// Regression (2026-12-18, seen in Posa): a long toast was wider than the phone (the toaster's implicit grid track grew
+// to the text). It must stay on screen and wrap instead of being cut.
+test("long toast stays on screen and wraps", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/components");
+  await page.evaluate(() => Tessera.toast("Attached to the right hand. Change it under Attach to hand in the Prop panel.", { tone: "ok" }));
+  const t = page.locator(".tess-toast").last();
+  await expect(t).toBeVisible();
+  const box = await t.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(15);
+  expect(box.x + box.width).toBeLessThanOrEqual(345);
+  const lines = await t.locator(".tess-toast__text").evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  expect(lines).toBeGreaterThanOrEqual(2);
+  expect(await t.locator(".tess-toast__text").evaluate((el) => el.scrollHeight <= el.clientHeight + 1), "whole text visible").toBe(true);
+});
+
 // Regression (2026-12-14): the table-of-contents scrollspy called scrollIntoView(), which also scrolled the
 // page and killed momentum scrolling on mobile. The spy may only move the chip strip, never the page.
 test("scrollspy never moves the page", async ({ page }) => {

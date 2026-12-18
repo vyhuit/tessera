@@ -141,13 +141,15 @@
   /* Toast — top centre, never covers the tab bar / keyboard */
   .tess-toaster {
     position: fixed; z-index: var(--tess-z-toast); top: calc(env(safe-area-inset-top) + 10px); left: 50%; translate: -50% 0;
-    display: grid; justify-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none;
+    display: grid; grid-template-columns: minmax(0, 1fr); /* an implicit track grows to the text and overflows phones */
+    justify-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none;
   }
   /* the toaster is a popover → top layer, above any open sheet/dialog */
   .tess-toaster[popover] { inset: calc(env(safe-area-inset-top) + 10px) auto auto 50%; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; height: auto; }
   .tess-toaster[popover]:not(:popover-open) { display: none; }
   .tess-toast {
-    display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 10px 16px; border-radius: var(--tess-radius-full);
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 10px 16px;
+    border-radius: calc(.675em + 10px); /* half of one line + padding: a pill on one line, soft corners when the text wraps */
     background: var(--tess-color-toast); color: var(--tess-color-toast-ink); box-shadow: var(--tess-shadow-lg);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     font-size: var(--tess-text-sm); font-weight: var(--tess-weight-semibold); line-height: 1.35; pointer-events: auto;
@@ -158,7 +160,8 @@
   .tess-toast.is-dragging { transition: none; }
   .tess-toast.is-in { opacity: 1; transform: none; }
   .tess-toast > tess-icon { width: 18px; height: 18px; color: var(--tone, currentColor); }
-  .tess-toast__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Long messages wrap (up to 3 lines) instead of being cut: a toast often carries an instruction */
+  .tess-toast__text { min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
   .tess-toast__action { margin: -4px -6px -4px 2px; padding: 4px 8px; border: 0; border-radius: var(--tess-radius-full); background: color-mix(in oklab, var(--tess-color-toast-ink) 14%, transparent); color: inherit; font-weight: var(--tess-weight-bold); font-size: inherit; }
   .tess-toast--ok { --tone: var(--tess-color-ok); }
   .tess-toast--bad { --tone: var(--tess-color-bad); }

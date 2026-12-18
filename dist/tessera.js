@@ -1,7 +1,7 @@
-/*! Tessera 1.6.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.6.1 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.6.0";
+const VERSION = "1.6.1";
 const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───

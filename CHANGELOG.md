@@ -2,6 +2,10 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.6.1 — 2026-12-18
+
+- **Fix — long toasts overflowed phones.** The toaster's implicit grid track grew to the text, so a long message was wider than the screen and its end was cut off (seen in Posa at 412px). The track is now `minmax(0, 1fr)`. Long messages wrap onto up to 3 lines instead of being cut with an ellipsis, because a toast often carries an instruction. A one-line toast keeps its pill shape, and wrapped text gets soft corners. A regression test checks a long toast at 360px.
+
 ## 1.6.0 — 2026-12-18
 
 Three building blocks that apps kept rebuilding: an input group, number entry, and an anchored menu.
