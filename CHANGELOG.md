@@ -2,6 +2,22 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.6.0 — 2026-12-18
+
+Three building blocks that apps kept rebuilding: an input group, number entry, and an anchored menu.
+
+- **Input group** (`tess-input-group`, `__input`, `__addon`; `--filled`, `--pill`, `--sm`, `--lg`): one bordered box with a leading icon or prefix, the input, and trailing units, icon buttons or a button. The focus ring, error state (`aria-invalid` on the input) and disabled state belong to the group. A `<textarea>` inside grows with its text up to `--tess-group-max` (160px), and the buttons stay at the bottom, so it works for chat and prompt composers. Two helpers need no setup: `data-tess-clear` (clears the input, hides while it is empty) and `data-tess-reveal` (password show/hide with `aria-pressed` and the eye icon kept in step). Covers search, prompt bars, amount + unit, password, URL + copy (TESS-19).
+- **Search markup guard**: `class="tess-search"` put on the `<input>` itself now gets the search icon too. The documented wrapper form is unchanged.
+- **`tess-input--num`**: tabular figures, right aligned, for amounts and quantities.
+- **Stepper** (`<tess-stepper>` around `<input type="number" min max step>`): −/+ buttons that repeat while held (faster the longer you hold), clamp to `min`/`max`, disable at the ends and round to the step's decimals. ↑ ↓ work on the input. Buttons have 44px touch areas. Attributes `size="sm"` and `unit="kg"`; `.step(n)`, `.value`, `.valueAsNumber` (TESS-37).
+- **Money input** (`Tessera.money(input, { locale, decimals, submitRaw })` or `data-tess-money`): groups digits as you type with `Intl.NumberFormat` and keeps the caret after the same digit. A typed `.` or `,` becomes the locale's decimal mark. Pasted `1.234.567 ₫` or `1,234.50` is read correctly. The plain number is in `input.dataset.value` and, by default, posted under the input's `name` through a hidden input (TESS-37).
+- **PIN / one-time code** (`<tess-pin length="6">`): one real input over the cells, so paste, iOS/Android code autofill (`autocomplete="one-time-code"`) and screen readers work. Fires `complete`. `.error()` shakes (not under reduced motion), clears and keeps focus. Attributes `mask`, `pattern="alnum"`, `name`, `disabled` (TESS-37).
+- **Menu** (`Tessera.menu(anchor, items, opts)` → chosen value or `null`): dropdown and overflow menus anchored to their button, kept inside the viewport and flipped above when there is more room. It uses the top layer (Popover API), so it also works inside an open sheet or dialog. On phones the same list opens in a bottom sheet. Items take icons, hints, `checked`, `danger`, `disabled`, group headings and separators. Keyboard: ↑ ↓, Home/End, typeahead, Enter, and Esc (focus returns to the button). Calling it again on the same button closes it (TESS-35).
+- **Context menu** (`Tessera.contextMenu(el, items | (event) => items, { onSelect })`): right-click on desktop, long-press on touch. It handles Android, which also fires `contextmenu` on a long-press. Returns `detach()` (TESS-35).
+- **Strings**: `decrease`, `increase`, `code` (en + vi).
+- **Tests**: `tests/forms.spec.mjs` covers clear/reveal, stepper clamping and hold-to-repeat, money caret, paste and Vietnamese grouping, PIN paste/autofill and error, and menu placement, keyboard, toggle, light dismiss, right-click, long-press and use inside a sheet. New visual snapshots: `input-group`, `number`, `menu-open`.
+- **Stable visual baselines**: each catalog stage is moved onto a whole pixel (with a margin, not a transform) before it is captured. Adding or changing a section no longer re-antialiases every snapshot below it. All component baselines were regenerated once; compared with the old ones they differ only at anti-aliased edges.
+
 ## 1.5.0 — 2026-12-16
 
 App structure, media and progress components, five style presets, a layouts gallery, and a machine-readable catalog for AI agents. Every addition is phone-safe by construction, and a new 360px test checks every catalog page and every layout in every style.

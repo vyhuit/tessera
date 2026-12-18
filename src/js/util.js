@@ -2,8 +2,8 @@
 // Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
 // Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
-  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua" },
-  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek" },
+  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua", decrease: "Giảm", increase: "Tăng", code: "Mã xác nhận" },
+  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek", decrease: "Decrease", increase: "Increase", code: "Verification code" },
 };
 const t = (k) => {
   const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";

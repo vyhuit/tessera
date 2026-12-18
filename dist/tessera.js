@@ -1,7 +1,7 @@
-/*! Tessera 1.5.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.6.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
@@ -9,8 +9,8 @@ if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tes
 // Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
 // Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
-  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua" },
-  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek" },
+  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua", decrease: "Giảm", increase: "Tăng", code: "Mã xác nhận" },
+  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek", decrease: "Decrease", increase: "Increase", code: "Verification code" },
 };
 const t = (k) => {
   const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";
@@ -948,6 +948,463 @@ const styleApi = {
   restore() { try { const s = localStorage.getItem(this.key); if (s) this.set(s); } catch { /* ignore */ } },
 };
 
+// ─── forms.js ───
+// ── Number entry and input-group helpers: <tess-stepper>, Tessera.money(), <tess-pin>, data-tess-clear, data-tess-reveal ──
+
+const decimalsOf = (n) => { const s = String(n); const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
+const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+
+// Press and hold repeats: first repeat after 400ms, then faster (120ms → 40ms)
+function holdRepeat(btn, step) {
+  let timer = 0, n = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const tick = () => { if (btn.disabled) return stop(); step(); n++; timer = setTimeout(tick, Math.max(40, 120 - n * 8)); };
+  btn.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || btn.disabled) return;
+    btn.setPointerCapture?.(e.pointerId);
+    n = 0; step(); btn._held = true;
+    timer = setTimeout(tick, 400);
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) btn.addEventListener(ev, stop);
+  // Keyboard / assistive tech: a click without a pointerdown before it
+  btn.addEventListener("click", () => { if (btn._held) { btn._held = false; return; } step(); });
+}
+
+// <tess-stepper [size="sm"] [unit="kg"]><input type="number" min max step value aria-label></tess-stepper>
+// Adds −/+ buttons. Values are clamped to min/max and rounded to the step's decimals. The input fires "input" on
+// each step and "change" when a press ends, like typing. .value / .valueAsNumber proxy the input.
+class TessStepper extends HTMLElement {
+  connectedCallback() {
+    if (this._ready) return;
+    const input = this.querySelector("input");
+    if (!input) return;
+    this._ready = true;
+    this.input = input;
+    if (!input.hasAttribute("inputmode")) input.inputMode = decimalsOf(input.step || 1) ? "decimal" : "numeric";
+    const mk = (dir) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tess-stepper__btn"; b.tabIndex = -1;   // the input owns keyboard focus (↑ ↓)
+      b.setAttribute("aria-label", t(dir < 0 ? "decrease" : "increase"));
+      b.innerHTML = icon(dir < 0 ? "minus" : "plus");
+      holdRepeat(b, () => this.step(dir));
+      b.addEventListener("pointerup", () => fire(input, "change"));
+      return b;
+    };
+    this.dec = mk(-1); this.inc = mk(1);
+    input.before(this.dec);
+    input.after(this.inc);
+    const unit = this.getAttribute("unit");
+    if (unit) { const u = document.createElement("span"); u.className = "tess-stepper__unit"; u.textContent = unit; u.setAttribute("aria-hidden", "true"); this.inc.before(u); }
+    input.addEventListener("input", () => this.#sync());
+    input.addEventListener("change", () => { this.#clampInput(); this.#sync(); });
+    input.addEventListener("keydown", (e) => {
+      // type="text" inputs get ↑ ↓ too
+      if (input.type === "number" || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault(); this.step(e.key === "ArrowUp" ? 1 : -1); fire(input, "change");
+    });
+    this.#sync();
+  }
+  #num(attr, def) { const v = parseFloat(this.input.getAttribute(attr)); return Number.isFinite(v) ? v : def; }
+  get min() { return this.#num("min", -Infinity); }
+  get max() { return this.#num("max", Infinity); }
+  get stepSize() { const s = this.#num("step", 1); return s > 0 ? s : 1; }
+  get valueAsNumber() { const v = parseFloat(String(this.input.value).replace(",", ".")); return Number.isFinite(v) ? v : null; }
+  get value() { return this.input?.value ?? ""; }
+  set value(v) { this.input.value = v; this.#clampInput(); this.#sync(); }
+  #fmt(v) { return String(Number(v.toFixed(Math.max(decimalsOf(this.stepSize), decimalsOf(this.min === -Infinity ? 0 : this.min))))); }
+  #clampInput() {
+    const v = this.valueAsNumber;
+    if (v == null) return;
+    const c = Math.min(this.max, Math.max(this.min, v));
+    if (c !== v) this.input.value = this.#fmt(c);
+  }
+  // Move by n steps (n = 1, -1, 5…). Returns the new value.
+  step(n = 1) {
+    const cur = this.valueAsNumber ?? (n > 0 ? Math.max(this.min, 0) - this.stepSize : Math.min(this.max, 0) + this.stepSize);
+    const next = Math.min(this.max, Math.max(this.min, cur + n * this.stepSize));
+    if (next !== this.valueAsNumber) { this.input.value = this.#fmt(next); fire(this.input, "input"); }
+    this.#sync();
+    return next;
+  }
+  #sync() {
+    const v = this.valueAsNumber;
+    this.dec.disabled = this.input.disabled || (v != null && v <= this.min);
+    this.inc.disabled = this.input.disabled || (v != null && v >= this.max);
+  }
+}
+
+// ── Money / grouped number input ──
+// const m = Tessera.money(input, { locale, decimals = 0, submitRaw = true })
+// Groups digits as you type (1234567 → 1,234,567 or 1.234.567 in vi), keeps the caret after the same digit,
+// accepts pasted "1.234.567 ₫" or "1,234.50". m.value → number | null; m.set(n); m.destroy().
+// With submitRaw, the input's name moves to a hidden input that holds the plain number, so forms post 1234567.
+// Markup shortcut: <input class="tess-input tess-input--num" data-tess-money data-decimals="2">.
+function numberSymbols(locale) {
+  const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+  return { group: parts.find((p) => p.type === "group")?.value ?? ",", decimal: parts.find((p) => p.type === "decimal")?.value ?? "." };
+}
+function money(input, { locale, decimals, submitRaw = true } = {}) {
+  if (input._tessMoney) return input._tessMoney;
+  locale = locale || input.dataset.locale || (document.documentElement.lang || "en").replace(/^vi$/i, "vi-VN");
+  decimals = decimals ?? (input.dataset.decimals != null ? +input.dataset.decimals : 0);
+  const { group, decimal } = numberSymbols(locale);
+  const fmtInt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: true });
+  input.inputMode = decimals ? "decimal" : "numeric";
+  input.autocomplete = input.autocomplete || "off";
+  let hidden = null;
+  if (submitRaw && input.name) {
+    hidden = Object.assign(document.createElement("input"), { type: "hidden", name: input.name });
+    input.removeAttribute("name");
+    input.after(hidden);
+  }
+  // Text → { int: "1234567", frac: "5" | null, neg }. While typing (strict) only the locale's decimal mark counts.
+  // Pasted or initial text (loose): the last "." or "," is the decimal mark when at most `decimals` digits follow it
+  // and it is not a thousands group (so a pasted "1.234.567 ₫" is one number and "1,234.50" keeps its cents).
+  const parse = (s, loose = false) => {
+    s = String(s ?? "");
+    const neg = /^\s*-/.test(s);
+    let int = s, frac = null;
+    if (decimals) {
+      let idx = s.lastIndexOf(decimal);
+      if (loose) {
+        const j = Math.max(s.lastIndexOf("."), s.lastIndexOf(","));
+        const after = s.slice(j + 1).replace(/\D/g, "");
+        const many = s.split(s[j]).length > 2;
+        idx = j >= 0 && !many && after.length <= decimals ? j : (s[j] === decimal ? j : -1);
+      }
+      if (idx >= 0) { int = s.slice(0, idx); frac = s.slice(idx + 1).replace(/\D/g, "").slice(0, decimals); }
+    }
+    return { int: int.replace(/\D/g, "").replace(/^0+(?=\d)/, ""), frac, neg };
+  };
+  const render = ({ int, frac, neg }) => {
+    if (!int && frac == null) return neg ? "-" : "";
+    const g = fmtInt.format(BigInt(int || "0"));
+    return (neg ? "-" : "") + g + (frac != null ? decimal + frac : "");
+  };
+  const toNumber = (p) => (p.int || p.frac ? Number(`${p.neg ? "-" : ""}${p.int || "0"}.${p.frac || "0"}`) : null);
+  const update = (e) => {
+    // A typed "." or "," (phone keypads offer only one of them) becomes the locale's decimal mark
+    if (decimals && e?.inputType === "insertText" && (e.data === "." || e.data === ",") && e.data !== decimal) {
+      const c = input.selectionStart ?? input.value.length;
+      input.value = input.value.slice(0, c - 1) + decimal + input.value.slice(c);
+      input.setSelectionRange?.(c, c);
+    }
+    const before = input.value, caret = input.selectionStart ?? before.length;
+    // Count significant characters (digits + the decimal mark) before the caret, then put the caret back after the same count
+    const sig = (str) => (str.match(new RegExp(`[\\d${decimal === "." ? "\\." : decimal}]`, "g")) || []).length;
+    const keep = sig(before.slice(0, caret));
+    const p = parse(before, e?.inputType === "insertFromPaste" || e?.inputType === "insertReplacementText" || e === "loose");
+    const after = render(p);
+    if (after !== before) {
+      input.value = after;
+      let pos = 0, seen = 0;
+      while (pos < after.length && seen < keep) { if (/\d/.test(after[pos]) || after[pos] === decimal) seen++; pos++; }
+      if (document.activeElement === input) input.setSelectionRange(pos, pos);
+    }
+    const n = toNumber(p);
+    input.dataset.value = n == null ? "" : String(n);
+    if (hidden) hidden.value = input.dataset.value;
+    return n;
+  };
+  input.addEventListener("input", update);
+  const api = {
+    input,
+    get value() { const v = input.dataset.value; return v === "" || v == null ? null : Number(v); },
+    set(n) {
+      if (n == null || n === "" || !Number.isFinite(+n)) input.value = "";
+      else { const [i, f] = Math.abs(+n).toFixed(decimals).split("."); input.value = render({ int: i, frac: decimals && f && +f ? f.replace(/0+$/, "") : null, neg: +n < 0 }); }
+      update("loose");
+      return api;
+    },
+    format: (n) => (n == null ? "" : render({ int: String(Math.trunc(Math.abs(n))), frac: null, neg: n < 0 })),
+    destroy() { input.removeEventListener("input", update); if (hidden) { input.name = hidden.name; hidden.remove(); } delete input._tessMoney; },
+  };
+  input._tessMoney = api;
+  api.set(input.value ? toNumber(parse(input.value, true)) : null);
+  return api;
+}
+
+// ── <tess-pin length="6" [name] [mask] [pattern="digits|alnum"] [disabled]> ──
+// One real <input> sits over the cells, so paste, iOS/Android one-time-code autofill and screen readers all work.
+// Fires "input" on each change and "complete" (detail.value) when every cell is filled.
+// .value, .clear(), .error() (shake + clear, no shake with reduced motion), .focus().
+class TessPin extends HTMLElement {
+  static get observedAttributes() { return ["disabled"]; }
+  connectedCallback() {
+    if (this._ready) return;
+    this._ready = true;
+    const n = Math.max(1, Math.min(12, parseInt(this.getAttribute("length"), 10) || 6));
+    this.len = n;
+    this.alnum = this.getAttribute("pattern") === "alnum";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "one-time-code";
+    inp.inputMode = this.alnum ? "text" : "numeric";
+    // No maxLength: a pasted "123-456" or "12 34 56" is longer than the code until it is cleaned
+    inp.spellcheck = false;
+    inp.autocapitalize = "characters";
+    if (!this.alnum) inp.pattern = `\\d{${n}}`;
+    if (this.hasAttribute("name")) inp.name = this.getAttribute("name");
+    inp.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("label") || t("code"));
+    this.input = inp;
+    this.cells = Array.from({ length: n }, () => { const c = document.createElement("span"); c.className = "tess-pin__cell"; c.setAttribute("aria-hidden", "true"); return c; });
+    this.replaceChildren(...this.cells, inp);
+    inp.addEventListener("input", () => this.#onInput());
+    inp.addEventListener("focus", () => this.#paint());
+    inp.addEventListener("blur", () => this.#paint());
+    // Keep the caret at the end: cells are filled left to right
+    inp.addEventListener("select", () => { const l = inp.value.length; if (inp.selectionStart !== l) inp.setSelectionRange(l, l); });
+    this.attributeChangedCallback();
+    this.#paint();
+  }
+  attributeChangedCallback() { if (this.input) this.input.disabled = this.hasAttribute("disabled"); }
+  #clean(v) { return String(v).toUpperCase().replace(this.alnum ? /[^0-9A-Z]/g : /\D/g, "").slice(0, this.len); }
+  #onInput() {
+    const v = this.#clean(this.input.value);
+    if (v !== this.input.value) this.input.value = v;
+    this.removeAttribute("aria-invalid");
+    this.#paint();
+    if (v.length === this.len && v !== this._done) {
+      this._done = v;
+      this.dispatchEvent(new CustomEvent("complete", { bubbles: true, detail: { value: v } }));
+    } else if (v.length < this.len) this._done = null;
+  }
+  #paint() {
+    const v = this.input.value, mask = this.hasAttribute("mask");
+    this.cells.forEach((c, i) => {
+      c.textContent = v[i] ? (mask ? "•" : v[i]) : "";
+      c.classList.toggle("is-filled", i < v.length);
+      c.classList.toggle("is-active", i === Math.min(v.length, this.len - 1));
+    });
+  }
+  get value() { return this.input?.value ?? ""; }
+  set value(v) { this.input.value = this.#clean(v); this._done = null; this.#onInput(); }
+  clear() { this.input.value = ""; this._done = null; this.#paint(); return this; }
+  focus() { this.input?.focus(); }
+  error() {
+    this.setAttribute("aria-invalid", "true");
+    this.classList.remove("is-shaking");
+    void this.offsetWidth;
+    this.classList.add("is-shaking");
+    setTimeout(() => this.classList.remove("is-shaking"), 400);
+    this.clear(); this.focus();
+    this.setAttribute("aria-invalid", "true");
+    return this;
+  }
+}
+
+// ── Input-group helpers (event delegation, no setup) ──
+// <button data-tess-clear> clears the input in the same group (hidden while the input is empty).
+// <button data-tess-reveal aria-label="Show password"> toggles type password ⇄ text, aria-pressed, eye ⇄ eye-off.
+const groupInput = (btn) => btn.closest(".tess-input-group")?.querySelector(".tess-input-group__input");
+document.addEventListener("click", (e) => {
+  const clr = e.target.closest?.("[data-tess-clear]");
+  if (clr) {
+    const inp = groupInput(clr);
+    if (!inp) return;
+    inp.value = ""; fire(inp, "input"); fire(inp, "change"); inp.focus();
+    return;
+  }
+  const rev = e.target.closest?.("[data-tess-reveal]");
+  if (rev) {
+    const inp = groupInput(rev);
+    if (!inp) return;
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    rev.setAttribute("aria-pressed", String(show));
+    const ic = rev.querySelector("tess-icon");
+    if (ic) ic.setAttribute("name", show ? "eye-off" : "eye");
+  }
+});
+const syncClear = (inp) => {
+  const g = inp.closest?.(".tess-input-group");
+  if (!g) return;
+  for (const b of g.querySelectorAll("[data-tess-clear]")) b.hidden = !inp.value;
+};
+document.addEventListener("input", (e) => { if (e.target.classList?.contains("tess-input-group__input")) syncClear(e.target); });
+
+function initForms(root = document) {
+  for (const i of root.querySelectorAll(".tess-input-group__input")) syncClear(i);
+  for (const i of root.querySelectorAll("input[data-tess-money]")) money(i);
+  for (const b of root.querySelectorAll("[data-tess-reveal]")) if (!b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", "false");
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => initForms(), { once: true });
+else queueMicrotask(() => initForms());
+
+// ─── menu.js ───
+// ── Menu: dropdown / overflow / context menu ──
+// const v = await Tessera.menu(anchor, items, { at, align, title })  → the chosen item's value, or null.
+// items: [{ label, value, icon, hint, checked, danger, disabled, onSelect }, "-" (separator), { heading: "Group" }]
+// Wide screens: a popover next to the anchor (or at `at: {x, y}`), kept inside the viewport, in the top layer (Popover
+// API) so it also works inside an open sheet/dialog. Phones (< 720px): the same list in a bottom sheet.
+// Keyboard: ↑ ↓ Home End, typeahead, Enter/Space, Esc (focus returns to the anchor), Tab closes.
+// Calling menu() again on the same anchor while it is open (or right after a click outside closed it) just closes it.
+// Tessera.contextMenu(el, items | (event) => items, opts) → right-click on desktop, long-press on touch. Returns detach().
+let openMenu = null;
+
+function menuItems(items, onPick) {
+  const list = document.createElement("div");
+  const hasCheck = items.some((it) => it && typeof it === "object" && "checked" in it);
+  for (const it of items) {
+    if (it === "-" || it?.separator) { const s = document.createElement("div"); s.className = "tess-menu__sep"; s.setAttribute("role", "separator"); list.append(s); continue; }
+    if (it?.heading) { const h = document.createElement("div"); h.className = "tess-menu__heading"; h.setAttribute("role", "presentation"); h.textContent = it.heading; list.append(h); continue; }
+    if (!it) continue;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `tess-menu__item${it.danger ? " tess-menu__item--danger" : ""}`;
+    b.tabIndex = -1;
+    if ("checked" in it) { b.setAttribute("role", "menuitemcheckbox"); b.setAttribute("aria-checked", String(!!it.checked)); }
+    else b.setAttribute("role", "menuitem");
+    if (it.disabled) b.setAttribute("aria-disabled", "true");
+    b.innerHTML = `${hasCheck ? `<span class="tess-menu__check">${icon("check")}</span>` : ""}${it.icon ? `<span class="tess-menu__icon">${icon(it.icon)}</span>` : ""}<span class="tess-menu__label"></span>${it.hint ? `<span class="tess-menu__hint"></span>` : ""}`;
+    b.querySelector(".tess-menu__label").textContent = it.label ?? "";
+    if (it.hint) b.querySelector(".tess-menu__hint").textContent = it.hint;
+    b.addEventListener("click", () => { if (!it.disabled) onPick(it); });
+    list.append(b);
+  }
+  return list;
+}
+
+function menuKeys(root, close) {
+  let typed = "", typedAt = 0;
+  const items = () => [...root.querySelectorAll(".tess-menu__item:not([aria-disabled='true'])")];
+  root.addEventListener("keydown", (e) => {
+    const all = items();
+    const i = all.indexOf(document.activeElement);
+    const go = (n) => { const el = all[(n + all.length) % all.length]; el?.focus(); e.preventDefault(); };
+    if (e.key === "ArrowDown") go(i + 1);
+    else if (e.key === "ArrowUp") go(i < 0 ? all.length - 1 : i - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(all.length - 1);
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(null, true); }
+    else if (e.key === "Tab") close(null, false);
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " ") {
+      const now = e.timeStamp;
+      typed = (now - typedAt > 700 ? "" : typed) + e.key.toLowerCase(); typedAt = now;
+      const start = i + (typed.length === 1 ? 1 : 0);
+      const order = [...all.slice(start), ...all.slice(0, start)];
+      const hit = order.find((el) => el.textContent.trim().toLowerCase().startsWith(typed));
+      if (hit) { hit.focus(); e.preventDefault(); }
+    }
+  });
+}
+
+// Place `el` next to a rect (or a point) inside the viewport: below, flipped above when there is more room there.
+function placeMenu(el, { rect, at, align = "start" }) {
+  const m = 8, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const r = at ? { left: at.x, right: at.x, top: at.y, bottom: at.y, width: 0 } : rect;
+  const below = vh - r.bottom - m, above = r.top - m;
+  const up = el.offsetHeight > below && above > below;
+  el.style.setProperty("--tess-menu-max", `${Math.max(120, (up ? above : below) - 4)}px`);
+  const h = el.offsetHeight, w = el.offsetWidth;
+  let x = align === "end" && !at ? r.right - w : r.left;
+  x = Math.min(Math.max(m, x), vw - w - m);
+  const y = up ? Math.max(m, r.top - h - 4) : Math.min(r.bottom + 4, vh - h - m);
+  el.style.left = `${Math.round(x)}px`;
+  el.style.top = `${Math.round(y)}px`;
+  el.style.setProperty("--tess-menu-origin", `${up ? "bottom" : "top"} ${align === "end" && !at ? "right" : "left"}`);
+}
+
+function menu(anchor, items, { at = null, align = "start", title = "", label = "" } = {}) {
+  // Toggle: same anchor again closes; a click that just light-dismissed this anchor's menu does not reopen it
+  if (openMenu?.anchor === anchor && anchor) { openMenu.close(null, false); return Promise.resolve(null); }
+  if (anchor && anchor._tessMenuClosed && performance.now() - anchor._tessMenuClosed < 350) return Promise.resolve(null);
+  openMenu?.close(null, false);
+  return new Promise((resolve) => {
+    let done = false, sheet = null, pop = null, offOutside = null;
+    const restoreFocus = (refocus) => { if (refocus && anchor?.isConnected) anchor.focus({ preventScroll: true }); };
+    const close = (value, refocus = true, it = null) => {
+      if (done) return;
+      done = true;
+      if (openMenu?.close === close) openMenu = null;
+      anchor?.setAttribute?.("aria-expanded", "false");
+      offOutside?.();
+      window.removeEventListener("resize", onResize);
+      if (sheet) sheet.close();
+      if (pop) {
+        pop.classList.remove("is-open");
+        if (pop.matches?.(":popover-open")) { try { pop.hidePopover(); } catch { /* already hidden */ } }
+        setTimeout(() => pop.remove(), reduceMotion() ? 0 : 160);
+      }
+      restoreFocus(refocus);
+      if (it) it.onSelect?.(it);
+      resolve(value);
+    };
+    const pick = (it) => close(it.value ?? it.label ?? null, true, it);
+    const list = menuItems(items, pick);
+    list.classList.add("tess-menu");
+    list.setAttribute("role", "menu");
+    if (label || title) list.setAttribute("aria-label", label || title);
+    menuKeys(list, close);
+    const onResize = () => close(null, false);
+    if (anchor) { anchor.setAttribute("aria-haspopup", "menu"); anchor.setAttribute("aria-expanded", "true"); }
+    openMenu = { anchor, close };
+
+    if (mqSheetMobile.matches) {
+      list.classList.add("tess-menu--sheet");
+      sheet = new Sheet({ title, content: list, onClose: () => close(null, true) });
+      sheet.open();
+      return;
+    }
+    pop = list;
+    const usePopover = typeof pop.showPopover === "function";
+    if (usePopover) {
+      pop.popover = "auto";
+      pop.addEventListener("toggle", (e) => {
+        if (e.newState !== "closed" || done) return;
+        if (anchor) anchor._tessMenuClosed = performance.now();   // light dismiss (click outside / Esc)
+        close(null, false);
+      });
+    } else {
+      const outside = (e) => {
+        if (pop.contains(e.target)) return;
+        if (anchor && anchor.contains(e.target)) anchor._tessMenuClosed = performance.now();
+        close(null, false);
+      };
+      document.addEventListener("pointerdown", outside, true);
+      offOutside = () => document.removeEventListener("pointerdown", outside, true);
+    }
+    // Inside an open modal dialog/sheet, mount there so the popover stays clickable in older browsers too
+    (anchor?.closest?.("dialog[open]") || document.body).append(pop);
+    if (usePopover) pop.showPopover();
+    placeMenu(pop, { rect: anchor?.getBoundingClientRect(), at, align });
+    window.addEventListener("resize", onResize);
+    requestAnimationFrame(() => pop.classList.add("is-open"));
+    // Focus: first enabled item, so arrow keys work at once (screen readers announce the menu)
+    pop.querySelector(".tess-menu__item:not([aria-disabled='true'])")?.focus({ preventScroll: true });
+  });
+}
+
+// Right-click (mouse) or long-press (touch, 500ms without moving) opens a menu at the pointer.
+function contextMenu(el, items, opts = {}) {
+  const get = (e) => (typeof items === "function" ? items(e) : items);
+  const open = (e, x, y) => { const list = get(e); if (list?.length) menu(null, list, { ...opts, at: { x, y } }).then((v) => opts.onSelect?.(v, e)); };
+  // Android also fires contextmenu on a long-press: whichever comes first opens the menu, once
+  const onCtx = (e) => { e.preventDefault(); const already = lp.fired; cancel(); if (!already) open(e, e.clientX, e.clientY); lp.fired = false; };
+  const lp = { timer: 0, x: 0, y: 0, fired: false };
+  const cancel = () => { clearTimeout(lp.timer); lp.timer = 0; };
+  const onStart = (e) => {
+    if (e.touches.length !== 1) return cancel();
+    const p = e.touches[0];
+    lp.x = p.clientX; lp.y = p.clientY; lp.fired = false;
+    lp.timer = setTimeout(() => { lp.fired = true; navigator.vibrate?.(10); open(e, lp.x, lp.y); }, 500);
+  };
+  const onMove = (e) => { const p = e.touches[0]; if (p && Math.hypot(p.clientX - lp.x, p.clientY - lp.y) > 10) cancel(); };
+  const onEnd = (e) => { cancel(); if (lp.fired && e.cancelable) e.preventDefault(); };   // no click after a long-press
+  el.addEventListener("contextmenu", onCtx);
+  el.addEventListener("touchstart", onStart, { passive: true });
+  el.addEventListener("touchmove", onMove, { passive: true });
+  el.addEventListener("touchend", onEnd);
+  el.addEventListener("touchcancel", cancel);
+  return () => {
+    el.removeEventListener("contextmenu", onCtx);
+    el.removeEventListener("touchstart", onStart);
+    el.removeEventListener("touchmove", onMove);
+    el.removeEventListener("touchend", onEnd);
+    el.removeEventListener("touchcancel", cancel);
+  };
+}
+
 // ─── tabs.js ───
 // ── Tabs behaviour + range fill: plain markup, no element to register ──
 // <div class="tess-tabs" role="tablist" aria-label="…">
@@ -1190,6 +1647,8 @@ define("tess-sheet", TessSheet);
 define("tess-segmented", TessSegmented);
 define("tess-workspace", TessWorkspace);
 define("tess-player", TessPlayer);
+define("tess-stepper", TessStepper);
+define("tess-pin", TessPin);
 
 const Tessera = Object.freeze({
   version: VERSION,
@@ -1199,6 +1658,7 @@ const Tessera = Object.freeze({
   dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
   toast, copy, theme,
   selectTab, initTabs: initAllTabs, syncRange,
+  menu, contextMenu, money, initForms,
   styles: STYLES, style: styleApi,
   esc, avatar, initials, avatarColor,
   strings: STRINGS,

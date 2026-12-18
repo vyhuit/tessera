@@ -5,6 +5,8 @@ define("tess-sheet", TessSheet);
 define("tess-segmented", TessSegmented);
 define("tess-workspace", TessWorkspace);
 define("tess-player", TessPlayer);
+define("tess-stepper", TessStepper);
+define("tess-pin", TessPin);
 
 const Tessera = Object.freeze({
   version: VERSION,
@@ -14,6 +16,7 @@ const Tessera = Object.freeze({
   dialog, alert: alert_, confirm: confirm_, prompt: prompt_, choose,
   toast, copy, theme,
   selectTab, initTabs: initAllTabs, syncRange,
+  menu, contextMenu, money, initForms,
   styles: STYLES, style: styleApi,
   esc, avatar, initials, avatarColor,
   strings: STRINGS,

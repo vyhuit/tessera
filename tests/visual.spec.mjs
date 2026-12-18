@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SECTIONS = ["button", "list", "card", "field", "switch", "segmented", "chips", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "tabs", "range", "player", "table", "progress", "copy"];
+const SECTIONS = ["button", "list", "card", "field", "input-group", "number", "switch", "segmented", "chips", "badge", "meter", "banner", "empty", "avatar", "tiles", "code", "tabs", "range", "player", "table", "progress", "copy"];
 
 test("components", async ({ page }) => {
   const errors = [];
@@ -9,9 +9,17 @@ test("components", async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   for (const id of SECTIONS) {
     const stage = page.locator(`#${id} .demo__stage`).first();
-    // Scroll to an exact whole-pixel position (not scrollIntoViewIfNeeded): where that lands depends
-    // on the previous scroll, and a sub-pixel difference re-antialiases every edge in the shot.
-    await stage.evaluate((el) => window.scrollTo({ top: Math.round(el.getBoundingClientRect().top + window.scrollY) - 120, behavior: "instant" }));
+    // Text above every stage has fractional heights, so a stage's page position is fractional and changes whenever
+    // anything above it changes, re-antialiasing every edge in the shot. Move the stage onto a whole pixel with a
+    // margin (a layout offset; text in a fractionally translated layer rasterises differently), then scroll to a
+    // whole-pixel position (not scrollIntoViewIfNeeded, which depends on the previous scroll). Each snapshot then
+    // depends only on its own section.
+    await stage.evaluate((el) => {
+      el.style.marginTop = "";
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.marginTop = `${parseFloat(getComputedStyle(el).marginTop) + Math.ceil(top) - top}px`;
+      window.scrollTo({ top: Math.ceil(top) - 120, behavior: "instant" });
+    });
     await expect(stage, id).toHaveScreenshot(`${id}.png`, { mask: [page.locator(".tess-skeleton, .tess-spinner, .is-busy")] });
   }
   expect(errors).toEqual([]);

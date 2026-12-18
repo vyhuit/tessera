@@ -6,15 +6,15 @@
     <p>Every demo below is a real component, not a screenshot. Hit “Source” to copy the exact code that is running. Switch light/dark in the top corner to see both.</p>
   </header>
   <nav class="toc" aria-label="On this page">
-    <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card & stats</a><a href="#field">Field</a><a href="#switch">Switch & checkbox</a>
+    <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card & stats</a><a href="#field">Field</a><a href="#input-group">Input group</a><a href="#number">Number entry</a><a href="#switch">Switch & checkbox</a>
     <a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge & status</a><a href="#meter">Meter & charts</a><a href="#banner">Inline banner</a>
     <a href="#empty">Empty & loading</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code & keys</a>
     <a href="#tabs">Tabs</a><a href="#range">Range</a><a href="#player">Player</a><a href="#table">Table</a><a href="#progress">Ring & steps</a>
-    <a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+    <a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#menu">Menu</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
   </nav>
   <div class="doc-body">
     <nav class="toc-chips" aria-label="On this page">
-      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#tabs">Tabs</a><a href="#range">Range</a><a href="#player">Player</a><a href="#table">Table</a><a href="#progress">Steps</a><a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
+      <a href="#button">Button</a><a href="#list">List</a><a href="#card">Card</a><a href="#field">Field</a><a href="#input-group">Input group</a><a href="#number">Numbers</a><a href="#switch">Switch</a><a href="#segmented">Segmented</a><a href="#chips">Chips</a><a href="#badge">Badge</a><a href="#meter">Meter</a><a href="#banner">Banner</a><a href="#empty">Empty</a><a href="#avatar">Avatar</a><a href="#tiles">Tiles</a><a href="#code">Code</a><a href="#tabs">Tabs</a><a href="#range">Range</a><a href="#player">Player</a><a href="#table">Table</a><a href="#progress">Steps</a><a href="#sheet">Sheet</a><a href="#viewer">Viewer</a><a href="#dialog">Dialog</a><a href="#menu">Menu</a><a href="#toast">Toast</a><a href="#copy">Copy</a><a href="#icon">Icon</a>
     </nav>
 
     <section id="button">
@@ -111,6 +111,79 @@
   <span class="tess-field__label">Note</span>
   <textarea class="tess-textarea" placeholder="Reason for the exception…"></textarea>
 </label></div><!--/demo-->
+    </section>
+
+    <section id="input-group">
+      <h2><a class="anchor" href="#input-group">Input group</a></h2>
+      <p>One box that holds an input together with what belongs to it: a leading icon or prefix, then trailing units, icon buttons or a button. The group draws the border, the focus ring and the error state. The input inside is borderless. Put <code>tess-input-group</code> on the <strong>wrapper</strong> and <code>tess-input-group__input</code> on the <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code>. Icons and text go in <code>tess-input-group__addon</code>. A textarea grows with its text, and the buttons stay at the bottom. Two helpers need no setup: <code>data-tess-clear</code> clears the input and hides itself while the input is empty, and <code>data-tess-reveal</code> shows or hides a password.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><div class="tess-input-group tess-input-group--filled">
+  <span class="tess-input-group__addon"><tess-icon name="search"></tess-icon></span>
+  <input class="tess-input-group__input" type="search" placeholder="Name or email" aria-label="Search" value="ngoc">
+  <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" type="button" data-tess-clear aria-label="Clear"><tess-icon name="close"></tess-icon></button>
+</div>
+<label class="tess-field">
+  <span class="tess-field__label">Amount</span>
+  <span class="tess-input-group">
+    <input class="tess-input-group__input tess-input--num" data-tess-money value="1250000" aria-describedby="amt-unit">
+    <span class="tess-input-group__addon" id="amt-unit">VND</span>
+  </span>
+</label>
+<label class="tess-field">
+  <span class="tess-field__label">Password</span>
+  <span class="tess-input-group">
+    <input class="tess-input-group__input" type="password" value="correct horse" autocomplete="current-password">
+    <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" type="button" data-tess-reveal aria-label="Show password"><tess-icon name="eye"></tess-icon></button>
+  </span>
+</label>
+<label class="tess-field">
+  <span class="tess-field__label">Webhook URL</span>
+  <span class="tess-input-group">
+    <span class="tess-input-group__addon">https://</span>
+    <input class="tess-input-group__input" value="hooks.example.com/abc" readonly>
+    <button class="tess-btn tess-btn--tinted" type="button" data-tess-copy="https://hooks.example.com/abc" data-tess-copy-label="URL">Copy</button>
+  </span>
+</label>
+<div class="tess-input-group tess-input-group--pill">
+  <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" type="button" aria-label="Attach"><tess-icon name="paperclip"></tess-icon></button>
+  <textarea class="tess-input-group__input" rows="1" placeholder="Describe the pose…" aria-label="Message"></textarea>
+  <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" type="button" aria-label="Record"><tess-icon name="mic"></tess-icon></button>
+  <button class="tess-icon-btn tess-icon-btn--accent tess-icon-btn--sm" type="button" aria-label="Send"><tess-icon name="send"></tess-icon></button>
+</div></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>Class / attribute</th><th>Use</th></tr></thead><tbody>
+        <tr><td>tess-input-group</td><td>The wrapper. Variants: <code>--filled</code>, <code>--pill</code>, <code>--sm</code>, <code>--lg</code>. Set <code>--tess-group-max</code> to change how tall a textarea may grow (default 160px).</td></tr>
+        <tr><td>tess-input-group__input</td><td>The <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code>. <code>aria-invalid="true"</code> and <code>disabled</code> on it style the whole group.</td></tr>
+        <tr><td>tess-input-group__addon</td><td>An icon, prefix or unit. Not clickable. Buttons go straight into the group (<code>tess-icon-btn</code>, <code>tess-btn</code>).</td></tr>
+        <tr><td>data-tess-clear</td><td>On a button: clears the input, fires <code>input</code> + <code>change</code>, and is hidden while the input is empty.</td></tr>
+        <tr><td>data-tess-reveal</td><td>On a button: switches a password input to text and back, and keeps <code>aria-pressed</code> and the eye icon in step.</td></tr>
+      </tbody></table></div>
+      <p><strong>Search, wrong vs right:</strong> <code>&lt;input class="tess-search"&gt;</code> is a common slip. Tessera now draws the icon for it too. The documented forms are <code>&lt;label class="tess-search"&gt;&lt;input class="tess-input"&gt;&lt;/label&gt;</code> or, for new code, an input group with a search icon addon like the first example.</p>
+    </section>
+
+    <section id="number">
+      <h2><a class="anchor" href="#number">Number entry</a></h2>
+      <p>Three ways to enter numbers. A <strong>stepper</strong> is for small counts (sets, reps, guests): <code>&lt;tess-stepper&gt;</code> wraps a number input and adds −/+ buttons that repeat while held. ↑ ↓ work on the input, and values stay within <code>min</code>/<code>max</code>. A <strong>money input</strong> groups digits as you type and keeps the caret in place: add <code>data-tess-money</code> (or call <code>Tessera.money(input)</code>). Its form value is the plain number. A <strong>PIN</strong> is for one-time codes: <code>&lt;tess-pin&gt;</code> takes paste and the phone’s code autofill, and fires <code>complete</code> when every cell is filled.</p>
+      <div class="demo" data-style="max-width:520px;width:100%;justify-self:center"><div class="tess-list">
+  <div class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Sets</span></span><tess-stepper><input type="number" min="1" max="10" step="1" value="3" aria-label="Sets"></tess-stepper></div>
+  <div class="tess-item"><span class="tess-item__main"><span class="tess-item__title">Weight</span></span><tess-stepper unit="kg"><input type="number" min="0" max="300" step="2.5" value="40" aria-label="Weight in kg"></tess-stepper></div>
+</div>
+<label class="tess-field">
+  <span class="tess-field__label">Monthly budget</span>
+  <input class="tess-input tess-input--num" data-tess-money name="budget" value="15000000">
+  <span class="tess-field__hint">Posts as a plain number: <output id="budget-raw">15000000</output></span>
+</label>
+<div class="tess-field" style="justify-items:center">
+  <span class="tess-field__label" id="pin-label">Enter the 6-digit code</span>
+  <tess-pin length="6" aria-labelledby="pin-label" id="demo-pin"></tess-pin>
+  <span class="tess-field__hint">Try 123456, or anything else to see the error</span>
+</div><!--hide--><script>
+document.querySelector('[name="budget"]')?.closest('label').addEventListener('input', (e) => { const o = document.getElementById('budget-raw'); if (o) o.textContent = e.target.dataset.value || '—'; });
+document.getElementById('demo-pin')?.addEventListener('complete', (e) => e.detail.value === '123456' ? Tessera.toast('Code accepted', { tone: 'ok' }) : e.target.error());
+</script><!--/hide--></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>API</th><th>Use</th></tr></thead><tbody>
+        <tr><td>&lt;tess-stepper&gt;</td><td>Wraps <code>&lt;input type="number" min max step value aria-label&gt;</code>. Attributes: <code>size="sm"</code>, <code>unit="kg"</code>. <code>.step(n)</code>, <code>.value</code>, <code>.valueAsNumber</code>. The input fires <code>input</code> on every step and <code>change</code> when a press ends. Set <code>--tess-stepper-width</code> for long numbers.</td></tr>
+        <tr><td>Tessera.money(input, opts)</td><td>Returns <code>{ value, set(n), format(n), destroy() }</code>. <code>opts</code>: <code>locale</code> (default from <code>&lt;html lang&gt;</code>), <code>decimals</code> (default 0), <code>submitRaw</code> (default true: the input’s <code>name</code> moves to a hidden input with the plain number). Markup: <code>data-tess-money</code>, <code>data-decimals</code>, <code>data-locale</code>. The plain value is also in <code>input.dataset.value</code>.</td></tr>
+        <tr><td>&lt;tess-pin&gt;</td><td>Attributes: <code>length</code> (default 6), <code>name</code>, <code>mask</code> (dots), <code>pattern="alnum"</code>, <code>disabled</code>. Events: <code>input</code>, <code>complete</code> (<code>detail.value</code>). Methods: <code>.value</code>, <code>.clear()</code>, <code>.error()</code> (shakes, clears and keeps focus, with no shake under reduced motion).</td></tr>
+      </tbody></table></div>
     </section>
 
     <section id="switch">
@@ -424,6 +497,37 @@ p.addEventListener("tess-seek", (e) => console.log("user moved to", e.detail.tim
         <tr><td>Tessera.prompt(opts)</td><td>The string the user entered, or <code>null</code> if canceled. Adds <code>label</code>, <code>value</code>, <code>placeholder</code>, <code>type</code>, <code>inputmode</code>, <code>hint</code>, <code>required</code>, <code>validate(v)</code>: return an error string when invalid.</td></tr>
         <tr><td>Tessera.choose(opts)</td><td>The chosen option’s <code>value</code>, or <code>null</code>. <code>options: [{label, value, tone}]</code>.</td></tr>
         <tr><td>Tessera.alert(opts)</td><td><code>true</code> once the user closes the dialog.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="menu">
+      <h2><a class="anchor" href="#menu">Menu</a></h2>
+      <p>A short list of actions that opens from a button (overflow “•••”, a switcher) or from a right-click or long-press. On wide screens it opens next to its button and stays inside the window. On phones the same list opens in a bottom sheet. <code>Tessera.menu()</code> returns a Promise with the chosen value, or <code>null</code>. It supports icons, a hint, checked items, danger and disabled items, group headings and separators. Keyboard: ↑ ↓, Home/End, typing a letter, Enter, and Esc, which returns focus to the button. For one choice that needs attention, use <code>Tessera.choose()</code> instead.</p>
+      <div class="demo" data-center><div class="tess-cluster">
+  <button class="tess-icon-btn" type="button" aria-label="More actions" onclick="Tessera.menu(this, [
+    { label: 'Edit', value: 'edit', icon: 'edit', hint: 'E' },
+    { label: 'Duplicate', value: 'dup', icon: 'copy' },
+    { label: 'Share', value: 'share', icon: 'share' },
+    { label: 'Archive', value: 'archive', icon: 'folder', disabled: true },
+    '-',
+    { label: 'Delete', value: 'delete', icon: 'trash', danger: true },
+  ]).then((v) => v && Tessera.toast('Selected: ' + v))"><tess-icon name="more"></tess-icon></button>
+  <button class="tess-btn tess-btn--secondary" type="button" onclick="Tessera.menu(this, [
+    { heading: 'Family' },
+    { label: 'Household budget', value: 'home', checked: true },
+    { label: 'Kids', value: 'kids', checked: false },
+    { heading: 'Work' },
+    { label: 'Team travel', value: 'travel', checked: false },
+  ], { title: 'Switch space' }).then((v) => v && Tessera.toast('Space: ' + v))">Household budget <tess-icon name="chevron-down"></tess-icon></button>
+  <div class="tess-card tess-card--flat" id="ctx-demo" style="padding:16px 20px;user-select:none;-webkit-user-select:none">Right-click or long-press here</div>
+</div><!--hide--><script>
+addEventListener('DOMContentLoaded', () => Tessera.contextMenu(document.getElementById('ctx-demo'), [
+  { label: 'Open', value: 'open', icon: 'external' }, { label: 'Rename', value: 'rename', icon: 'edit' }, '-', { label: 'Remove', value: 'remove', icon: 'trash', danger: true },
+], { onSelect: (v) => v && Tessera.toast('Selected: ' + v) }));
+</script><!--/hide--></div><!--/demo-->
+      <div class="api-wrap"><table class="api"><thead><tr><th>Function</th><th>Returns</th></tr></thead><tbody>
+        <tr><td>Tessera.menu(anchor, items, opts)</td><td>The chosen item’s <code>value</code>, or <code>null</code>. <code>items</code>: <code>{ label, value, icon, hint, checked, danger, disabled, onSelect }</code>, <code>'-'</code> for a separator, <code>{ heading }</code> for a group title. <code>opts</code>: <code>align</code> (<code>start</code>/<code>end</code>), <code>at: {x, y}</code>, <code>title</code> (shown on the phone sheet). Calling it again on the same button closes the menu.</td></tr>
+        <tr><td>Tessera.contextMenu(el, items, opts)</td><td>Right-click (mouse) or long-press (touch) on <code>el</code> opens the menu at the pointer. <code>items</code> may be a function of the event. <code>opts.onSelect(value, event)</code>. Returns a function that detaches the listeners.</td></tr>
       </tbody></table></div>
     </section>
 

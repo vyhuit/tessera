@@ -68,12 +68,12 @@ const stylesCss = `@layer tessera.tokens {\n${STYLE_NAMES.map((name) => {
 
 // ── gom CSS ─────────────────────────────────────────────────
 const LAYERS = "@layer tessera.tokens, tessera.reset, tessera.base, tessera.components;\n";
-const cssParts = ["base.css", "layout.css", "components.css", "chrome.css", "app.css", "media.css", "styles.css", "overlays.css"].map((f) => readFileSync(src("css/" + f), "utf8"));
+const cssParts = ["base.css", "layout.css", "components.css", "forms.css", "chrome.css", "app.css", "media.css", "styles.css", "overlays.css"].map((f) => readFileSync(src("css/" + f), "utf8"));
 const fonts = readFileSync(src("fonts/fonts.css"), "utf8");
 const css = banner("CSS") + LAYERS + fonts + "\n" + tokensCss + stylesCss + "\n" + cssParts.join("\n") + "\n@layer tessera.components { tess-sheet { display: contents; } }\n";
 
 // ── bundle JS (order = dependencies) ─────────────────────────
-const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "viewer.js", "dialog.js", "controls.js", "tabs.js", "workspace.js", "player.js", "index.js"];
+const jsOrder = ["util.js", "icons.js", "toast.js", "sheet.js", "viewer.js", "dialog.js", "controls.js", "forms.js", "menu.js", "tabs.js", "workspace.js", "player.js", "index.js"];
 const js = banner("JS") + `(() => {
 "use strict";
 const VERSION = ${JSON.stringify(VERSION)};

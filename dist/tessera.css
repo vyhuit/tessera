@@ -1,4 +1,4 @@
-/*! Tessera 1.5.0 — CSS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.6.0 — CSS · MIT License · https://tessera.trustedhub.qzz.io */
 @layer tessera.tokens, tessera.reset, tessera.base, tessera.components;
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/be-vietnam-pro-400-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/be-vietnam-pro-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
@@ -617,6 +617,171 @@
   @keyframes tess-spin { to { rotate: 360deg; } }
   @keyframes tess-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
   @keyframes tess-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--tone) 0%, transparent); } 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--tone) 45%, transparent); } }
+}
+
+/* ── Form controls built from parts: input group, stepper, PIN, menu ──
+   Input group and stepper are plain CSS; <tess-stepper>, <tess-pin>, Tessera.money() and Tessera.menu() add behaviour. */
+@layer tessera.components {
+
+  /* ── Input group: one bordered box with an optional leading slot, the input, and trailing controls ──
+     <div class="tess-input-group">
+       <span class="tess-input-group__addon"><tess-icon name="search"></tess-icon></span>
+       <input class="tess-input-group__input" type="search" aria-label="Search">
+       <button class="tess-icon-btn tess-icon-btn--plain tess-icon-btn--sm" data-tess-clear aria-label="Clear">…</button>
+     </div>
+     The focus ring, error state and disabled state belong to the group, not to the input. */
+  .tess-input-group {
+    display: flex; align-items: center; gap: var(--tess-space-1); min-width: 0; width: 100%;
+    min-height: var(--tess-size-control); padding: 0 var(--tess-space-1);
+    background: var(--tess-color-surface); color: var(--tess-color-ink);
+    border: 1px solid var(--tess-color-line-strong); border-radius: var(--tess-radius-md);
+    transition: border-color var(--tess-motion-fast), box-shadow var(--tess-motion-fast), background-color var(--tess-motion-fast);
+  }
+  .tess-input-group:focus-within { border-color: var(--tess-color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 18%, transparent); }
+  .tess-input-group:has(> .tess-input-group__input[aria-invalid="true"]) { border-color: var(--tess-color-bad); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-bad) 14%, transparent); }
+  .tess-input-group:has(> .tess-input-group__input:disabled) { opacity: .5; }
+  .tess-input-group__input {
+    flex: 1; min-width: 0; align-self: stretch; min-height: calc(var(--tess-size-control) - 2px);
+    padding: 0 var(--tess-space-2); border: 0; background: transparent; color: inherit; outline: none;
+    font: inherit; font-size: max(16px, var(--tess-text-md)); /* below 16px iOS zooms in on focus */
+    -webkit-appearance: none; appearance: none;
+  }
+  .tess-input-group__input::placeholder { color: var(--tess-color-ink-3); }
+  .tess-input-group__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  /* The ring is drawn by the group (:focus-within), so the input itself shows none, even with keyboard focus */
+  .tess-input-group__input:focus-visible { outline: none; }
+  /* A leading/trailing slot: icon, unit or prefix text. Not interactive. */
+  .tess-input-group__addon {
+    flex: none; display: inline-flex; align-items: center; gap: var(--tess-space-1);
+    padding: 0 var(--tess-space-2); color: var(--tess-color-ink-3); font-size: var(--tess-text-md); white-space: nowrap; user-select: none;
+  }
+  .tess-input-group__addon > tess-icon, .tess-input-group__addon > svg { width: 18px; height: 18px; }
+  .tess-input-group__addon:first-child { padding-inline-start: var(--tess-space-2); padding-inline-end: 0; }
+  .tess-input-group__addon:last-child { padding-inline-start: 0; padding-inline-end: var(--tess-space-2); }
+  /* Buttons inside the group never grow the box */
+  .tess-input-group > .tess-btn { min-height: calc(var(--tess-size-control) - 10px); padding: 0 var(--tess-space-3); font-size: var(--tess-text-sm); border-radius: calc(var(--tess-radius-md) - 3px); flex: none; }
+  .tess-input-group > .tess-icon-btn { flex: none; }
+  .tess-input-group > .tess-icon-btn:not(.tess-icon-btn--sm) { width: 36px; height: 36px; }
+  .tess-input-group > [data-tess-clear][hidden] { display: none; }
+  /* Multi-line (composer): a textarea grows with its text up to --tess-group-max (default 160px), buttons sit at the bottom */
+  .tess-input-group:has(> textarea) { align-items: flex-end; padding-block: 3px; }
+  textarea.tess-input-group__input { min-height: calc(var(--tess-size-control) - 8px); max-height: var(--tess-group-max, 160px); padding-block: 9px; resize: none; line-height: var(--tess-leading-normal); field-sizing: content; }
+  .tess-input-group:has(> textarea) > .tess-input-group__addon { align-self: flex-end; min-height: calc(var(--tess-size-control) - 8px); }
+  /* Variants */
+  .tess-input-group--filled { background: var(--tess-color-surface-2); border-color: transparent; }
+  .tess-input-group--filled:focus-within { background: var(--tess-color-surface); }
+  .tess-input-group--pill { border-radius: var(--tess-radius-full); padding-inline: var(--tess-space-2); }
+  .tess-input-group--pill > .tess-btn { border-radius: var(--tess-radius-full); }
+  .tess-input-group--sm { min-height: var(--tess-size-control-sm); }
+  .tess-input-group--sm > .tess-input-group__input { min-height: calc(var(--tess-size-control-sm) - 2px); }
+  .tess-input-group--sm > .tess-btn { min-height: calc(var(--tess-size-control-sm) - 8px); }
+  .tess-input-group--sm > .tess-icon-btn:not(.tess-icon-btn--sm) { width: 28px; height: 28px; }
+  .tess-input-group--lg { min-height: 54px; border-radius: var(--tess-radius-lg); }
+  .tess-input-group--lg > .tess-input-group__input { min-height: 52px; font-size: var(--tess-text-lg); }
+
+  /* Common misuse guard: class="tess-search" put on the <input> itself (instead of a wrapper) still gets the icon */
+  input.tess-search {
+    padding-left: 40px; background-color: var(--tess-color-surface-2); border-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 13px center; background-size: 18px;
+  }
+  input.tess-search:focus { background-color: var(--tess-color-surface); }
+
+  /* Numbers: tabular figures, right aligned (amounts, quantities) */
+  .tess-input--num, .tess-input-group__input.tess-input--num { font-variant-numeric: tabular-nums; text-align: right; }
+
+  /* ── Stepper: −/+ around a number ──
+     <tess-stepper><input type="number" min="0" max="20" step="1" value="3" aria-label="Sets"></tess-stepper>
+     The element adds the buttons. Without JS it is still a number input. */
+  tess-stepper, .tess-stepper {
+    display: inline-flex; align-items: center; gap: 2px; min-height: var(--tess-size-control); padding: 3px;
+    background: var(--tess-color-surface-2); border-radius: var(--tess-radius-md); max-width: 100%;
+  }
+  tess-stepper:focus-within, .tess-stepper:focus-within { box-shadow: 0 0 0 2px var(--tess-color-accent); }
+  .tess-stepper__btn {
+    display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0;
+    border-radius: calc(var(--tess-radius-md) - 3px); background: var(--tess-color-surface); color: var(--tess-color-ink);
+    box-shadow: var(--tess-shadow-sm); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    transition: transform var(--tess-motion-fast) var(--tess-motion-ease), opacity var(--tess-motion-fast);
+  }
+  /* 44px touch area around the 38px button */
+  .tess-stepper__btn { position: relative; }
+  .tess-stepper__btn::after { content: ""; position: absolute; inset: -3px; }
+  .tess-stepper__btn > tess-icon, .tess-stepper__btn > svg { width: 18px; height: 18px; }
+  .tess-stepper__btn:active:not(:disabled) { transform: scale(.92); }
+  .tess-stepper__btn:disabled { opacity: .35; box-shadow: none; }
+  tess-stepper > input, .tess-stepper > input {
+    width: var(--tess-stepper-width, 4.5ch); min-width: 0; height: 38px; padding: 0 2px; border: 0; background: transparent; outline: none;
+    color: var(--tess-color-ink); font: inherit; font-size: max(16px, var(--tess-text-md)); font-weight: var(--tess-weight-semibold);
+    font-variant-numeric: tabular-nums; text-align: center; -moz-appearance: textfield; appearance: textfield;
+  }
+  tess-stepper > input::-webkit-outer-spin-button, tess-stepper > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  tess-stepper > input:focus-visible { outline: none; }
+  tess-stepper[size="sm"] { min-height: var(--tess-size-control-sm); padding: 2px; }
+  tess-stepper[size="sm"] .tess-stepper__btn, tess-stepper[size="sm"] > input { width: 30px; height: 30px; }
+  tess-stepper[size="sm"] > input { width: var(--tess-stepper-width, 3.5ch); }
+  tess-stepper[size="sm"] .tess-stepper__btn > svg { width: 16px; height: 16px; }
+  tess-stepper[size="sm"] .tess-stepper__btn::after { inset: -7px -3px; }
+  /* Unit after the number: <tess-stepper unit="kg"> */
+  .tess-stepper__unit { padding-inline-end: var(--tess-space-1); color: var(--tess-color-ink-3); font-size: var(--tess-text-sm); }
+
+  /* ── PIN / one-time code: <tess-pin length="6"></tess-pin> ── */
+  tess-pin { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--tess-space-2); max-width: 100%; }
+  tess-pin > input {
+    position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; margin: 0; opacity: 0;
+    font-size: 16px; color: transparent; background: transparent; caret-color: transparent; letter-spacing: 2em; outline: none; z-index: 1;
+  }
+  .tess-pin__cell {
+    display: grid; place-items: center; width: clamp(36px, 11vw, 48px); height: 56px;
+    background: var(--tess-color-surface); border: 1px solid var(--tess-color-line-strong); border-radius: var(--tess-radius-md);
+    font-size: var(--tess-text-xl); font-weight: var(--tess-weight-semibold); font-variant-numeric: tabular-nums; color: var(--tess-color-ink);
+    transition: border-color var(--tess-motion-fast), box-shadow var(--tess-motion-fast);
+  }
+  .tess-pin__cell.is-filled { border-color: var(--tess-color-ink-3); }
+  tess-pin:focus-within .tess-pin__cell.is-active { border-color: var(--tess-color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tess-color-accent) 18%, transparent); }
+  tess-pin:focus-within .tess-pin__cell.is-active:empty::after { content: ""; width: 2px; height: 26px; background: var(--tess-color-accent); animation: tess-blink 1s steps(1) infinite; }
+  tess-pin[aria-invalid="true"] .tess-pin__cell { border-color: var(--tess-color-bad); }
+  tess-pin.is-shaking { animation: tess-shake .36s var(--tess-motion-ease); }
+  tess-pin[disabled] { opacity: .5; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { tess-pin.is-shaking { animation: none; } tess-pin:focus-within .tess-pin__cell.is-active:empty::after { animation: none; } }
+  @keyframes tess-shake { 20% { translate: -8px 0; } 40% { translate: 7px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
+  @keyframes tess-blink { 50% { opacity: 0; } }
+
+  /* ── Menu (Tessera.menu): anchored popover on wide screens, list in a bottom sheet on phones ── */
+  .tess-menu {
+    position: fixed; inset: auto; margin: 0; z-index: var(--tess-z-overlay);
+    min-width: 200px; max-width: min(320px, calc(100vw - 16px)); max-height: var(--tess-menu-max, 70vh); overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--tess-space-1); border: 0; border-radius: var(--tess-radius-md);
+    background: var(--tess-color-surface); color: var(--tess-color-ink);
+    box-shadow: var(--tess-shadow-lg), inset 0 0 0 1px var(--tess-color-line);
+    opacity: 0; scale: .97; transform-origin: var(--tess-menu-origin, top left);
+    transition: opacity var(--tess-motion-fast) var(--tess-motion-ease), scale var(--tess-motion-fast) var(--tess-motion-ease);
+  }
+  .tess-menu.is-open { opacity: 1; scale: 1; }
+  .tess-menu:popover-open { display: block; }
+  .tess-menu__item {
+    display: flex; align-items: center; gap: var(--tess-space-3); width: 100%; min-height: 40px; padding: 0 var(--tess-space-3);
+    border: 0; border-radius: calc(var(--tess-radius-md) - 4px); background: transparent; color: inherit;
+    font: inherit; font-size: var(--tess-text-md); text-align: start; cursor: pointer; outline: none;
+  }
+  @media (pointer: coarse) { .tess-menu__item { min-height: 44px; } }
+  .tess-menu__item:focus-visible, .tess-menu__item:focus, .tess-menu__item.is-active { background: var(--tess-color-surface-2); }
+  @media (hover: hover) { .tess-menu__item:hover:not([aria-disabled="true"]) { background: var(--tess-color-surface-2); } }
+  .tess-menu__item[aria-disabled="true"] { opacity: .4; cursor: default; }
+  .tess-menu__item--danger { color: var(--tess-color-bad); }
+  .tess-menu__icon > svg, .tess-menu__check > svg { display: block; width: 100%; height: 100%; }
+  .tess-menu__icon { flex: none; width: 18px; height: 18px; color: var(--tess-color-ink-2); }
+  .tess-menu__item--danger .tess-menu__icon { color: inherit; }
+  .tess-menu__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tess-menu__hint { flex: none; color: var(--tess-color-ink-3); font-size: var(--tess-text-sm); }
+  .tess-menu__check { flex: none; width: 18px; height: 18px; color: var(--tess-color-accent); visibility: hidden; }
+  .tess-menu__item[aria-checked="true"] .tess-menu__check { visibility: visible; }
+  .tess-menu__heading { padding: var(--tess-space-2) var(--tess-space-3) var(--tess-space-1); color: var(--tess-color-ink-3); font-size: var(--tess-text-xs); font-weight: var(--tess-weight-semibold); text-transform: uppercase; letter-spacing: .04em; }
+  .tess-menu__sep { height: 1px; margin: var(--tess-space-1) var(--tess-space-2); background: var(--tess-color-line); }
+  /* Phone: the same list inside a sheet, as a grouped card with 48px rows */
+  .tess-menu--sheet { position: static; z-index: auto; max-width: none; max-height: none; width: 100%; opacity: 1; scale: 1; padding: var(--tess-space-1); border-radius: var(--tess-radius-lg); box-shadow: var(--tess-shadow-sm), inset 0 0 0 1px var(--tess-color-line); }
+  .tess-menu--sheet .tess-menu__item { min-height: 48px; }
+  @media (prefers-reduced-motion: reduce) { .tess-menu { transition: none; } }
 }
 
 /* ── App chrome: top bar, bottom tab bar (phone), pill tabs (desktop) ── */

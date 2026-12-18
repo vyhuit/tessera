@@ -68,7 +68,7 @@ const opens = (css.match(/{/g) || []).length, closes = (css.match(/}/g) || []).l
 // ── 3. no hard-coded colours in components ──
 console.log("Tokens are the law:");
 const ALLOW = /#fff\b|#000\b|%23|rgba\(0, 0, 0|rgba\(255, 255, 255/; // pure white/black (switch knob, shadows), data URIs
-for (const f of ["layout.css", "components.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
+for (const f of ["layout.css", "components.css", "forms.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
   const lines = readFileSync(join(root, "src/css", f), "utf8").split("\n");
   const real = lines.map((l, i) => [l, i + 1]).filter(([l]) => {
     const colors = l.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) || [];
@@ -79,7 +79,7 @@ for (const f of ["layout.css", "components.css", "chrome.css", "app.css", "media
 
 // ── 4. phone-safe grids: a bare 1fr column never shrinks below its content → page wider than the phone ──
 console.log("Phone-safe grids (minmax(0, 1fr), never a bare 1fr):");
-for (const f of ["layout.css", "components.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
+for (const f of ["layout.css", "components.css", "forms.css", "chrome.css", "app.css", "media.css", "overlays.css"]) {
   const lines = readFileSync(join(root, "src/css", f), "utf8").split("\n");
   const hits = lines.map((l, i) => [l, i + 1]).filter(([l]) => /grid-template-columns:[^;]*/.test(l)).filter(([l]) => {
     let v = l.match(/grid-template-columns:([^;]*)/)[1], i;
