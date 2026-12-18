@@ -224,6 +224,15 @@ test.describe("touch gestures", () => {
   test.use({ hasTouch: true });
 
   // Drag one finger from → to in `steps` moves, `ms` apart (fast = a flick, slow = a careful drag)
+  // Double-tap with explicit event timestamps 100ms apart. CDP waits for the page to handle each event, and the
+  // first tap on a zoomed image waits for a heavy frame (~200ms on the release server), so wall-clock taps 80ms
+  // apart reached the viewer ~270–300ms apart — at its 300ms double-tap limit (flaky). Real taps carry the time
+  // the finger touched, which is what the timestamp parameter reproduces.
+  async function doubleTap(cdp, p) {
+    const t0 = Date.now() / 1000;
+    for (const [type, dt] of [["touchStart", 0], ["touchEnd", 0.04], ["touchStart", 0.1], ["touchEnd", 0.14]])
+      await cdp.send("Input.dispatchTouchEvent", { type, timestamp: t0 + dt, touchPoints: type === "touchStart" ? [{ x: p.x, y: p.y }] : [] });
+  }
   async function drag(page, from, to, { steps = 8, ms = 16 } = {}) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from.x, y: from.y }] });
@@ -314,18 +323,10 @@ test.describe("touch gestures", () => {
     await drag(page, c, { x: c.x - 120, y: c.y });
     await expect(v.locator(".tess-viewer__count")).toHaveText("1 / 3");
     // double-tap → back to 1×
-    for (let i = 0; i < 2; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await page.waitForTimeout(80);
-    }
+    await doubleTap(cdp, c);
     await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(1);
     // double-tap again → 2.5×, keys + − 0
-    for (let i = 0; i < 2; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await page.waitForTimeout(80);
-    }
+    await doubleTap(cdp, c);
     await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(2.5);
     await page.keyboard.press("0");
     await expect.poll(() => page.evaluate(() => window.__v.zoom)).toBe(1);
