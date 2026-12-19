@@ -129,3 +129,21 @@ function canDragFrom(target, root, axis, dir) {
 
 // Release decision shared by every "drag to dismiss": far enough, or flicked fast enough the same way
 const flung = (d, v, far = 120) => Math.abs(d) > far || (Math.abs(v) > 0.5 && Math.abs(d) > 20 && Math.sign(v) === Math.sign(d));
+
+// ── Server-rendered markup (1.9) ──
+// Elements that enhance markup the app rendered must not write to the DOM before a framework hydrates it. Two rules:
+// 1. Wait until the parser is done with the element's children (a script in <head> upgrades an element before its
+//    children exist): done when the document is parsed or any node follows the element's subtree.  2. Write an attribute / text only when it differs from what is there (`setAttr`, `setText`,
+//    `setFlag`), so markup rendered in the documented initial state gets zero writes.
+function whenParsed(el, f) {
+  let n = el;
+  while (n && !n.nextSibling) n = n.parentNode;
+  if (document.readyState !== "loading" || n) f();
+  else document.addEventListener("DOMContentLoaded", f, { once: true });
+}
+function setAttr(el, name, value) {
+  if (value == null || value === false) { if (el.hasAttribute(name)) el.removeAttribute(name); }
+  else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+}
+const setFlag = (el, prop, on) => { if (el[prop] !== on) el[prop] = on; };
+const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };

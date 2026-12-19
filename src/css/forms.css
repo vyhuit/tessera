@@ -71,7 +71,7 @@
 
   /* ── Stepper: −/+ around a number ──
      <tess-stepper><input type="number" min="0" max="20" step="1" value="3" aria-label="Sets"></tess-stepper>
-     The element adds the buttons. Without JS it is still a number input. */
+     The element adds the buttons, or wires up buttons rendered on the server (docs/frameworks.md). Without JS it is still a number input. */
   tess-stepper, .tess-stepper {
     display: inline-flex; align-items: center; gap: 2px; min-height: var(--tess-size-control); padding: 3px;
     background: var(--tess-color-surface-2); border-radius: var(--tess-radius-md); max-width: 100%;
@@ -99,12 +99,12 @@
   tess-stepper[size="sm"] { min-height: var(--tess-size-control-sm); padding: 2px; }
   tess-stepper[size="sm"] .tess-stepper__btn, tess-stepper[size="sm"] > input { width: 30px; height: 30px; }
   tess-stepper[size="sm"] > input { width: var(--tess-stepper-width, 3.5ch); }
-  tess-stepper[size="sm"] .tess-stepper__btn > svg { width: 16px; height: 16px; }
+  tess-stepper[size="sm"] .tess-stepper__btn > :is(svg, tess-icon) { width: 16px; height: 16px; }
   tess-stepper[size="sm"] .tess-stepper__btn::after { inset: -7px -3px; }
   /* Large: the number is the focus of the screen (portion, quantity) */
   tess-stepper[size="lg"] { min-height: 60px; gap: var(--tess-space-2); padding: 4px; border-radius: var(--tess-radius-lg); }
   tess-stepper[size="lg"] .tess-stepper__btn { width: 52px; height: 52px; border-radius: calc(var(--tess-radius-lg) - 4px); }
-  tess-stepper[size="lg"] .tess-stepper__btn > svg { width: 22px; height: 22px; }
+  tess-stepper[size="lg"] .tess-stepper__btn > :is(svg, tess-icon) { width: 22px; height: 22px; }
   tess-stepper[size="lg"] > input { width: var(--tess-stepper-width, 3.5ch); height: 52px; font-size: var(--tess-text-3xl); font-weight: var(--tess-weight-bold); }
   /* Unit after the number: <tess-stepper unit="kg"> */
   .tess-stepper__unit { padding-inline-end: var(--tess-space-1); color: var(--tess-color-ink-3); font-size: var(--tess-text-sm); }

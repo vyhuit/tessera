@@ -2,6 +2,10 @@
 
 const decimalsOf = (n) => { const s = String(n); const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
 const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+// Write an input's value through the prototype setter. React tracks writes to the instance's .value, so a plain write
+// followed by an "input" event never reaches a controlled input's onChange (1.9).
+const NATIVE_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+const setValue = (input, v) => NATIVE_VALUE.call(input, v);
 
 // Press and hold repeats: first repeat after 400ms, then faster (120ms → 40ms)
 function holdRepeat(btn, step) {
@@ -22,28 +26,47 @@ function holdRepeat(btn, step) {
 // <tess-stepper [size="sm"] [unit="kg"]><input type="number" min max step value aria-label></tess-stepper>
 // Adds −/+ buttons. Values are clamped to min/max and rounded to the step's decimals. The input fires "input" on
 // each step and "change" when a press ends, like typing. .value / .valueAsNumber proxy the input.
+// Server rendering (1.9): render the buttons (and unit) yourself and the element only wires them up — no node is
+// added, no attribute set while the markup matches the value (`disabled` on − at min / + at max):
+//   <tess-stepper unit="kg">
+//     <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Decrease"><tess-icon name="minus"></tess-icon></button>
+//     <input type="number" inputmode="decimal" name="kg" min="0" max="300" step="2.5" value="40" aria-label="Weight">
+//     <span class="tess-stepper__unit" aria-hidden="true">kg</span>
+//     <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Increase"><tess-icon name="plus"></tess-icon></button>
+//   </tess-stepper>
+// The value is submitted by the <input> (give it a `name`).
 class TessStepper extends HTMLElement {
-  connectedCallback() {
-    if (this._ready) return;
+  connectedCallback() { if (!this._ready) whenParsed(this, () => this.#init()); }
+  #init() {
+    if (this._ready || !this.isConnected) return;
     const input = this.querySelector("input");
     if (!input) return;
     this._ready = true;
     this.input = input;
-    if (!input.hasAttribute("inputmode")) input.inputMode = decimalsOf(input.step || 1) ? "decimal" : "numeric";
-    const mk = (dir) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "tess-stepper__btn"; b.tabIndex = -1;   // the input owns keyboard focus (↑ ↓)
-      b.setAttribute("aria-label", t(dir < 0 ? "decrease" : "increase"));
-      b.innerHTML = icon(dir < 0 ? "minus" : "plus");
+    const own = [...this.children].filter((c) => c.classList.contains("tess-stepper__btn"));
+    const wire = (b, dir) => {
       holdRepeat(b, () => this.step(dir));
       b.addEventListener("pointerup", () => fire(input, "change"));
       return b;
     };
-    this.dec = mk(-1); this.inc = mk(1);
-    input.before(this.dec);
-    input.after(this.inc);
-    const unit = this.getAttribute("unit");
-    if (unit) { const u = document.createElement("span"); u.className = "tess-stepper__unit"; u.textContent = unit; u.setAttribute("aria-hidden", "true"); this.inc.before(u); }
+    if (own.length >= 2) {
+      // Server markup: first button is −, last is +
+      this.dec = wire(own[0], -1); this.inc = wire(own[own.length - 1], 1);
+    } else {
+      if (!input.hasAttribute("inputmode")) input.inputMode = decimalsOf(input.step || 1) ? "decimal" : "numeric";
+      const mk = (dir) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tess-stepper__btn"; b.tabIndex = -1;   // the input owns keyboard focus (↑ ↓)
+        b.setAttribute("aria-label", t(dir < 0 ? "decrease" : "increase"));
+        b.innerHTML = icon(dir < 0 ? "minus" : "plus");
+        return wire(b, dir);
+      };
+      this.dec = mk(-1); this.inc = mk(1);
+      input.before(this.dec);
+      input.after(this.inc);
+      const unit = this.getAttribute("unit");
+      if (unit) { const u = document.createElement("span"); u.className = "tess-stepper__unit"; u.textContent = unit; u.setAttribute("aria-hidden", "true"); this.inc.before(u); }
+    }
     input.addEventListener("input", () => this.#sync());
     input.addEventListener("change", () => { this.#clampInput(); this.#sync(); });
     input.addEventListener("keydown", (e) => {
@@ -59,26 +82,26 @@ class TessStepper extends HTMLElement {
   get stepSize() { const s = this.#num("step", 1); return s > 0 ? s : 1; }
   get valueAsNumber() { const v = parseFloat(String(this.input.value).replace(",", ".")); return Number.isFinite(v) ? v : null; }
   get value() { return this.input?.value ?? ""; }
-  set value(v) { this.input.value = v; this.#clampInput(); this.#sync(); }
+  set value(v) { setValue(this.input, v); this.#clampInput(); this.#sync(); }
   #fmt(v) { return String(Number(v.toFixed(Math.max(decimalsOf(this.stepSize), decimalsOf(this.min === -Infinity ? 0 : this.min))))); }
   #clampInput() {
     const v = this.valueAsNumber;
     if (v == null) return;
     const c = Math.min(this.max, Math.max(this.min, v));
-    if (c !== v) this.input.value = this.#fmt(c);
+    if (c !== v) setValue(this.input, this.#fmt(c));
   }
   // Move by n steps (n = 1, -1, 5…). Returns the new value.
   step(n = 1) {
     const cur = this.valueAsNumber ?? (n > 0 ? Math.max(this.min, 0) - this.stepSize : Math.min(this.max, 0) + this.stepSize);
     const next = Math.min(this.max, Math.max(this.min, cur + n * this.stepSize));
-    if (next !== this.valueAsNumber) { this.input.value = this.#fmt(next); fire(this.input, "input"); }
+    if (next !== this.valueAsNumber) { setValue(this.input, this.#fmt(next)); fire(this.input, "input"); }
     this.#sync();
     return next;
   }
   #sync() {
     const v = this.valueAsNumber;
-    this.dec.disabled = this.input.disabled || (v != null && v <= this.min);
-    this.inc.disabled = this.input.disabled || (v != null && v >= this.max);
+    setFlag(this.dec, "disabled", this.input.disabled || (v != null && v <= this.min));
+    setFlag(this.inc, "disabled", this.input.disabled || (v != null && v >= this.max));
   }
 }
 
@@ -179,27 +202,44 @@ function money(input, { locale, decimals, signed, submitRaw = true } = {}) {
 // One real <input> sits over the cells, so paste, iOS/Android one-time-code autofill and screen readers all work.
 // Fires "input" on each change and "complete" (detail.value) when every cell is filled.
 // .value, .clear(), .error() (shake + clear, no shake with reduced motion), .focus().
+// Server rendering (1.9): render the cells and the input yourself; the element then adds nothing and, while the
+// input is empty and not focused, writes nothing (the active-cell mark is only painted while the input has focus):
+//   <tess-pin length="6">
+//     <span class="tess-pin__cell" aria-hidden="true"></span> ×6
+//     <input type="text" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="\d{6}"
+//            spellcheck="false" autocapitalize="characters" aria-label="Verification code">
+//   </tess-pin>
+// The code is submitted by the <input> (give it a `name`).
 class TessPin extends HTMLElement {
   static get observedAttributes() { return ["disabled"]; }
-  connectedCallback() {
-    if (this._ready) return;
+  connectedCallback() { if (!this._ready) whenParsed(this, () => this.#init()); }
+  #init() {
+    if (this._ready || !this.isConnected) return;
     this._ready = true;
     const n = Math.max(1, Math.min(12, parseInt(this.getAttribute("length"), 10) || 6));
     this.len = n;
     this.alnum = this.getAttribute("pattern") === "alnum";
-    const inp = document.createElement("input");
-    inp.type = "text";
-    inp.autocomplete = "one-time-code";
-    inp.inputMode = this.alnum ? "text" : "numeric";
-    // No maxLength: a pasted "123-456" or "12 34 56" is longer than the code until it is cleaned
-    inp.spellcheck = false;
-    inp.autocapitalize = "characters";
-    if (!this.alnum) inp.pattern = `\\d{${n}}`;
-    if (this.hasAttribute("name")) inp.name = this.getAttribute("name");
-    inp.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("label") || t("code"));
-    this.input = inp;
-    this.cells = Array.from({ length: n }, () => { const c = document.createElement("span"); c.className = "tess-pin__cell"; c.setAttribute("aria-hidden", "true"); return c; });
-    this.replaceChildren(...this.cells, inp);
+    const own = [...this.children].find((c) => c.tagName === "INPUT");
+    if (own) {
+      // Server markup: use the cells and the input as rendered
+      this.input = own;
+      this.cells = [...this.children].filter((c) => c.classList.contains("tess-pin__cell"));
+    } else {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "one-time-code";
+      inp.inputMode = this.alnum ? "text" : "numeric";
+      // No maxLength: a pasted "123-456" or "12 34 56" is longer than the code until it is cleaned
+      inp.spellcheck = false;
+      inp.autocapitalize = "characters";
+      if (!this.alnum) inp.pattern = `\\d{${n}}`;
+      if (this.hasAttribute("name")) inp.name = this.getAttribute("name");
+      inp.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("label") || t("code"));
+      this.input = inp;
+      this.cells = Array.from({ length: n }, () => { const c = document.createElement("span"); c.className = "tess-pin__cell"; c.setAttribute("aria-hidden", "true"); return c; });
+      this.replaceChildren(...this.cells, inp);
+    }
+    const inp = this.input;
     inp.addEventListener("input", () => this.#onInput());
     inp.addEventListener("focus", () => this.#paint());
     inp.addEventListener("blur", () => this.#paint());
@@ -208,7 +248,7 @@ class TessPin extends HTMLElement {
     this.attributeChangedCallback();
     this.#paint();
   }
-  attributeChangedCallback() { if (this.input) this.input.disabled = this.hasAttribute("disabled"); }
+  attributeChangedCallback() { if (this.input) setFlag(this.input, "disabled", this.hasAttribute("disabled")); }
   #clean(v) { return String(v).toUpperCase().replace(this.alnum ? /[^0-9A-Z]/g : /\D/g, "").slice(0, this.len); }
   #onInput() {
     const v = this.#clean(this.input.value);
@@ -221,11 +261,14 @@ class TessPin extends HTMLElement {
     } else if (v.length < this.len) this._done = null;
   }
   #paint() {
-    const v = this.input.value, mask = this.hasAttribute("mask");
+    const v = this.input.value, mask = this.hasAttribute("mask"), focused = document.activeElement === this.input;
+    const last = Math.min(this.len, this.cells.length) - 1;
     this.cells.forEach((c, i) => {
-      c.textContent = v[i] ? (mask ? "•" : v[i]) : "";
-      c.classList.toggle("is-filled", i < v.length);
-      c.classList.toggle("is-active", i === Math.min(v.length, this.len - 1));
+      setText(c, v[i] ? (mask ? "•" : v[i]) : "");
+      // classList.toggle(name, false) on an element without a class attribute leaves it without one: no write
+      if (c.classList.contains("is-filled") !== i < v.length) c.classList.toggle("is-filled", i < v.length);
+      const active = focused && i === Math.min(v.length, last);
+      if (c.classList.contains("is-active") !== active) c.classList.toggle("is-active", active);
     });
   }
   get value() { return this.input?.value ?? ""; }

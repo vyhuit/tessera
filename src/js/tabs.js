@@ -61,7 +61,9 @@ document.addEventListener("keydown", (e) => {
 function syncRange(el) {
   const min = Number(el.min || 0), max = Number(el.max || 100), v = Number(el.value);
   const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
-  el.style.setProperty("--tess-range-fill", `${Math.max(0, Math.min(100, p))}%`);
+  const want = `${Math.max(0, Math.min(100, p))}%`, cur = el.style.getPropertyValue("--tess-range-fill");
+  // Write only on change; 0% is the CSS default, so a server-rendered slider at its minimum needs no style (1.9)
+  if (cur ? cur.trim() !== want : want !== "0%") el.style.setProperty("--tess-range-fill", want);
 }
 document.addEventListener("input", (e) => { if (e.target.classList?.contains("tess-range")) syncRange(e.target); });
 const initAllRanges = (root = document) => root.querySelectorAll?.(".tess-range").forEach(syncRange);

@@ -35,8 +35,97 @@ That workaround can go: render `<tess-icon>` directly.
 - React 18: write `class`, not `className`, on `<tess-*>` elements (React 18 renders `className` as a literal
   attribute on custom elements; React 19 handles both).
 
-`<tess-stepper>`, `<tess-pin>`, `<tess-segmented>` and `<tess-player>` still add their own children (buttons, an
-input), so in SSR React render them after hydration for now.
+## Server rendering the other elements (1.9)
+
+`<tess-stepper>`, `<tess-pin>`, `<tess-segmented>` and `<tess-player>` can be rendered on the server too. Before 1.9
+they added their own children (buttons, cells, an input, the player bar) and attributes when `tessera.js` connected
+them, which happened before hydration, so React threw #418 and apps rendered them only after hydration. **That
+workaround can go.** Each element now has a documented *server markup*: render it (in its initial state) and the
+element only wires it up. It adds no node and sets no attribute while the markup matches its state, so hydration
+finds exactly the HTML it rendered.
+
+How it works, for all four:
+
+- **Progressive markup, light DOM.** The parts stay ordinary children with the same classes (`tess-stepper__btn`,
+  `tess-pin__cell`, `tess-player__*`), so all theming and app CSS keep working. No shadow DOM.
+- **Detection.** The element uses your markup when it finds it (stepper: two `.tess-stepper__btn` children; pin: an
+  `<input>` child; player: a `.tess-player` child). Without it, the element builds its parts as before, so existing
+  markup like `<tess-stepper><input …></tess-stepper>` and an empty `<tess-pin>` / `<tess-player>` work unchanged.
+- **Writes only on change.** State attributes (`disabled`, `aria-pressed`, text, `--tess-range-fill`) are written
+  only when they differ from what is there. Render the initial state as shown below and nothing is written.
+- **Waits for its children.** Even when `tessera.js` runs in `<head>`, an element starts once its children are
+  parsed, so it never builds a second set of parts next to the server's.
+- **Labels are yours.** `aria-label`s you render (in any language) are kept; Tessera's own strings are used only
+  when it builds the parts itself (and for the play/pause label once the state changes).
+- **Forms.** Stepper and PIN submit through the real `<input>` you render: give it a `name`. `<tess-segmented>` is a
+  form-associated element (`ElementInternals`): give it a `name` and its value is submitted, appears in `FormData`,
+  and goes back to its first value on form reset. No hidden input is needed.
+
+**Stepper** — `−`, the input, an optional unit, `+`. Put `disabled` on `−` when the value is at `min` and on `+` at
+`max` (React: `disabled={value <= min}`), and set `inputmode` yourself (`numeric`, or `decimal` for a decimal step).
+
+```html
+<tess-stepper unit="kg">
+  <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Decrease"><tess-icon name="minus"></tess-icon></button>
+  <input type="number" inputmode="decimal" name="kg" min="0" max="300" step="2.5" value="40" aria-label="Weight">
+  <span class="tess-stepper__unit" aria-hidden="true">kg</span>
+  <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Increase"><tess-icon name="plus"></tess-icon></button>
+</tess-stepper>
+```
+
+Since 1.9 the stepper writes the input's value in a way React notices, so a controlled
+`<input value={kg} onChange={…}>` inside it receives every −/+ step (before 1.9 React missed button steps).
+
+**PIN** — `length` cells, then the input. The active-cell mark is painted only while the input has focus, so empty
+cells need no class.
+
+```html
+<tess-pin length="6">
+  <span class="tess-pin__cell" aria-hidden="true"></span> <!-- × 6 -->
+  <input type="text" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="\d{6}"
+         spellcheck="false" autocapitalize="characters" aria-label="Verification code">
+</tess-pin>
+```
+
+For `pattern="alnum"` use `inputmode="text"` and drop the input's `pattern`. Put `disabled` on both the element and
+the input.
+
+**Segmented** — `type="button"` and the matching `aria-pressed` on every button. The role (`group`) goes through
+`ElementInternals`, not an attribute.
+
+```html
+<tess-segmented name="range" value="7d" aria-label="Time range">
+  <button type="button" value="24h" aria-pressed="false">24 hours</button>
+  <button type="button" value="7d" aria-pressed="true">7 days</button>
+</tess-segmented>
+```
+
+Controlled from React: render `value={range}` and `aria-pressed` from the same state, and update the state from the
+element's `change` event (in an effect on React 18; `onchange` on React 19). The element follows a changed `value`
+attribute.
+
+**Player** — the bar as the element builds it, disabled (there is nothing to play on the server). Extra controls go
+inside `.tess-player__extra` (add `hidden` to it when there are none). With `precision="1"` the times read `0:00.0`.
+
+```html
+<tess-player for="clip">
+  <div class="tess-player">
+    <button class="tess-icon-btn tess-player__play" type="button" aria-label="Play" disabled><tess-icon name="play"></tess-icon></button>
+    <span class="tess-player__time tess-player__cur">0:00</span>
+    <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0" aria-label="Seek" disabled>
+    <span class="tess-player__time tess-player__dur">0:00</span>
+    <span class="tess-player__extra" hidden></span>
+  </div>
+</tess-player>
+```
+
+In React use `defaultValue={0}` on the range (the element moves it). A `.tess-range` elsewhere on the page is safe
+too: its fill (`--tess-range-fill`) is written only when the value is above the minimum, so a server-rendered slider
+elsewhere needs `style="--tess-range-fill: 40%"` only if it starts at 40%.
+
+The catalog shows the same markup under each element (*Components* › Number entry, Segmented, Media player).
+`tests/v19.spec.mjs` renders all four with React 18 `renderToString`, hydrates with `hydrateRoot` after `tessera.js`
+and fails on any console error or warning.
 
 ## Stepper: `<tess-stepper>`
 

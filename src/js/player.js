@@ -8,10 +8,29 @@
 // Attributes: precision="1" (decimals of seconds shown, default 0) · disabled.
 // Anything you put inside <tess-player> (a volume button, a speed select…) is kept and shown at the end of the bar.
 // Keys while focus is in the bar: Space/K play-pause, J/L −/+ 5 s; the slider has the usual arrow keys.
+// Server rendering (1.9): render the bar yourself (extra controls go inside .tess-player__extra) and
+// the element only wires it up; nothing is added or changed until there is something to play:
+//   <tess-player for="v">
+//     <div class="tess-player">
+//       <button class="tess-icon-btn tess-player__play" type="button" aria-label="Play" disabled><tess-icon name="play"></tess-icon></button>
+//       <span class="tess-player__time tess-player__cur">0:00</span>
+//       <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0" aria-label="Seek" disabled>
+//       <span class="tess-player__time tess-player__dur">0:00</span>
+//       <span class="tess-player__extra" hidden></span>
+//     </div>
+//   </tess-player>
+// (precision="1" → "0:00.0"; the labels may be in any language — they change only when the state changes.)
 class TessPlayer extends HTMLElement {
+  _state = { time: 0, duration: 0, playing: false };
   connectedCallback() {
-    if (!this._ready) {
-      this._ready = true;
+    if (!this._ready) whenParsed(this, () => this.#init());
+    else this.#start();
+  }
+  #init() {
+    if (this._ready || !this.isConnected) return;
+    this._ready = true;
+    let bar = [...this.children].find((c) => c.classList.contains("tess-player"));
+    if (!bar) {
       const extra = [...this.childNodes];
       this.innerHTML = `<div class="tess-player">
         <button class="tess-icon-btn tess-player__play" type="button"><tess-icon name="play"></tess-icon></button>
@@ -19,27 +38,31 @@ class TessPlayer extends HTMLElement {
         <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0">
         <span class="tess-player__time tess-player__dur">0:00</span>
         <span class="tess-player__extra"></span></div>`;
-      const $ = (s) => this.querySelector(s);
-      this._b = $(".tess-player__play"); this._r = $(".tess-player__seek"); this._c = $(".tess-player__cur"); this._d = $(".tess-player__dur");
-      const ex = $(".tess-player__extra");
+      bar = this.firstElementChild;
+      const ex = bar.querySelector(".tess-player__extra");
       ex.append(...extra);
       ex.hidden = !ex.childNodes.length || ![...ex.childNodes].some((n) => n.nodeType === 1 || n.textContent.trim());
-      this._r.setAttribute("aria-label", t("seek"));
-      this._state = { time: 0, duration: 0, playing: false };
-      this._b.addEventListener("click", () => this.toggle());
-      this._r.addEventListener("pointerdown", () => { this._scrub = true; this._resume = this.playing; if (this.playing) this.#pause(); });
-      const endScrub = () => { if (!this._scrub) return; this._scrub = false; if (this._resume) this.#play(); };
-      this._r.addEventListener("pointerup", endScrub);
-      this._r.addEventListener("pointercancel", endScrub);
-      this._r.addEventListener("change", endScrub);
-      this._r.addEventListener("input", () => this.seek(Number(this._r.value), { user: true }));
-      this.addEventListener("keydown", (e) => {
-        if (e.target === this._r && !["k", "K", " "].includes(e.key)) return;
-        if (e.key === " " || e.key === "k" || e.key === "K") { if (e.target.closest("button") && e.target !== this._b && e.key === " ") return; e.preventDefault(); this.toggle(); }
-        else if (e.key === "j" || e.key === "J") this.seek(this.time - 5, { user: true });
-        else if (e.key === "l" || e.key === "L") this.seek(this.time + 5, { user: true });
-      });
+      bar.querySelector(".tess-player__seek").setAttribute("aria-label", t("seek"));
     }
+    const $ = (s) => bar.querySelector(s);
+    this._b = $(".tess-player__play"); this._r = $(".tess-player__seek"); this._c = $(".tess-player__cur"); this._d = $(".tess-player__dur");
+    this._b.addEventListener("click", () => this.toggle());
+    this._r.addEventListener("pointerdown", () => { this._scrub = true; this._resume = this.playing; if (this.playing) this.#pause(); });
+    const endScrub = () => { if (!this._scrub) return; this._scrub = false; if (this._resume) this.#play(); };
+    this._r.addEventListener("pointerup", endScrub);
+    this._r.addEventListener("pointercancel", endScrub);
+    this._r.addEventListener("change", endScrub);
+    this._r.addEventListener("input", () => this.seek(Number(this._r.value), { user: true }));
+    this.addEventListener("keydown", (e) => {
+      if (e.target === this._r && !["k", "K", " "].includes(e.key)) return;
+      if (e.key === " " || e.key === "k" || e.key === "K") { if (e.target.closest("button") && e.target !== this._b && e.key === " ") return; e.preventDefault(); this.toggle(); }
+      else if (e.key === "j" || e.key === "J") this.seek(this.time - 5, { user: true });
+      else if (e.key === "l" || e.key === "L") this.seek(this.time + 5, { user: true });
+    });
+    this.#start();
+  }
+  #start() {
+    if (!this._b) return;
     const id = this.getAttribute("for");
     if (id && !this._media) { const m = document.getElementById(id); if (m) this.media = m; else onReady(() => { const m2 = document.getElementById(id); if (m2 && !this._media) this.media = m2; }); }
     this.#render();
@@ -47,7 +70,7 @@ class TessPlayer extends HTMLElement {
   }
   disconnectedCallback() { cancelAnimationFrame(this._raf); this._raf = 0; }
   static get observedAttributes() { return ["disabled", "precision"]; }
-  attributeChangedCallback() { if (this._ready) this.#render(true); }
+  attributeChangedCallback() { if (this._b) this.#render(true); }
 
   get media() { return this._media || null; }
   set media(m) { this._media = m || null; this.#render(true); if (this.isConnected) this.#loop(); }
@@ -95,16 +118,20 @@ class TessPlayer extends HTMLElement {
     const key = `${on}|${this.#fmt(tm)}|${this.#fmt(d)}|${dis}|${this._scrub ? "" : tm.toFixed(2)}`;
     if (!force && key === this._key) return;
     this._key = key;
-    this._b.disabled = this._r.disabled = dis;
-    this._b.setAttribute("aria-label", on ? t("pause") : t("play"));
-    const ic = this._b.firstElementChild;
-    if (ic.getAttribute("name") !== (on ? "pause" : "play")) ic.setAttribute("name", on ? "pause" : "play");
+    // Every write below happens only when it changes something, so server markup in the initial state stays as sent
+    setFlag(this._b, "disabled", dis); setFlag(this._r, "disabled", dis);
+    // The label follows the state; the first time, a server-rendered label (any language) is kept
+    if (this._on === undefined ? on || !this._b.hasAttribute("aria-label") : on !== this._on) setAttr(this._b, "aria-label", on ? t("pause") : t("play"));
+    this._on = on;
+    const ic = this._b.querySelector("tess-icon");
+    if (ic) setAttr(ic, "name", on ? "pause" : "play");
     if (this._r.max !== String(d)) this._r.max = String(d);
-    if (!this._scrub && document.activeElement !== this._r) this._r.value = String(tm);
+    if (!this._scrub && document.activeElement !== this._r && this._r.value !== String(tm)) this._r.value = String(tm);
     syncRange(this._r);
-    this._c.textContent = this.#fmt(tm);
-    this._d.textContent = this.#fmt(d);
-    this._r.setAttribute("aria-valuetext", `${this.#fmt(tm)} / ${this.#fmt(d)}`);
+    setText(this._c, this.#fmt(tm));
+    setText(this._d, this.#fmt(d));
+    // Nothing to describe until a duration is known (the slider is disabled then)
+    setAttr(this._r, "aria-valuetext", d ? `${this.#fmt(tm)} / ${this.#fmt(d)}` : null);
   }
   // One cheap frame loop while a media/controller is bound: works for <video> and for clocks that fire no events.
   #loop() {

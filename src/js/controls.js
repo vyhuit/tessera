@@ -1,12 +1,23 @@
 // ── Small controls: segmented, copy, colour mode ──
 
-// <tess-segmented value="24h"><button value="24h">24 hours</button><button value="7d">7 days</button></tess-segmented>
+// <tess-segmented value="24h" [name="range"]><button type="button" value="24h" aria-pressed="true">24 hours</button>…</tess-segmented>
 // Fires a bubbling "change" event with detail.value · .value is read/write · ← → keys switch.
+// Server rendering (1.9): the element sets no attribute on itself (role "group" goes through ElementInternals) and
+// touches its buttons only where they differ from the value: render `type="button"` and the right `aria-pressed` on
+// each button and hydration finds exactly the server HTML. Older markup (no type / aria-pressed) is still fixed up.
+// Forms: a form-associated element — with `name`, the value is submitted like an input's (FormData, form submit).
 class TessSegmented extends HTMLElement {
+  static formAssociated = true;
+  static observedAttributes = ["value"];
+  #internals = null;
+  #value = "";
+  #initial = null;
   connectedCallback() {
     if (this._ready) return;
     this._ready = true;
-    if (!this.hasAttribute("role")) this.setAttribute("role", "group");
+    try { this.#internals = this.attachInternals(); } catch { this.#internals = null; }
+    if (ARIA_INTERNALS && this.#internals) this.#internals.role = "group";
+    else if (!this.hasAttribute("role")) this.setAttribute("role", "group");
     this.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || b.parentElement !== this || b.disabled) return;
@@ -21,9 +32,10 @@ class TessSegmented extends HTMLElement {
       n.focus(); this.#pick(n);
       e.preventDefault();
     });
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => this.#sync(), { once: true });
-    else this.#sync();
+    whenParsed(this, () => { this.#sync(); this.#initial = this.value; });
   }
+  attributeChangedCallback() { if (this._ready) this.#sync(); }
+  formResetCallback() { if (this.#initial != null) this.value = this.#initial; }
   #buttons() { return [...this.children].filter((c) => c.tagName === "BUTTON"); }
   #val(b) { return b.value || b.dataset.value || b.textContent.trim(); }
   #pick(b) {
@@ -36,11 +48,16 @@ class TessSegmented extends HTMLElement {
   #sync() {
     const bs = this.#buttons();
     let v = this.getAttribute("value");
-    if (v == null) { const on = bs.find((b) => b.getAttribute("aria-pressed") === "true") || bs[0]; v = on ? this.#val(on) : ""; if (on) this.setAttribute("value", v); }
-    for (const b of bs) { b.type = "button"; b.setAttribute("aria-pressed", String(this.#val(b) === v)); }
+    // No value attribute: the pressed button (or the first) is the value, kept inside the element (no attribute write)
+    if (v == null) { const on = bs.find((b) => b.getAttribute("aria-pressed") === "true") || bs[0]; v = on ? this.#val(on) : ""; }
+    this.#value = v;
+    for (const b of bs) { if (!b.hasAttribute("type")) b.type = "button"; setAttr(b, "aria-pressed", String(this.#val(b) === v)); }
+    try { this.#internals?.setFormValue?.(v); } catch { /* not form-associated in this browser */ }
   }
-  get value() { return this.getAttribute("value") ?? ""; }
+  get value() { return this.getAttribute("value") ?? this.#value; }
   set value(v) { this.setAttribute("value", v); this.#sync(); }
+  get name() { return this.getAttribute("name") ?? ""; }
+  get form() { return this.#internals?.form ?? null; }
 }
 
 // Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Copied: SSH")
