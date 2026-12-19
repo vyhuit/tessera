@@ -1,6 +1,7 @@
 // Visual regression: every demo on /components & /patterns × light/dark × phone/desktop.
 // Baselines live in tests/visual.spec.mjs-snapshots/ (committed). Intentional UI change → npm run test:update.
-// Baselines are captured on Linux (the release server). Other machines render fonts differently → run there (scripts/release.sh does).
+// Baselines are rendered by the official Playwright image pinned to the @playwright/test version (mcr.microsoft.com/playwright:v<ver>-noble).
+// Run the suite in that image: bash scripts/test-n100.sh (hub build machine, HO-132) — another OS/browser renders fonts differently.
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",

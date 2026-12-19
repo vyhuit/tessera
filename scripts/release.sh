@@ -3,7 +3,8 @@
 #   bash scripts/release.sh            build + checks + visual tests → www/releases/<version> → point /v<major>/ → smoke
 #   bash scripts/release.sh status     released versions and where each /vN points
 #   bash scripts/release.sh rollback 1.0.0   point /v1/ back to an older version (every app on /v1/ gets it at once)
-#   SKIP_VISUAL=1 …                    skip visual tests (only when the machine has no Chromium — record why)
+#   Tests run on pc-n100 via scripts/test-n100.sh (pinned Playwright image, HO-132); LOCAL_TESTS=1 runs them on this machine.
+#   SKIP_VISUAL=1 …                    skip visual tests (only when the build machine is down — record why)
 # Env: TESSERA_WWW (default /srv/tessera/www), TESSERA_SMOKE_URL (default http://127.0.0.1:8796)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -39,7 +40,11 @@ case "${1:-release}" in
     git diff --quiet -- dist || die "dist/ differs from the commit — commit dist before releasing"
     say "Checking tokens/CSS"; node scripts/check.mjs >/dev/null || { node scripts/check.mjs; die "check failed"; }
     if [ "${SKIP_VISUAL:-0}" = 1 ]; then echo "  ! visual tests skipped (SKIP_VISUAL=1)"; else
-      say "Visual + behaviour tests"; npx playwright test --reporter=dot || die "tests failed — see test-results/"; fi
+      # On the build machine in the pinned Playwright image (hub rule HO-132), not on this web server.
+      # LOCAL_TESTS=1 runs them here instead (a machine that is not the hub's web server).
+      say "Visual + behaviour tests"
+      if [ "${LOCAL_TESTS:-0}" = 1 ]; then npx playwright test --reporter=dot || die "tests failed — see test-results/"
+      else bash scripts/test-n100.sh --reporter=dot || die "tests failed — see test-results/ (copied back from the build machine)"; fi; fi
     if [ -d "$WWW/releases/$VER" ] && ! diff -rq dist "$WWW/releases/$VER" >/dev/null; then
       die "releases/$VER exists and differs — bump the version in package.json (released versions are never overwritten)"; fi
     say "Copying $VER + catalog → $WWW"

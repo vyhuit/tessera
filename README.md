@@ -60,7 +60,8 @@ npm install --include=dev     # (--include=dev: needed when NODE_ENV=production)
 npm run dev                   # build + catalog at http://127.0.0.1:4173
 npm run check                 # WCAG AA contrast, no hard-coded colours, dist matches source
 npm test                      # + Playwright visual tests (light/dark × phone/desktop) + behaviour tests
-npm run test:update           # intentional UI change → re-capture baselines
+npm run test:update           # intentional UI change → re-capture baselines (inside the pinned Playwright image)
+npm run test:n100             # hub: same suite on the build machine in that image (scripts/test-n100.sh)
 ```
 
 Layout: `src/` (tokens, CSS, JS) → `scripts/build.mjs` → `dist/` (committed, so git/jsDelivr installs work). `site/` → `scripts/build-site.mjs` → `build/site/` (the catalog; code samples are generated from the demos themselves).

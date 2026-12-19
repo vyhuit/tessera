@@ -30,7 +30,9 @@
     "dev": "node scripts/build.mjs && node scripts/build-site.mjs && node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
     "test": "node scripts/build.mjs && node scripts/build-site.mjs && node scripts/check.mjs && playwright test",
-    "test:update": "node scripts/build.mjs && node scripts/build-site.mjs && playwright test --update-snapshots"
+    "test:update": "node scripts/build.mjs && node scripts/build-site.mjs && playwright test --update-snapshots",
+    "test:n100": "node scripts/build.mjs && node scripts/build-site.mjs && node scripts/check.mjs && bash scripts/test-n100.sh",
+    "test:n100:update": "node scripts/build.mjs && node scripts/build-site.mjs && bash scripts/test-n100.sh --update-snapshots=changed"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

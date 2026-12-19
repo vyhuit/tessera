@@ -18,6 +18,7 @@ Framework-friendly release: icons that survive server rendering, types, sheet co
 - **Catalog**: Sheet › Async actions (slow save, failing save, keep-open save), dialog “confirm (async)”, API tables for `signal`/`.close()`, `busy`, `setError`, `onConfirm`, icon SSR notes. `docs/frameworks.md`: SSR icons, adapters, menu signal, async actions, TypeScript.
 - **Tests**: `tests/v18.spec.mjs` — React 18 `renderToString` + `hydrateRoot` after tessera.js with zero console errors, unchanged light DOM, icon sizes and the real accessibility tree; menu abort/close/focus; busy sheet slow/failing/keep-open, double-click, backward compatibility; dialog `onConfirm`; the React adapter end to end. Dev dependencies: react, react-dom, typescript, @types/react (18 + 19), svelte.
 - **Server**: `deploy/nginx.conf` serves `.ts/.tsx/.svelte` under `/v1/` and `/releases/` as `text/plain` (nginx maps `.ts` to video).
+- **Tests run in a pinned Playwright image** (TESS-60). The visual + behaviour suite runs in `mcr.microsoft.com/playwright:v<@playwright/test version>-noble`, and every baseline was regenerated there, so results do not depend on the machine's fonts (only the monospace code text changed). In the hub, `scripts/test-n100.sh` / `npm run test:n100` runs it on the build machine, and `scripts/release.sh` uses it, so no browser runs on the web server. `LOCAL_TESTS=1` keeps the old local run.
 
 ## 1.7.0 — 2026-12-18
 

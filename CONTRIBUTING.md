@@ -26,7 +26,7 @@
 ## Workflow
 
 1. New branch → change `src/` + the `site/` demo + tests.
-2. `npm test` (on the Linux machine that holds the baselines) → for an intentional UI change run `npm run test:update` and **review the new snapshots** before committing.
+2. Tests: baselines are rendered by the official Playwright image pinned to the `@playwright/test` version (`mcr.microsoft.com/playwright:v<ver>-noble`). Other OS/browser builds render fonts differently, so run the suite in that image. In the hub: `npm run test:n100` runs it on the build machine (pc-n100, never the web server), and `npm run test:n100:update` handles an intentional UI change. Elsewhere: `docker run --rm -v "$PWD":/src -w /src mcr.microsoft.com/playwright:v<ver>-noble sh -c 'npm ci && npx playwright test'`. **Review the new snapshots** before committing.
 3. Bump `version`, add a `CHANGELOG.md` entry, `npm run build`, commit `dist/` too.
 4. Merge to `main` → on the server run `bash scripts/release.sh` → `git push --tags`.
 5. If something breaks after a release → `bash scripts/release.sh rollback <previous version>` (every `/v1/` app gets it back immediately), then fix forward.
