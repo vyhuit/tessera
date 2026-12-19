@@ -2,6 +2,23 @@
 
 Follows [semver](https://semver.org/). Patch/minor releases reach `/v1/` immediately; a major release ships on a new path (`/v2/`) with an upgrade guide.
 
+## 1.9.0 — 2026-12-19
+
+Server rendering for the remaining elements: `<tess-stepper>`, `<tess-pin>`, `<tess-segmented>` and `<tess-player>` can now be rendered by Next.js / SvelteKit and hydrate without a mismatch, as `<tess-icon>` did in 1.8 (TESS-63).
+
+- **Progressive server markup** for all four. Each element has a documented markup (docs/frameworks.md, catalog under each element): the app renders the parts (stepper −/+ buttons and unit, PIN cells and input, player bar) and the element only wires them up. It adds no node and sets no attribute while the markup matches its state. Before, the elements built their children and attributes when `tessera.js` connected them, before hydration, so React threw #418 and apps rendered them only after hydration; that workaround can go. *Why light DOM and not shadow DOM:* the parts keep their classes, so `tess-player--stage`, `size="sm|lg"` and app CSS on the parts keep working, and markup without the parts still builds them as before.
+- **Writes only on change.** State attributes and text (`disabled` at the stepper's ends, `aria-pressed`, the player's times and labels, the PIN cells) are written only when they differ from what is there. Labels you render (any language) are kept; the play/pause label changes when the state does.
+- **Waits for its children.** With `tessera.js` in `<head>`, an element used to start before its children were parsed (the PIN then built a second input next to the server's, the stepper never started). Elements now start once their children are parsed.
+- **`<tess-segmented>`**: the `group` role goes through `ElementInternals` (attribute fallback where unsupported); buttons get `type="button"` only when they have no `type`, and `aria-pressed` only when it is wrong. Without a `value` attribute the value is kept inside the element (no attribute written; `.value` returns it). It follows a changed `value` attribute (controlled from React/Svelte). **Form-associated:** with `name`, its value is submitted with the form and in `FormData`, and form reset restores the first value.
+- **`<tess-stepper>`**: uses two `.tess-stepper__btn` children when present (first is −, last is +). Steps now reach a React-controlled `<input value onChange>` (the value is written through the native setter, which React notices; before, React missed −/+ steps). The value is submitted by the input, as before.
+- **`<tess-pin>`**: uses an `<input>` child and its `.tess-pin__cell` siblings when present. The active-cell mark (`is-active`) is painted only while the input has focus — it was only visible then anyway (`:focus-within`), so nothing looks different.
+- **`<tess-player>`**: uses a `.tess-player` child when present. `aria-valuetext` is set only once a duration is known (the slider is disabled before). `update()` / `.media` work before the element has started.
+- **`Tessera.syncRange()`** writes `--tess-range-fill` only when it changes (0% is the CSS default), so server-rendered `.tess-range` sliders at their minimum are left alone too.
+- **CSS:** `tess-stepper[size="sm|lg"]` sizes a `<tess-icon>` in the buttons like the built `<svg>`.
+- **Types:** `TessSegmentedElement` has `name` and `form`; `name` attribute.
+- **Compatibility:** audited every hub app that uses these elements — hub-billing (`<tess-segmented>` with `value`/class, read through `.value`), llm-proxy (`<tess-segmented>` + `change`), phim (`<tess-segmented>` read through `.value`/`getAttribute`, `<tess-player for>`) — plus the `tess-seg` class users (cast, posa, reel, ops-console: not the element, unaffected). All keep working without edits; `tests/v19.spec.mjs` covers their markup.
+- **Tests:** `tests/v19.spec.mjs` — React 18 `renderToString` + `hydrateRoot` after `tessera.js` with all four elements and zero console errors or warnings, the server HTML unchanged before hydration, values reaching React state, and the form submitting stepper, PIN and segmented values; plain server HTML unchanged with `tessera.js` at the end of `<body>` and in `<head>`; form reset; server markup rendering the same as built markup (light and dark); the hub apps' old markup. **No visual baseline changed:** the catalog demos use the built markup, and the full suite passes against the 1.8 baselines.
+
 ## 1.8.0 — 2026-12-19
 
 Framework-friendly release: icons that survive server rendering, types, sheet components for React and Svelte, menus closable from code, and sheet/dialog actions that wait for their work.

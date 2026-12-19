@@ -1,7 +1,7 @@
-/*! Tessera 1.8.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.9.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
@@ -136,6 +136,24 @@ function canDragFrom(target, root, axis, dir) {
 
 // Release decision shared by every "drag to dismiss": far enough, or flicked fast enough the same way
 const flung = (d, v, far = 120) => Math.abs(d) > far || (Math.abs(v) > 0.5 && Math.abs(d) > 20 && Math.sign(v) === Math.sign(d));
+
+// ── Server-rendered markup (1.9) ──
+// Elements that enhance markup the app rendered must not write to the DOM before a framework hydrates it. Two rules:
+// 1. Wait until the parser is done with the element's children (a script in <head> upgrades an element before its
+//    children exist): done when the document is parsed or any node follows the element's subtree.  2. Write an attribute / text only when it differs from what is there (`setAttr`, `setText`,
+//    `setFlag`), so markup rendered in the documented initial state gets zero writes.
+function whenParsed(el, f) {
+  let n = el;
+  while (n && !n.nextSibling) n = n.parentNode;
+  if (document.readyState !== "loading" || n) f();
+  else document.addEventListener("DOMContentLoaded", f, { once: true });
+}
+function setAttr(el, name, value) {
+  if (value == null || value === false) { if (el.hasAttribute(name)) el.removeAttribute(name); }
+  else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+}
+const setFlag = (el, prop, on) => { if (el[prop] !== on) el[prop] = on; };
+const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 
 // ─── icons.js ───
 // ── Tessera icon set: 24px grid, 2px stroke, round caps. Drawn in-house, MIT. ──
@@ -970,13 +988,24 @@ function choose(o) {
 // ─── controls.js ───
 // ── Small controls: segmented, copy, colour mode ──
 
-// <tess-segmented value="24h"><button value="24h">24 hours</button><button value="7d">7 days</button></tess-segmented>
+// <tess-segmented value="24h" [name="range"]><button type="button" value="24h" aria-pressed="true">24 hours</button>…</tess-segmented>
 // Fires a bubbling "change" event with detail.value · .value is read/write · ← → keys switch.
+// Server rendering (1.9): the element sets no attribute on itself (role "group" goes through ElementInternals) and
+// touches its buttons only where they differ from the value: render `type="button"` and the right `aria-pressed` on
+// each button and hydration finds exactly the server HTML. Older markup (no type / aria-pressed) is still fixed up.
+// Forms: a form-associated element — with `name`, the value is submitted like an input's (FormData, form submit).
 class TessSegmented extends HTMLElement {
+  static formAssociated = true;
+  static observedAttributes = ["value"];
+  #internals = null;
+  #value = "";
+  #initial = null;
   connectedCallback() {
     if (this._ready) return;
     this._ready = true;
-    if (!this.hasAttribute("role")) this.setAttribute("role", "group");
+    try { this.#internals = this.attachInternals(); } catch { this.#internals = null; }
+    if (ARIA_INTERNALS && this.#internals) this.#internals.role = "group";
+    else if (!this.hasAttribute("role")) this.setAttribute("role", "group");
     this.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || b.parentElement !== this || b.disabled) return;
@@ -991,9 +1020,10 @@ class TessSegmented extends HTMLElement {
       n.focus(); this.#pick(n);
       e.preventDefault();
     });
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => this.#sync(), { once: true });
-    else this.#sync();
+    whenParsed(this, () => { this.#sync(); this.#initial = this.value; });
   }
+  attributeChangedCallback() { if (this._ready) this.#sync(); }
+  formResetCallback() { if (this.#initial != null) this.value = this.#initial; }
   #buttons() { return [...this.children].filter((c) => c.tagName === "BUTTON"); }
   #val(b) { return b.value || b.dataset.value || b.textContent.trim(); }
   #pick(b) {
@@ -1006,11 +1036,16 @@ class TessSegmented extends HTMLElement {
   #sync() {
     const bs = this.#buttons();
     let v = this.getAttribute("value");
-    if (v == null) { const on = bs.find((b) => b.getAttribute("aria-pressed") === "true") || bs[0]; v = on ? this.#val(on) : ""; if (on) this.setAttribute("value", v); }
-    for (const b of bs) { b.type = "button"; b.setAttribute("aria-pressed", String(this.#val(b) === v)); }
+    // No value attribute: the pressed button (or the first) is the value, kept inside the element (no attribute write)
+    if (v == null) { const on = bs.find((b) => b.getAttribute("aria-pressed") === "true") || bs[0]; v = on ? this.#val(on) : ""; }
+    this.#value = v;
+    for (const b of bs) { if (!b.hasAttribute("type")) b.type = "button"; setAttr(b, "aria-pressed", String(this.#val(b) === v)); }
+    try { this.#internals?.setFormValue?.(v); } catch { /* not form-associated in this browser */ }
   }
-  get value() { return this.getAttribute("value") ?? ""; }
+  get value() { return this.getAttribute("value") ?? this.#value; }
   set value(v) { this.setAttribute("value", v); this.#sync(); }
+  get name() { return this.getAttribute("name") ?? ""; }
+  get form() { return this.#internals?.form ?? null; }
 }
 
 // Copy: <button data-tess-copy="ssh root@…">…</button>  (data-tess-copy-label="SSH" → toast "Copied: SSH")
@@ -1068,6 +1103,10 @@ const styleApi = {
 
 const decimalsOf = (n) => { const s = String(n); const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
 const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+// Write an input's value through the prototype setter. React tracks writes to the instance's .value, so a plain write
+// followed by an "input" event never reaches a controlled input's onChange (1.9).
+const NATIVE_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+const setValue = (input, v) => NATIVE_VALUE.call(input, v);
 
 // Press and hold repeats: first repeat after 400ms, then faster (120ms → 40ms)
 function holdRepeat(btn, step) {
@@ -1088,28 +1127,47 @@ function holdRepeat(btn, step) {
 // <tess-stepper [size="sm"] [unit="kg"]><input type="number" min max step value aria-label></tess-stepper>
 // Adds −/+ buttons. Values are clamped to min/max and rounded to the step's decimals. The input fires "input" on
 // each step and "change" when a press ends, like typing. .value / .valueAsNumber proxy the input.
+// Server rendering (1.9): render the buttons (and unit) yourself and the element only wires them up — no node is
+// added, no attribute set while the markup matches the value (`disabled` on − at min / + at max):
+//   <tess-stepper unit="kg">
+//     <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Decrease"><tess-icon name="minus"></tess-icon></button>
+//     <input type="number" inputmode="decimal" name="kg" min="0" max="300" step="2.5" value="40" aria-label="Weight">
+//     <span class="tess-stepper__unit" aria-hidden="true">kg</span>
+//     <button type="button" class="tess-stepper__btn" tabindex="-1" aria-label="Increase"><tess-icon name="plus"></tess-icon></button>
+//   </tess-stepper>
+// The value is submitted by the <input> (give it a `name`).
 class TessStepper extends HTMLElement {
-  connectedCallback() {
-    if (this._ready) return;
+  connectedCallback() { if (!this._ready) whenParsed(this, () => this.#init()); }
+  #init() {
+    if (this._ready || !this.isConnected) return;
     const input = this.querySelector("input");
     if (!input) return;
     this._ready = true;
     this.input = input;
-    if (!input.hasAttribute("inputmode")) input.inputMode = decimalsOf(input.step || 1) ? "decimal" : "numeric";
-    const mk = (dir) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "tess-stepper__btn"; b.tabIndex = -1;   // the input owns keyboard focus (↑ ↓)
-      b.setAttribute("aria-label", t(dir < 0 ? "decrease" : "increase"));
-      b.innerHTML = icon(dir < 0 ? "minus" : "plus");
+    const own = [...this.children].filter((c) => c.classList.contains("tess-stepper__btn"));
+    const wire = (b, dir) => {
       holdRepeat(b, () => this.step(dir));
       b.addEventListener("pointerup", () => fire(input, "change"));
       return b;
     };
-    this.dec = mk(-1); this.inc = mk(1);
-    input.before(this.dec);
-    input.after(this.inc);
-    const unit = this.getAttribute("unit");
-    if (unit) { const u = document.createElement("span"); u.className = "tess-stepper__unit"; u.textContent = unit; u.setAttribute("aria-hidden", "true"); this.inc.before(u); }
+    if (own.length >= 2) {
+      // Server markup: first button is −, last is +
+      this.dec = wire(own[0], -1); this.inc = wire(own[own.length - 1], 1);
+    } else {
+      if (!input.hasAttribute("inputmode")) input.inputMode = decimalsOf(input.step || 1) ? "decimal" : "numeric";
+      const mk = (dir) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tess-stepper__btn"; b.tabIndex = -1;   // the input owns keyboard focus (↑ ↓)
+        b.setAttribute("aria-label", t(dir < 0 ? "decrease" : "increase"));
+        b.innerHTML = icon(dir < 0 ? "minus" : "plus");
+        return wire(b, dir);
+      };
+      this.dec = mk(-1); this.inc = mk(1);
+      input.before(this.dec);
+      input.after(this.inc);
+      const unit = this.getAttribute("unit");
+      if (unit) { const u = document.createElement("span"); u.className = "tess-stepper__unit"; u.textContent = unit; u.setAttribute("aria-hidden", "true"); this.inc.before(u); }
+    }
     input.addEventListener("input", () => this.#sync());
     input.addEventListener("change", () => { this.#clampInput(); this.#sync(); });
     input.addEventListener("keydown", (e) => {
@@ -1125,26 +1183,26 @@ class TessStepper extends HTMLElement {
   get stepSize() { const s = this.#num("step", 1); return s > 0 ? s : 1; }
   get valueAsNumber() { const v = parseFloat(String(this.input.value).replace(",", ".")); return Number.isFinite(v) ? v : null; }
   get value() { return this.input?.value ?? ""; }
-  set value(v) { this.input.value = v; this.#clampInput(); this.#sync(); }
+  set value(v) { setValue(this.input, v); this.#clampInput(); this.#sync(); }
   #fmt(v) { return String(Number(v.toFixed(Math.max(decimalsOf(this.stepSize), decimalsOf(this.min === -Infinity ? 0 : this.min))))); }
   #clampInput() {
     const v = this.valueAsNumber;
     if (v == null) return;
     const c = Math.min(this.max, Math.max(this.min, v));
-    if (c !== v) this.input.value = this.#fmt(c);
+    if (c !== v) setValue(this.input, this.#fmt(c));
   }
   // Move by n steps (n = 1, -1, 5…). Returns the new value.
   step(n = 1) {
     const cur = this.valueAsNumber ?? (n > 0 ? Math.max(this.min, 0) - this.stepSize : Math.min(this.max, 0) + this.stepSize);
     const next = Math.min(this.max, Math.max(this.min, cur + n * this.stepSize));
-    if (next !== this.valueAsNumber) { this.input.value = this.#fmt(next); fire(this.input, "input"); }
+    if (next !== this.valueAsNumber) { setValue(this.input, this.#fmt(next)); fire(this.input, "input"); }
     this.#sync();
     return next;
   }
   #sync() {
     const v = this.valueAsNumber;
-    this.dec.disabled = this.input.disabled || (v != null && v <= this.min);
-    this.inc.disabled = this.input.disabled || (v != null && v >= this.max);
+    setFlag(this.dec, "disabled", this.input.disabled || (v != null && v <= this.min));
+    setFlag(this.inc, "disabled", this.input.disabled || (v != null && v >= this.max));
   }
 }
 
@@ -1245,27 +1303,44 @@ function money(input, { locale, decimals, signed, submitRaw = true } = {}) {
 // One real <input> sits over the cells, so paste, iOS/Android one-time-code autofill and screen readers all work.
 // Fires "input" on each change and "complete" (detail.value) when every cell is filled.
 // .value, .clear(), .error() (shake + clear, no shake with reduced motion), .focus().
+// Server rendering (1.9): render the cells and the input yourself; the element then adds nothing and, while the
+// input is empty and not focused, writes nothing (the active-cell mark is only painted while the input has focus):
+//   <tess-pin length="6">
+//     <span class="tess-pin__cell" aria-hidden="true"></span> ×6
+//     <input type="text" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="\d{6}"
+//            spellcheck="false" autocapitalize="characters" aria-label="Verification code">
+//   </tess-pin>
+// The code is submitted by the <input> (give it a `name`).
 class TessPin extends HTMLElement {
   static get observedAttributes() { return ["disabled"]; }
-  connectedCallback() {
-    if (this._ready) return;
+  connectedCallback() { if (!this._ready) whenParsed(this, () => this.#init()); }
+  #init() {
+    if (this._ready || !this.isConnected) return;
     this._ready = true;
     const n = Math.max(1, Math.min(12, parseInt(this.getAttribute("length"), 10) || 6));
     this.len = n;
     this.alnum = this.getAttribute("pattern") === "alnum";
-    const inp = document.createElement("input");
-    inp.type = "text";
-    inp.autocomplete = "one-time-code";
-    inp.inputMode = this.alnum ? "text" : "numeric";
-    // No maxLength: a pasted "123-456" or "12 34 56" is longer than the code until it is cleaned
-    inp.spellcheck = false;
-    inp.autocapitalize = "characters";
-    if (!this.alnum) inp.pattern = `\\d{${n}}`;
-    if (this.hasAttribute("name")) inp.name = this.getAttribute("name");
-    inp.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("label") || t("code"));
-    this.input = inp;
-    this.cells = Array.from({ length: n }, () => { const c = document.createElement("span"); c.className = "tess-pin__cell"; c.setAttribute("aria-hidden", "true"); return c; });
-    this.replaceChildren(...this.cells, inp);
+    const own = [...this.children].find((c) => c.tagName === "INPUT");
+    if (own) {
+      // Server markup: use the cells and the input as rendered
+      this.input = own;
+      this.cells = [...this.children].filter((c) => c.classList.contains("tess-pin__cell"));
+    } else {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "one-time-code";
+      inp.inputMode = this.alnum ? "text" : "numeric";
+      // No maxLength: a pasted "123-456" or "12 34 56" is longer than the code until it is cleaned
+      inp.spellcheck = false;
+      inp.autocapitalize = "characters";
+      if (!this.alnum) inp.pattern = `\\d{${n}}`;
+      if (this.hasAttribute("name")) inp.name = this.getAttribute("name");
+      inp.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("label") || t("code"));
+      this.input = inp;
+      this.cells = Array.from({ length: n }, () => { const c = document.createElement("span"); c.className = "tess-pin__cell"; c.setAttribute("aria-hidden", "true"); return c; });
+      this.replaceChildren(...this.cells, inp);
+    }
+    const inp = this.input;
     inp.addEventListener("input", () => this.#onInput());
     inp.addEventListener("focus", () => this.#paint());
     inp.addEventListener("blur", () => this.#paint());
@@ -1274,7 +1349,7 @@ class TessPin extends HTMLElement {
     this.attributeChangedCallback();
     this.#paint();
   }
-  attributeChangedCallback() { if (this.input) this.input.disabled = this.hasAttribute("disabled"); }
+  attributeChangedCallback() { if (this.input) setFlag(this.input, "disabled", this.hasAttribute("disabled")); }
   #clean(v) { return String(v).toUpperCase().replace(this.alnum ? /[^0-9A-Z]/g : /\D/g, "").slice(0, this.len); }
   #onInput() {
     const v = this.#clean(this.input.value);
@@ -1287,11 +1362,14 @@ class TessPin extends HTMLElement {
     } else if (v.length < this.len) this._done = null;
   }
   #paint() {
-    const v = this.input.value, mask = this.hasAttribute("mask");
+    const v = this.input.value, mask = this.hasAttribute("mask"), focused = document.activeElement === this.input;
+    const last = Math.min(this.len, this.cells.length) - 1;
     this.cells.forEach((c, i) => {
-      c.textContent = v[i] ? (mask ? "•" : v[i]) : "";
-      c.classList.toggle("is-filled", i < v.length);
-      c.classList.toggle("is-active", i === Math.min(v.length, this.len - 1));
+      setText(c, v[i] ? (mask ? "•" : v[i]) : "");
+      // classList.toggle(name, false) on an element without a class attribute leaves it without one: no write
+      if (c.classList.contains("is-filled") !== i < v.length) c.classList.toggle("is-filled", i < v.length);
+      const active = focused && i === Math.min(v.length, last);
+      if (c.classList.contains("is-active") !== active) c.classList.toggle("is-active", active);
     });
   }
   get value() { return this.input?.value ?? ""; }
@@ -1618,7 +1696,9 @@ document.addEventListener("keydown", (e) => {
 function syncRange(el) {
   const min = Number(el.min || 0), max = Number(el.max || 100), v = Number(el.value);
   const p = max > min ? ((v - min) / (max - min)) * 100 : 0;
-  el.style.setProperty("--tess-range-fill", `${Math.max(0, Math.min(100, p))}%`);
+  const want = `${Math.max(0, Math.min(100, p))}%`, cur = el.style.getPropertyValue("--tess-range-fill");
+  // Write only on change; 0% is the CSS default, so a server-rendered slider at its minimum needs no style (1.9)
+  if (cur ? cur.trim() !== want : want !== "0%") el.style.setProperty("--tess-range-fill", want);
 }
 document.addEventListener("input", (e) => { if (e.target.classList?.contains("tess-range")) syncRange(e.target); });
 const initAllRanges = (root = document) => root.querySelectorAll?.(".tess-range").forEach(syncRange);
@@ -1682,10 +1762,29 @@ class TessWorkspace extends HTMLElement {
 // Attributes: precision="1" (decimals of seconds shown, default 0) · disabled.
 // Anything you put inside <tess-player> (a volume button, a speed select…) is kept and shown at the end of the bar.
 // Keys while focus is in the bar: Space/K play-pause, J/L −/+ 5 s; the slider has the usual arrow keys.
+// Server rendering (1.9): render the bar yourself (extra controls go inside .tess-player__extra) and
+// the element only wires it up; nothing is added or changed until there is something to play:
+//   <tess-player for="v">
+//     <div class="tess-player">
+//       <button class="tess-icon-btn tess-player__play" type="button" aria-label="Play" disabled><tess-icon name="play"></tess-icon></button>
+//       <span class="tess-player__time tess-player__cur">0:00</span>
+//       <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0" aria-label="Seek" disabled>
+//       <span class="tess-player__time tess-player__dur">0:00</span>
+//       <span class="tess-player__extra" hidden></span>
+//     </div>
+//   </tess-player>
+// (precision="1" → "0:00.0"; the labels may be in any language — they change only when the state changes.)
 class TessPlayer extends HTMLElement {
+  _state = { time: 0, duration: 0, playing: false };
   connectedCallback() {
-    if (!this._ready) {
-      this._ready = true;
+    if (!this._ready) whenParsed(this, () => this.#init());
+    else this.#start();
+  }
+  #init() {
+    if (this._ready || !this.isConnected) return;
+    this._ready = true;
+    let bar = [...this.children].find((c) => c.classList.contains("tess-player"));
+    if (!bar) {
       const extra = [...this.childNodes];
       this.innerHTML = `<div class="tess-player">
         <button class="tess-icon-btn tess-player__play" type="button"><tess-icon name="play"></tess-icon></button>
@@ -1693,27 +1792,31 @@ class TessPlayer extends HTMLElement {
         <input class="tess-range tess-range--sm tess-player__seek" type="range" min="0" max="0" step="any" value="0">
         <span class="tess-player__time tess-player__dur">0:00</span>
         <span class="tess-player__extra"></span></div>`;
-      const $ = (s) => this.querySelector(s);
-      this._b = $(".tess-player__play"); this._r = $(".tess-player__seek"); this._c = $(".tess-player__cur"); this._d = $(".tess-player__dur");
-      const ex = $(".tess-player__extra");
+      bar = this.firstElementChild;
+      const ex = bar.querySelector(".tess-player__extra");
       ex.append(...extra);
       ex.hidden = !ex.childNodes.length || ![...ex.childNodes].some((n) => n.nodeType === 1 || n.textContent.trim());
-      this._r.setAttribute("aria-label", t("seek"));
-      this._state = { time: 0, duration: 0, playing: false };
-      this._b.addEventListener("click", () => this.toggle());
-      this._r.addEventListener("pointerdown", () => { this._scrub = true; this._resume = this.playing; if (this.playing) this.#pause(); });
-      const endScrub = () => { if (!this._scrub) return; this._scrub = false; if (this._resume) this.#play(); };
-      this._r.addEventListener("pointerup", endScrub);
-      this._r.addEventListener("pointercancel", endScrub);
-      this._r.addEventListener("change", endScrub);
-      this._r.addEventListener("input", () => this.seek(Number(this._r.value), { user: true }));
-      this.addEventListener("keydown", (e) => {
-        if (e.target === this._r && !["k", "K", " "].includes(e.key)) return;
-        if (e.key === " " || e.key === "k" || e.key === "K") { if (e.target.closest("button") && e.target !== this._b && e.key === " ") return; e.preventDefault(); this.toggle(); }
-        else if (e.key === "j" || e.key === "J") this.seek(this.time - 5, { user: true });
-        else if (e.key === "l" || e.key === "L") this.seek(this.time + 5, { user: true });
-      });
+      bar.querySelector(".tess-player__seek").setAttribute("aria-label", t("seek"));
     }
+    const $ = (s) => bar.querySelector(s);
+    this._b = $(".tess-player__play"); this._r = $(".tess-player__seek"); this._c = $(".tess-player__cur"); this._d = $(".tess-player__dur");
+    this._b.addEventListener("click", () => this.toggle());
+    this._r.addEventListener("pointerdown", () => { this._scrub = true; this._resume = this.playing; if (this.playing) this.#pause(); });
+    const endScrub = () => { if (!this._scrub) return; this._scrub = false; if (this._resume) this.#play(); };
+    this._r.addEventListener("pointerup", endScrub);
+    this._r.addEventListener("pointercancel", endScrub);
+    this._r.addEventListener("change", endScrub);
+    this._r.addEventListener("input", () => this.seek(Number(this._r.value), { user: true }));
+    this.addEventListener("keydown", (e) => {
+      if (e.target === this._r && !["k", "K", " "].includes(e.key)) return;
+      if (e.key === " " || e.key === "k" || e.key === "K") { if (e.target.closest("button") && e.target !== this._b && e.key === " ") return; e.preventDefault(); this.toggle(); }
+      else if (e.key === "j" || e.key === "J") this.seek(this.time - 5, { user: true });
+      else if (e.key === "l" || e.key === "L") this.seek(this.time + 5, { user: true });
+    });
+    this.#start();
+  }
+  #start() {
+    if (!this._b) return;
     const id = this.getAttribute("for");
     if (id && !this._media) { const m = document.getElementById(id); if (m) this.media = m; else onReady(() => { const m2 = document.getElementById(id); if (m2 && !this._media) this.media = m2; }); }
     this.#render();
@@ -1721,7 +1824,7 @@ class TessPlayer extends HTMLElement {
   }
   disconnectedCallback() { cancelAnimationFrame(this._raf); this._raf = 0; }
   static get observedAttributes() { return ["disabled", "precision"]; }
-  attributeChangedCallback() { if (this._ready) this.#render(true); }
+  attributeChangedCallback() { if (this._b) this.#render(true); }
 
   get media() { return this._media || null; }
   set media(m) { this._media = m || null; this.#render(true); if (this.isConnected) this.#loop(); }
@@ -1769,16 +1872,20 @@ class TessPlayer extends HTMLElement {
     const key = `${on}|${this.#fmt(tm)}|${this.#fmt(d)}|${dis}|${this._scrub ? "" : tm.toFixed(2)}`;
     if (!force && key === this._key) return;
     this._key = key;
-    this._b.disabled = this._r.disabled = dis;
-    this._b.setAttribute("aria-label", on ? t("pause") : t("play"));
-    const ic = this._b.firstElementChild;
-    if (ic.getAttribute("name") !== (on ? "pause" : "play")) ic.setAttribute("name", on ? "pause" : "play");
+    // Every write below happens only when it changes something, so server markup in the initial state stays as sent
+    setFlag(this._b, "disabled", dis); setFlag(this._r, "disabled", dis);
+    // The label follows the state; the first time, a server-rendered label (any language) is kept
+    if (this._on === undefined ? on || !this._b.hasAttribute("aria-label") : on !== this._on) setAttr(this._b, "aria-label", on ? t("pause") : t("play"));
+    this._on = on;
+    const ic = this._b.querySelector("tess-icon");
+    if (ic) setAttr(ic, "name", on ? "pause" : "play");
     if (this._r.max !== String(d)) this._r.max = String(d);
-    if (!this._scrub && document.activeElement !== this._r) this._r.value = String(tm);
+    if (!this._scrub && document.activeElement !== this._r && this._r.value !== String(tm)) this._r.value = String(tm);
     syncRange(this._r);
-    this._c.textContent = this.#fmt(tm);
-    this._d.textContent = this.#fmt(d);
-    this._r.setAttribute("aria-valuetext", `${this.#fmt(tm)} / ${this.#fmt(d)}`);
+    setText(this._c, this.#fmt(tm));
+    setText(this._d, this.#fmt(d));
+    // Nothing to describe until a duration is known (the slider is disabled then)
+    setAttr(this._r, "aria-valuetext", d ? `${this.#fmt(tm)} / ${this.#fmt(d)}` : null);
   }
   // One cheap frame loop while a media/controller is bound: works for <video> and for clocks that fire no events.
   #loop() {

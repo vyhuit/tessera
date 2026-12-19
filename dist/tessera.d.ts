@@ -228,7 +228,8 @@ interface TesseraApi {
 // ── Elements ──
 interface TessIconElement extends HTMLElement {}
 interface TessSheetElement extends HTMLElement { readonly sheet?: TesseraSheet; readonly body?: HTMLElement; open(): void; close(): void }
-interface TessSegmentedElement extends HTMLElement { value: string }
+/** Form-associated (1.9): with a `name` attribute the value is submitted with its form. */
+interface TessSegmentedElement extends HTMLElement { value: string; readonly name: string; readonly form: HTMLFormElement | null }
 interface TessWorkspaceElement extends HTMLElement { collapsed: boolean; tab: string; readonly narrow: boolean }
 interface TessPlayerMedia { paused: boolean; play(): unknown; pause(): unknown; currentTime: number; duration: number }
 interface TessPlayerElement extends HTMLElement {
@@ -255,7 +256,7 @@ interface HTMLElementTagNameMap {
 interface TesseraElementAttributes {
   "tess-icon": { name: string; label?: string };
   "tess-sheet": { heading?: string; open?: boolean | ""; side?: boolean | ""; tall?: boolean | ""; persistent?: boolean | "" };
-  "tess-segmented": { value?: string };
+  "tess-segmented": { value?: string; name?: string };
   "tess-workspace": { side?: "left" | "right"; collapsed?: boolean | "" };
   "tess-player": { for?: string; precision?: number | string; disabled?: boolean | "" };
   "tess-stepper": { size?: "sm" | "lg"; unit?: string };
