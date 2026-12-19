@@ -1,7 +1,7 @@
-/*! Tessera 1.7.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
+/*! Tessera 1.8.0 — JS · MIT License · https://tessera.trustedhub.qzz.io */
 (() => {
 "use strict";
-const VERSION = "1.7.0";
+const VERSION = "1.8.0";
 const STYLES = ["modern","classic","bold","soft","minimal"];
 if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tessera] " + window.Tessera.version + " already loaded, ignoring " + VERSION); return; }
 // ─── util.js ───
@@ -9,8 +9,8 @@ if (window.Tessera) { if (window.Tessera.version !== VERSION) console.warn("[tes
 // Language follows <html lang>: "vi…" → Vietnamese, anything else → English (the default).
 // Override a string: Tessera.strings.en.close = "…".
 const STRINGS = {
-  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua", decrease: "Giảm", increase: "Tăng", code: "Mã xác nhận" },
-  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek", decrease: "Decrease", increase: "Increase", code: "Verification code" },
+  vi: { close: "Đóng", cancel: "Huỷ", ok: "Đồng ý", done: "Xong", copied: "Đã copy", copyFail: "Không copy được", required: "Không được để trống", prev: "Trước", next: "Sau", image: "Ảnh", play: "Phát", pause: "Tạm dừng", seek: "Tua", decrease: "Giảm", increase: "Tăng", code: "Mã xác nhận", error: "Có lỗi xảy ra, thử lại" },
+  en: { close: "Close", cancel: "Cancel", ok: "OK", done: "Done", copied: "Copied", copyFail: "Couldn't copy", required: "Required", prev: "Previous", next: "Next", image: "Image", play: "Play", pause: "Pause", seek: "Seek", decrease: "Decrease", increase: "Increase", code: "Verification code", error: "Something went wrong. Try again." },
 };
 const t = (k) => {
   const lang = (document.documentElement.lang || "").toLowerCase().startsWith("vi") ? "vi" : "en";
@@ -260,14 +260,43 @@ function icon(name, attrs = "") {
   return `<svg viewBox="0 0 24 24" ${paint} aria-hidden="true" focusable="false" ${attrs}>${body}</svg>`;
 }
 
+// <tess-icon> draws its <svg> into an open shadow root and sets no attributes on itself, so markup rendered on a
+// server (Next.js, SvelteKit, Astro) keeps exactly the light DOM and attributes it was sent with: hydration finds
+// what it rendered. Size comes from the element's box (CSS on `tess-icon`), colour from `color` (currentColor).
+// Style the drawing from outside with `tess-icon::part(svg)` or `--tess-icon-stroke` (stroke width, default 2).
+// Accessibility goes through ElementInternals: `label` → role img + that name, no label → hidden from screen readers.
+// Browsers without ARIA on ElementInternals get the attributes instead (role/aria-label/aria-hidden), as before 1.8.
+const ICON_SHEET = (() => {
+  try {
+    const s = new CSSStyleSheet();
+    s.replaceSync(":host{display:inline-block}svg{display:block;width:100%;height:100%}svg[stroke=currentColor]{stroke-width:var(--tess-icon-stroke,2)}");
+    return s;
+  } catch { return null; }
+})();
+const ARIA_INTERNALS = typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
+
 class TessIcon extends HTMLElement {
   static observedAttributes = ["name", "label"];
+  #root = null;
+  #internals = null;
   connectedCallback() { this.#render(); }
-  attributeChangedCallback() { if (this.isConnected) this.#render(); }
+  attributeChangedCallback() { if (this.#root || this.isConnected) this.#render(); }
   #render() {
+    if (!this.#root) {
+      this.#root = this.shadowRoot || this.attachShadow({ mode: "open" });
+      if (ICON_SHEET) this.#root.adoptedStyleSheets = [ICON_SHEET];
+      if (ARIA_INTERNALS) { try { this.#internals = this.attachInternals(); } catch { this.#internals = null; } }
+    }
+    this.#root.innerHTML = icon(this.getAttribute("name"), 'part="svg"');
+    const svg = this.#root.firstElementChild;
+    if (svg && !ICON_SHEET) Object.assign(svg.style, { display: "block", width: "100%", height: "100%" });   // CSSOM: allowed by a strict CSP
     const label = this.getAttribute("label");
-    this.innerHTML = icon(this.getAttribute("name"));
-    if (label) { this.setAttribute("role", "img"); this.setAttribute("aria-label", label); }
+    const int = this.#internals;
+    if (int) {
+      int.role = label ? "img" : null;
+      int.ariaLabel = label || null;
+      int.ariaHidden = label ? null : "true";
+    } else if (label) { this.setAttribute("role", "img"); this.setAttribute("aria-label", label); this.removeAttribute("aria-hidden"); }
     else this.setAttribute("aria-hidden", "true");
   }
 }
@@ -356,13 +385,21 @@ function toast(message, { tone = "", icon: ic = "", duration = 2400, action = nu
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
 // Gestures: drag down to close (bottom sheet / centred card), drag right to close (side panel on wide screens).
 // Variants: side (docks right on wide screens — edit next to the page), tall (fixed ~90% height on phones), footer (sticky bottom bar).
+// Async actions (opt-in, `busy: true` on the sheet or on one action): Tessera runs onClick(sheet) and waits for it.
+//   While it runs: every action and the close control are disabled, the clicked one shows a spinner; Esc, backdrop
+//   and drag do nothing. Resolved → the sheet closes (closed resolves with the value), unless it resolved to `false`
+//   or `{ keepOpen: true }`. Rejected/thrown → the sheet stays open and shows the error's message above the content.
+//   Without `busy` the return value is ignored, as before 1.8. sheet.close() from code always works.
+//   sheet.setError(message | null) shows/clears that error line yourself (e.g. a validation message).
 // Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
 //              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
 const mqSheetMobile = matchMedia("(max-width: 719.98px)");
 
 class Sheet {
-  constructor({ title = "", content = "", actions = null, footer = null, side = false, tall = false, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "" } = {}) {
+  constructor({ title = "", content = "", actions = null, footer = null, side = false, tall = false, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "", busy = false } = {}) {
     this.keep = keep;
+    this.busyActions = busy;
+    this.busy = false;
     this.onClose = onClose;
     this.dismissible = dismissible;
     const d = document.createElement("dialog");
@@ -372,6 +409,7 @@ class Sheet {
     d.innerHTML = `<div class="tess-sheet__panel">
       <div class="tess-sheet__grab" aria-hidden="true"></div>
       <div class="tess-sheet__bar"><span class="tess-sheet__start"></span><h2 class="tess-sheet__title" id="${tid}" tabindex="-1" autofocus></h2><span class="tess-sheet__end"></span></div>
+      <div class="tess-sheet__error tess-banner tess-tone-bad" role="alert" hidden><tess-icon name="alert-circle"></tess-icon><div class="tess-banner__main"></div></div>
       <div class="tess-sheet__body"></div><div class="tess-sheet__foot" hidden></div></div>`;
     this.el = d;
     this.panel = d.querySelector(".tess-sheet__panel");
@@ -380,18 +418,20 @@ class Sheet {
     this.titleEl = d.querySelector(".tess-sheet__title");
     this.startEl = d.querySelector(".tess-sheet__start");
     this.endEl = d.querySelector(".tess-sheet__end");
+    this.errorEl = d.querySelector(".tess-sheet__error");
     if (dismissible) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tess-btn tess-btn--ghost"; b.textContent = closeLabel;
-      b.addEventListener("click", () => this.close());
+      b.addEventListener("click", () => this.#dismiss());
       this.startEl.append(b);
+      this.closeBtn = b;
     }
     this.setTitle(title);
     this.setContent(content);
     this.setActions(actions);
     this.setFooter(footer);
-    d.addEventListener("cancel", (e) => { e.preventDefault(); if (this.dismissible) this.close(); });
-    d.addEventListener("click", (e) => { if (e.target === d && this.dismissible) this.close(); });
+    d.addEventListener("cancel", (e) => { e.preventDefault(); this.#dismiss(); });
+    d.addEventListener("click", (e) => { if (e.target === d) this.#dismiss(); });
     this.#drag();
     mount.append(d);
     this.closed = new Promise((r) => { this._resolve = r; });
@@ -405,7 +445,14 @@ class Sheet {
     this.foot.hidden = footer == null || footer === false || footer === "";
     return this;
   }
-  // actions: Node | HTML string | [{ label, onClick, primary, tone }]
+  // An error line above the content (role="alert"); null/"" hides it
+  setError(message) {
+    const m = message == null || message === false ? "" : String(message);
+    this.errorEl.querySelector(".tess-banner__main").textContent = m;
+    this.errorEl.hidden = !m;
+    return this;
+  }
+  // actions: Node | HTML string | [{ label, onClick, primary, tone, busy }]
   setActions(actions) {
     this.endEl.replaceChildren();
     if (Array.isArray(actions)) {
@@ -415,12 +462,46 @@ class Sheet {
         b.className = `tess-btn tess-btn--ghost${a.tone === "danger" ? " tess-btn--danger-soft" : ""}`;
         if (a.primary !== false) b.style.fontWeight = "700";
         b.textContent = a.label;
-        b.addEventListener("click", () => a.onClick?.(this));
+        b.addEventListener("click", () => {
+          if (this.busy) return;
+          if (a.busy ?? this.busyActions) this.#run(a, b);
+          else a.onClick?.(this);
+        });
         this.endEl.append(b);
       }
     } else if (actions) this.endEl.append(toNode(actions));
     return this;
   }
+
+  // busy action: lock the sheet, wait for onClick, then close / keep open / show the error
+  async #run(a, b) {
+    this.busy = true;
+    this.setError(null);
+    const others = [...this.endEl.querySelectorAll("button"), this.closeBtn].filter((x) => x && x !== b && !x.disabled);
+    others.forEach((x) => { x.disabled = true; });
+    b.classList.add("is-busy");
+    b.setAttribute("aria-busy", "true");
+    this.el.setAttribute("aria-busy", "true");
+    let result, failed = false;
+    try { result = await a.onClick?.(this); }
+    catch (e) { failed = true; result = e; }
+    this.busy = false;
+    others.forEach((x) => { x.disabled = false; });
+    b.classList.remove("is-busy");
+    b.removeAttribute("aria-busy");
+    this.el.removeAttribute("aria-busy");
+    const open = this.el.open && !this._closing;
+    if (failed) {
+      const msg = (result && result.message) || (typeof result === "string" && result) || t("error");
+      if (open) { this.setError(msg); this.errorEl.scrollIntoView?.({ block: "nearest" }); }
+      else toast(msg, { tone: "bad" });   // closed from code meanwhile: still tell the user
+      return;
+    }
+    if (result === false || result?.keepOpen) return;
+    if (open) this.close(result);
+  }
+
+  #dismiss() { if (this.dismissible && !this.busy) this.close(); }
 
   open() {
     if (this.el.open) return this;
@@ -455,7 +536,7 @@ class Sheet {
   #drag() {
     const d = this.el, panel = this.panel;
     dragGesture(panel, (e) => {
-      if (!this.dismissible || this._closing) return null;
+      if (!this.dismissible || this._closing || this.busy) return null;
       const side = d.classList.contains("tess-sheet--side") && !mqSheetMobile.matches;
       const axis = side ? "x" : "y";
       if (!canDragFrom(e.target, panel, axis, 1)) return null;
@@ -757,9 +838,14 @@ const viewer = (opts) => new Viewer(opts).open();
 //   const v = await Tessera.prompt({ title: "Quota", label: "Tokens / day", inputmode: "numeric", validate: (v) => … });
 //   await Tessera.alert("Saved");
 // Esc or a click outside cancels (confirm → false, prompt → null).
+// Async confirm (opt-in): onConfirm(value) runs when the user confirms (prompt: after validation, with the text).
+//   While it runs the buttons are disabled and the confirm button shows a spinner; Esc/outside do nothing.
+//   Resolved → the dialog closes with its usual value (true / the text), unless it resolved to false or { keepOpen: true }.
+//   Rejected/thrown → the dialog stays open and shows the error's message (prompt: under the field).
+//   if (await Tessera.confirm({ title: "Delete?", tone: "danger", onConfirm: () => api.delete(id) })) toast("Deleted");
 const TONE_ICON = { danger: ["bad", "alert"], warn: ["warn", "alert-circle"], ok: ["ok", "check-circle"], info: ["info", "info"] };
 
-function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false }) {
+function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false, onConfirm = null }) {
   return new Promise((resolve) => {
     const d = document.createElement("dialog");
     const tid = nextId("tess-dlg");
@@ -776,38 +862,67 @@ function dialog({ title = "", text = "", icon = null, tone = "", input = null, a
         <input class="tess-input" name="v" autocomplete="off" type="${esc(input.type || "text")}" ${input.inputmode ? `inputmode="${esc(input.inputmode)}"` : ""}
           placeholder="${esc(input.placeholder || "")}" value="${esc(input.value ?? "")}">
         <span class="tess-field__error" hidden></span>${input.hint ? `<span class="tess-field__hint">${esc(input.hint)}</span>` : ""}</label>` : ""}
+      ${onConfirm && !input ? `<p class="tess-dialog__error" role="alert" hidden></p>` : ""}
       <div class="tess-dialog__actions${stack ? " tess-dialog__actions--stack" : ""}"></div></form>`;
     const form = d.querySelector("form");
     const inp = d.querySelector("input");
     const err = d.querySelector(".tess-field__error");
     const box = d.querySelector(".tess-dialog__actions");
-    let settled = false;
+    let settled = false, busy = false;
     const finish = async (value) => {
-      if (settled) return;
+      if (settled || busy) return;
       settled = true;
       d.classList.remove("is-open");
       await wait(160);
       d.close(); d.remove(); scrollLock.off();
       resolve(value);
     };
+    const showError = (msg) => {
+      const box_ = inp ? err : d.querySelector(".tess-dialog__error");
+      box_.textContent = msg; box_.hidden = false;
+      if (inp) { inp.setAttribute("aria-invalid", "true"); inp.focus(); }
+    };
+    let subBtn = null;
     for (const a of actions) {
       const b = document.createElement("button");
       b.type = a.submit ? "submit" : "button";
       b.className = `tess-btn ${a.className || "tess-btn--secondary"}`;
       b.textContent = a.label;
       if (!a.submit) b.addEventListener("click", () => finish(a.value));
+      else subBtn = b;
       box.append(b);
     }
+    // confirmed: run onConfirm (busy) when given, then close with `value`
+    const confirmWith = async (value) => {
+      if (!onConfirm) return finish(value);
+      busy = true;
+      const errEl = inp ? err : d.querySelector(".tess-dialog__error");
+      errEl.hidden = true;
+      const others = [...box.querySelectorAll("button")].filter((x) => x !== subBtn);
+      others.forEach((x) => { x.disabled = true; });
+      if (inp) inp.readOnly = true;
+      subBtn.classList.add("is-busy"); subBtn.setAttribute("aria-busy", "true");
+      let r, failed = false;
+      try { r = await onConfirm(value); } catch (e) { failed = true; r = e; }
+      busy = false;
+      others.forEach((x) => { x.disabled = false; });
+      if (inp) inp.readOnly = false;
+      subBtn.classList.remove("is-busy"); subBtn.removeAttribute("aria-busy");
+      if (failed) return showError((r && r.message) || (typeof r === "string" && r) || t("error"));
+      if (r === false || r?.keepOpen) return;
+      finish(value);
+    };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (busy) return;
       const sub = actions.find((a) => a.submit);
       if (!sub) return;
       if (inp) {
         const v = inp.value;
         const msg = input.required && !v.trim() ? t("required") : input.validate?.(v) || "";
-        if (msg) { err.textContent = msg; err.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
-        finish(v);
-      } else finish(sub.value);
+        if (msg) { showError(msg); return; }
+        confirmWith(v);
+      } else confirmWith(sub.value);
     });
     inp?.addEventListener("input", () => { err.hidden = true; inp.removeAttribute("aria-invalid"); });
     d.addEventListener("cancel", (e) => { e.preventDefault(); finish(actions.find((a) => a.cancel)?.value ?? null); });
@@ -1241,7 +1356,10 @@ else queueMicrotask(() => initForms());
 // API) so it also works inside an open sheet/dialog. Phones (< 720px): the same list in a bottom sheet.
 // Keyboard: ↑ ↓ Home End, typeahead, Enter/Space, Esc (focus returns to the anchor), Tab closes.
 // Calling menu() again on the same anchor while it is open (or right after a click outside closed it) just closes it.
-// Tessera.contextMenu(el, items | (event) => items, opts) → right-click on desktop, long-press on touch. Returns detach().
+// Close from code: the returned Promise has .close() (resolves null), or pass { signal } (an AbortSignal; aborting
+// resolves null). Focus goes back to the anchor only if it was inside the menu, so closing never steals focus.
+// Tessera.contextMenu(el, items | (event) => items, opts) → right-click on desktop, long-press on touch. Returns detach();
+// detach.close() closes a menu it opened; opts.signal aborting does both (detach + close).
 let openMenu = null;
 
 function menuItems(items, onPick) {
@@ -1307,17 +1425,25 @@ function placeMenu(el, { rect, at, align = "start" }) {
   el.style.setProperty("--tess-menu-origin", `${up ? "bottom" : "top"} ${align === "end" && !at ? "right" : "left"}`);
 }
 
-function menu(anchor, items, { at = null, align = "start", title = "", label = "" } = {}) {
+// A menu Promise that can also be closed from code
+const closable = (promise, close) => Object.assign(promise, { close });
+const settled = () => closable(Promise.resolve(null), () => {});
+
+function menu(anchor, items, { at = null, align = "start", title = "", label = "", signal = null } = {}) {
+  if (signal?.aborted) return settled();
   // Toggle: same anchor again closes; a click that just light-dismissed this anchor's menu does not reopen it
-  if (openMenu?.anchor === anchor && anchor) { openMenu.close(null, false); return Promise.resolve(null); }
-  if (anchor && anchor._tessMenuClosed && performance.now() - anchor._tessMenuClosed < 350) return Promise.resolve(null);
+  if (openMenu?.anchor === anchor && anchor) { openMenu.close(null, false); return settled(); }
+  if (anchor && anchor._tessMenuClosed && performance.now() - anchor._tessMenuClosed < 350) return settled();
   openMenu?.close(null, false);
-  return new Promise((resolve) => {
+  let closeFromCode = () => {};
+  const p = new Promise((resolve) => {
     let done = false, sheet = null, pop = null, offOutside = null;
     const restoreFocus = (refocus) => { if (refocus && anchor?.isConnected) anchor.focus({ preventScroll: true }); };
+    const onAbort = () => closeFromCode();
     const close = (value, refocus = true, it = null) => {
       if (done) return;
       done = true;
+      signal?.removeEventListener("abort", onAbort);
       if (openMenu?.close === close) openMenu = null;
       anchor?.setAttribute?.("aria-expanded", "false");
       offOutside?.();
@@ -1332,6 +1458,12 @@ function menu(anchor, items, { at = null, align = "start", title = "", label = "
       if (it) it.onSelect?.(it);
       resolve(value);
     };
+    // From code: refocus the anchor only when focus is in the menu (else it would be lost with the menu's DOM)
+    closeFromCode = () => {
+      const a = document.activeElement;
+      close(null, !!a && (list.contains(a) || !!sheet?.el.contains(a)));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
     const pick = (it) => close(it.value ?? it.label ?? null, true, it);
     const list = menuItems(items, pick);
     list.classList.add("tess-menu");
@@ -1375,12 +1507,21 @@ function menu(anchor, items, { at = null, align = "start", title = "", label = "
     // Focus: first enabled item, so arrow keys work at once (screen readers announce the menu)
     pop.querySelector(".tess-menu__item:not([aria-disabled='true'])")?.focus({ preventScroll: true });
   });
+  return closable(p, () => closeFromCode());
 }
 
 // Right-click (mouse) or long-press (touch, 500ms without moving) opens a menu at the pointer.
 function contextMenu(el, items, opts = {}) {
+  const { signal = null, ...menuOpts } = opts;
+  if (signal?.aborted) return Object.assign(() => {}, { close: () => {} });
+  let current = null;
   const get = (e) => (typeof items === "function" ? items(e) : items);
-  const open = (e, x, y) => { const list = get(e); if (list?.length) menu(null, list, { ...opts, at: { x, y } }).then((v) => opts.onSelect?.(v, e)); };
+  const open = (e, x, y) => {
+    const list = get(e);
+    if (!list?.length) return;
+    const m = current = menu(null, list, { ...menuOpts, at: { x, y } });
+    m.then((v) => { if (current === m) current = null; opts.onSelect?.(v, e); });
+  };
   // Android also fires contextmenu on a long-press: whichever comes first opens the menu, once
   const onCtx = (e) => { e.preventDefault(); const already = lp.fired; cancel(); if (!already) open(e, e.clientX, e.clientY); lp.fired = false; };
   const lp = { timer: 0, x: 0, y: 0, fired: false };
@@ -1398,13 +1539,19 @@ function contextMenu(el, items, opts = {}) {
   el.addEventListener("touchmove", onMove, { passive: true });
   el.addEventListener("touchend", onEnd);
   el.addEventListener("touchcancel", cancel);
-  return () => {
+  const detach = () => {
+    cancel();
     el.removeEventListener("contextmenu", onCtx);
     el.removeEventListener("touchstart", onStart);
     el.removeEventListener("touchmove", onMove);
     el.removeEventListener("touchend", onEnd);
     el.removeEventListener("touchcancel", cancel);
+    signal?.removeEventListener("abort", onAbort);
   };
+  const close = () => current?.close();
+  const onAbort = () => { detach(); close(); };
+  signal?.addEventListener("abort", onAbort, { once: true });
+  return Object.assign(detach, { close });
 }
 
 // ─── tabs.js ───
