@@ -195,7 +195,11 @@ const manifest = {
   layouts: LAYOUTS.map((l) => ({ id: l.slug, title: l.title, description: l.description, category: l.category, suggestedStyle: l.style, url: `${SITE_URL}/layouts/${l.slug}/`, html: layoutPage(l) })),
   icons: iconNames,
   api: ["Tessera.sheet(opts)", "Tessera.viewer(opts)", "Tessera.confirm/alert/prompt/choose(opts)", "Tessera.toast(text, opts)", "Tessera.copy(text)", "Tessera.theme.set(mode)",
-    "Tessera.style.set(name)", "Tessera.selectTab(tab)", "Tessera.syncRange(input)", "Tessera.icon(name)", "Tessera.avatar(name, opts)", "<tess-icon>", "<tess-sheet>", "<tess-segmented>", "<tess-workspace>", "<tess-player>"],
+    "Tessera.style.set(name)", "Tessera.selectTab(tab)", "Tessera.syncRange(input)", "Tessera.icon(name)", "Tessera.avatar(name, opts)",
+    "Tessera.menu(anchor, items, { signal }) → Promise with .close()", "Tessera.contextMenu(el, items, opts) → detach (+ .close())", "Tessera.money(input, opts)",
+    "Tessera.sheet({ busy: true, actions }) (async actions)", "Tessera.confirm/prompt({ onConfirm })",
+    "<tess-icon>", "<tess-sheet>", "<tess-segmented>", "<tess-workspace>", "<tess-player>", "<tess-stepper>", "<tess-pin>",
+    `${SITE_URL}/v1/tessera.d.ts (types)`, `${SITE_URL}/v1/icons.json (icon SVGs for build-time inlining)`],
 };
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
 writeFileSync(join(OUT, "llms.txt"), `# Tessera ${pkg.version}

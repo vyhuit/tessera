@@ -1,0 +1,8 @@
+{
+  "//": "Type fixtures for tessera.d.ts + the React adapter with React 18 types (run by scripts/check.mjs).",
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": [], "skipLibCheck": false
+  },
+  "files": ["../../src/tessera.d.ts", "api.ts", "react18.tsx", "../../src/adapters/react/TessSheet.tsx"]
+}

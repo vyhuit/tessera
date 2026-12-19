@@ -5,7 +5,11 @@
 //   dist/tokens.css    tokens only (for apps that want just tier 1)
 //   dist/tokens.json   source tokens (DTCG)
 //   dist/fonts/        Be Vietnam Pro (OFL)
+//   dist/tessera.d.ts  types for window.Tessera + <tess-*> (JSX, Svelte) · dist/tessera-react.d.ts (React 19 JSX)
+//   dist/icons.json    { name: "<svg …>" } for build-time inlining (same markup as Tessera.icon(name))
+//   dist/adapters/     framework adapters as source (React TessSheet.tsx, Svelte TessSheet.svelte)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -92,10 +96,16 @@ writeFileSync(join(out, "tokens.css"), banner("tokens") + LAYERS + tokensCss);
 writeFileSync(join(out, "tokens.json"), JSON.stringify(tokens, null, 2) + "\n");
 writeFileSync(join(out, "styles.json"), JSON.stringify(styles, null, 2) + "\n");
 for (const f of readdirSync(src("fonts"))) if (f.endsWith(".woff2") || f === "OFL.txt") cpSync(src("fonts/" + f), join(out, "fonts", f));
+for (const f of ["tessera.d.ts", "tessera-react.d.ts"]) cpSync(src(f), join(out, f));
+cpSync(src("adapters"), join(out, "adapters"), { recursive: true });
+// icons.json: run icons.js without a DOM (HTMLElement stub) and keep what Tessera.icon() returns
+const iconMod = runInNewContext(readFileSync(src("js/icons.js"), "utf8") + "\n;({ ICONS, icon })", { HTMLElement: class {} });
+const iconsJson = Object.fromEntries(Object.keys(iconMod.ICONS).map((n) => [n, iconMod.icon(n)]));
+writeFileSync(join(out, "icons.json"), JSON.stringify(iconsJson, null, 1) + "\n");
 
 const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1) + " KB";
 const gz = (s) => (gzipSync(s).length / 1024).toFixed(1) + " KB gzip";
 console.log(`Tessera ${VERSION} → dist/`);
 console.log(`  tessera.css  ${kb(css)} (${gz(css)})`);
 console.log(`  tessera.js   ${kb(js)} (${gz(js)})`);
-console.log(`  ${flat.length} token · styles: ${STYLE_NAMES.join(", ")}`);
+console.log(`  ${flat.length} token · styles: ${STYLE_NAMES.join(", ")} · ${Object.keys(iconsJson).length} icons`);

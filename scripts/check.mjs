@@ -93,5 +93,43 @@ for (const f of ["layout.css", "components.css", "forms.css", "chrome.css", "app
   hits.length ? hits.forEach(([l, n]) => bad(`${f}:${n} bare fr column: ${l.trim().slice(0, 90)}`)) : ok(`${f}: grids are phone-safe`);
 }
 
+// ── 5. types: tessera.d.ts lists every public API name and every <tess-*> element ──
+console.log("Types (src/tessera.d.ts):");
+{
+  const idx = readFileSync(join(root, "src/js/index.js"), "utf8");
+  const dts = readFileSync(join(root, "src/tessera.d.ts"), "utf8");
+  const body = idx.match(/Object\.freeze\(\{([\s\S]*?)\}\);/)[1].replace(/\/\/.*$/gm, "");
+  const names = body.split(/[,\n]/).map((x) => x.trim()).filter(Boolean).map((x) => x.split(":")[0].trim());
+  const api = dts.match(/interface TesseraApi \{([\s\S]*?)\n\}/)?.[1] || "";
+  const missing = names.filter((n) => !new RegExp(`^\\s*(readonly\\s+)?${n}\\s*[(:<?]`, "m").test(api));
+  missing.length ? bad(`TesseraApi is missing: ${missing.join(", ")}`) : ok(`TesseraApi lists all ${names.length} exports`);
+  const els = [...idx.matchAll(/define\("(tess-[a-z-]+)"/g)].map((m) => m[1]);
+  for (const block of ["HTMLElementTagNameMap", "TesseraElementAttributes", "namespace JSX", "namespace svelteHTML"]) {
+    const i = dts.indexOf(block);
+    const seg = i < 0 ? "" : dts.slice(i, dts.indexOf("\n}", i));
+    const miss = els.filter((e) => !seg.includes(`"${e}"`));
+    miss.length ? bad(`${block} is missing: ${miss.join(", ")}`) : ok(`${block}: all ${els.length} elements`);
+  }
+  const extra = names.length && api.split("\n").map((l) => l.match(/^\s{2}(?:readonly\s+)?([a-zA-Z_]+)\s*[(:<?]/)?.[1]).filter((n) => n && !names.includes(n));
+  extra.length ? bad(`TesseraApi declares names that index.js does not export: ${extra.join(", ")}`) : ok("no stale names in TesseraApi");
+  // Type-check the fixtures (React 18, React 19, plain DOM) and compile the Svelte adapter when the dev tools are installed
+  const tsc = join(root, "node_modules/typescript/bin/tsc");
+  try {
+    readFileSync(tsc);
+    for (const cfg of ["tests/types/tsconfig.json", "tests/types/tsconfig.react19.json"]) {
+      try { execFileSync(process.execPath, [tsc, "-p", join(root, cfg)], { stdio: "pipe" }); ok(`tsc -p ${cfg}`); }
+      catch (e) { bad(`tsc -p ${cfg}:\n${String(e.stdout || e.message).trim()}`); }
+    }
+  } catch { console.log("  - typescript not installed, type fixtures skipped (npm install --include=dev)"); }
+  try {
+    const { compile } = await import("svelte/compiler");
+    const r = compile(readFileSync(join(root, "src/adapters/svelte/TessSheet.svelte"), "utf8"), { filename: "TessSheet.svelte", generate: "client" });
+    r.warnings.length ? bad(`Svelte adapter warnings: ${r.warnings.map((w) => w.message).join("; ")}`) : ok("Svelte adapter compiles without warnings");
+  } catch (e) {
+    if (e.code === "ERR_MODULE_NOT_FOUND") console.log("  - svelte not installed, adapter compile skipped");
+    else bad(`Svelte adapter: ${e.message}`);
+  }
+}
+
 console.log(fail ? `\n${fail} failed` : "\nAll checks passed");
 process.exit(fail ? 1 : 0);
