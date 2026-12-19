@@ -120,14 +120,43 @@ function icon(name, attrs = "") {
   return `<svg viewBox="0 0 24 24" ${paint} aria-hidden="true" focusable="false" ${attrs}>${body}</svg>`;
 }
 
+// <tess-icon> draws its <svg> into an open shadow root and sets no attributes on itself, so markup rendered on a
+// server (Next.js, SvelteKit, Astro) keeps exactly the light DOM and attributes it was sent with: hydration finds
+// what it rendered. Size comes from the element's box (CSS on `tess-icon`), colour from `color` (currentColor).
+// Style the drawing from outside with `tess-icon::part(svg)` or `--tess-icon-stroke` (stroke width, default 2).
+// Accessibility goes through ElementInternals: `label` → role img + that name, no label → hidden from screen readers.
+// Browsers without ARIA on ElementInternals get the attributes instead (role/aria-label/aria-hidden), as before 1.8.
+const ICON_SHEET = (() => {
+  try {
+    const s = new CSSStyleSheet();
+    s.replaceSync(":host{display:inline-block}svg{display:block;width:100%;height:100%}svg[stroke=currentColor]{stroke-width:var(--tess-icon-stroke,2)}");
+    return s;
+  } catch { return null; }
+})();
+const ARIA_INTERNALS = typeof ElementInternals !== "undefined" && "role" in ElementInternals.prototype;
+
 class TessIcon extends HTMLElement {
   static observedAttributes = ["name", "label"];
+  #root = null;
+  #internals = null;
   connectedCallback() { this.#render(); }
-  attributeChangedCallback() { if (this.isConnected) this.#render(); }
+  attributeChangedCallback() { if (this.#root || this.isConnected) this.#render(); }
   #render() {
+    if (!this.#root) {
+      this.#root = this.shadowRoot || this.attachShadow({ mode: "open" });
+      if (ICON_SHEET) this.#root.adoptedStyleSheets = [ICON_SHEET];
+      if (ARIA_INTERNALS) { try { this.#internals = this.attachInternals(); } catch { this.#internals = null; } }
+    }
+    this.#root.innerHTML = icon(this.getAttribute("name"), 'part="svg"');
+    const svg = this.#root.firstElementChild;
+    if (svg && !ICON_SHEET) Object.assign(svg.style, { display: "block", width: "100%", height: "100%" });   // CSSOM: allowed by a strict CSP
     const label = this.getAttribute("label");
-    this.innerHTML = icon(this.getAttribute("name"));
-    if (label) { this.setAttribute("role", "img"); this.setAttribute("aria-label", label); }
+    const int = this.#internals;
+    if (int) {
+      int.role = label ? "img" : null;
+      int.ariaLabel = label || null;
+      int.ariaHidden = label ? null : "true";
+    } else if (label) { this.setAttribute("role", "img"); this.setAttribute("aria-label", label); this.removeAttribute("aria-hidden"); }
     else this.setAttribute("aria-hidden", "true");
   }
 }

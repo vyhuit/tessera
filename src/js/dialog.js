@@ -3,9 +3,14 @@
 //   const v = await Tessera.prompt({ title: "Quota", label: "Tokens / day", inputmode: "numeric", validate: (v) => … });
 //   await Tessera.alert("Saved");
 // Esc or a click outside cancels (confirm → false, prompt → null).
+// Async confirm (opt-in): onConfirm(value) runs when the user confirms (prompt: after validation, with the text).
+//   While it runs the buttons are disabled and the confirm button shows a spinner; Esc/outside do nothing.
+//   Resolved → the dialog closes with its usual value (true / the text), unless it resolved to false or { keepOpen: true }.
+//   Rejected/thrown → the dialog stays open and shows the error's message (prompt: under the field).
+//   if (await Tessera.confirm({ title: "Delete?", tone: "danger", onConfirm: () => api.delete(id) })) toast("Deleted");
 const TONE_ICON = { danger: ["bad", "alert"], warn: ["warn", "alert-circle"], ok: ["ok", "check-circle"], info: ["info", "info"] };
 
-function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false }) {
+function dialog({ title = "", text = "", icon = null, tone = "", input = null, actions = [], stack = false, onConfirm = null }) {
   return new Promise((resolve) => {
     const d = document.createElement("dialog");
     const tid = nextId("tess-dlg");
@@ -22,38 +27,67 @@ function dialog({ title = "", text = "", icon = null, tone = "", input = null, a
         <input class="tess-input" name="v" autocomplete="off" type="${esc(input.type || "text")}" ${input.inputmode ? `inputmode="${esc(input.inputmode)}"` : ""}
           placeholder="${esc(input.placeholder || "")}" value="${esc(input.value ?? "")}">
         <span class="tess-field__error" hidden></span>${input.hint ? `<span class="tess-field__hint">${esc(input.hint)}</span>` : ""}</label>` : ""}
+      ${onConfirm && !input ? `<p class="tess-dialog__error" role="alert" hidden></p>` : ""}
       <div class="tess-dialog__actions${stack ? " tess-dialog__actions--stack" : ""}"></div></form>`;
     const form = d.querySelector("form");
     const inp = d.querySelector("input");
     const err = d.querySelector(".tess-field__error");
     const box = d.querySelector(".tess-dialog__actions");
-    let settled = false;
+    let settled = false, busy = false;
     const finish = async (value) => {
-      if (settled) return;
+      if (settled || busy) return;
       settled = true;
       d.classList.remove("is-open");
       await wait(160);
       d.close(); d.remove(); scrollLock.off();
       resolve(value);
     };
+    const showError = (msg) => {
+      const box_ = inp ? err : d.querySelector(".tess-dialog__error");
+      box_.textContent = msg; box_.hidden = false;
+      if (inp) { inp.setAttribute("aria-invalid", "true"); inp.focus(); }
+    };
+    let subBtn = null;
     for (const a of actions) {
       const b = document.createElement("button");
       b.type = a.submit ? "submit" : "button";
       b.className = `tess-btn ${a.className || "tess-btn--secondary"}`;
       b.textContent = a.label;
       if (!a.submit) b.addEventListener("click", () => finish(a.value));
+      else subBtn = b;
       box.append(b);
     }
+    // confirmed: run onConfirm (busy) when given, then close with `value`
+    const confirmWith = async (value) => {
+      if (!onConfirm) return finish(value);
+      busy = true;
+      const errEl = inp ? err : d.querySelector(".tess-dialog__error");
+      errEl.hidden = true;
+      const others = [...box.querySelectorAll("button")].filter((x) => x !== subBtn);
+      others.forEach((x) => { x.disabled = true; });
+      if (inp) inp.readOnly = true;
+      subBtn.classList.add("is-busy"); subBtn.setAttribute("aria-busy", "true");
+      let r, failed = false;
+      try { r = await onConfirm(value); } catch (e) { failed = true; r = e; }
+      busy = false;
+      others.forEach((x) => { x.disabled = false; });
+      if (inp) inp.readOnly = false;
+      subBtn.classList.remove("is-busy"); subBtn.removeAttribute("aria-busy");
+      if (failed) return showError((r && r.message) || (typeof r === "string" && r) || t("error"));
+      if (r === false || r?.keepOpen) return;
+      finish(value);
+    };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (busy) return;
       const sub = actions.find((a) => a.submit);
       if (!sub) return;
       if (inp) {
         const v = inp.value;
         const msg = input.required && !v.trim() ? t("required") : input.validate?.(v) || "";
-        if (msg) { err.textContent = msg; err.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
-        finish(v);
-      } else finish(sub.value);
+        if (msg) { showError(msg); return; }
+        confirmWith(v);
+      } else confirmWith(sub.value);
     });
     inp?.addEventListener("input", () => { err.hidden = true; inp.removeAttribute("aria-invalid"); });
     d.addEventListener("cancel", (e) => { e.preventDefault(); finish(actions.find((a) => a.cancel)?.value ?? null); });

@@ -5,7 +5,10 @@
 // API) so it also works inside an open sheet/dialog. Phones (< 720px): the same list in a bottom sheet.
 // Keyboard: ↑ ↓ Home End, typeahead, Enter/Space, Esc (focus returns to the anchor), Tab closes.
 // Calling menu() again on the same anchor while it is open (or right after a click outside closed it) just closes it.
-// Tessera.contextMenu(el, items | (event) => items, opts) → right-click on desktop, long-press on touch. Returns detach().
+// Close from code: the returned Promise has .close() (resolves null), or pass { signal } (an AbortSignal; aborting
+// resolves null). Focus goes back to the anchor only if it was inside the menu, so closing never steals focus.
+// Tessera.contextMenu(el, items | (event) => items, opts) → right-click on desktop, long-press on touch. Returns detach();
+// detach.close() closes a menu it opened; opts.signal aborting does both (detach + close).
 let openMenu = null;
 
 function menuItems(items, onPick) {
@@ -71,17 +74,25 @@ function placeMenu(el, { rect, at, align = "start" }) {
   el.style.setProperty("--tess-menu-origin", `${up ? "bottom" : "top"} ${align === "end" && !at ? "right" : "left"}`);
 }
 
-function menu(anchor, items, { at = null, align = "start", title = "", label = "" } = {}) {
+// A menu Promise that can also be closed from code
+const closable = (promise, close) => Object.assign(promise, { close });
+const settled = () => closable(Promise.resolve(null), () => {});
+
+function menu(anchor, items, { at = null, align = "start", title = "", label = "", signal = null } = {}) {
+  if (signal?.aborted) return settled();
   // Toggle: same anchor again closes; a click that just light-dismissed this anchor's menu does not reopen it
-  if (openMenu?.anchor === anchor && anchor) { openMenu.close(null, false); return Promise.resolve(null); }
-  if (anchor && anchor._tessMenuClosed && performance.now() - anchor._tessMenuClosed < 350) return Promise.resolve(null);
+  if (openMenu?.anchor === anchor && anchor) { openMenu.close(null, false); return settled(); }
+  if (anchor && anchor._tessMenuClosed && performance.now() - anchor._tessMenuClosed < 350) return settled();
   openMenu?.close(null, false);
-  return new Promise((resolve) => {
+  let closeFromCode = () => {};
+  const p = new Promise((resolve) => {
     let done = false, sheet = null, pop = null, offOutside = null;
     const restoreFocus = (refocus) => { if (refocus && anchor?.isConnected) anchor.focus({ preventScroll: true }); };
+    const onAbort = () => closeFromCode();
     const close = (value, refocus = true, it = null) => {
       if (done) return;
       done = true;
+      signal?.removeEventListener("abort", onAbort);
       if (openMenu?.close === close) openMenu = null;
       anchor?.setAttribute?.("aria-expanded", "false");
       offOutside?.();
@@ -96,6 +107,12 @@ function menu(anchor, items, { at = null, align = "start", title = "", label = "
       if (it) it.onSelect?.(it);
       resolve(value);
     };
+    // From code: refocus the anchor only when focus is in the menu (else it would be lost with the menu's DOM)
+    closeFromCode = () => {
+      const a = document.activeElement;
+      close(null, !!a && (list.contains(a) || !!sheet?.el.contains(a)));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
     const pick = (it) => close(it.value ?? it.label ?? null, true, it);
     const list = menuItems(items, pick);
     list.classList.add("tess-menu");
@@ -139,12 +156,21 @@ function menu(anchor, items, { at = null, align = "start", title = "", label = "
     // Focus: first enabled item, so arrow keys work at once (screen readers announce the menu)
     pop.querySelector(".tess-menu__item:not([aria-disabled='true'])")?.focus({ preventScroll: true });
   });
+  return closable(p, () => closeFromCode());
 }
 
 // Right-click (mouse) or long-press (touch, 500ms without moving) opens a menu at the pointer.
 function contextMenu(el, items, opts = {}) {
+  const { signal = null, ...menuOpts } = opts;
+  if (signal?.aborted) return Object.assign(() => {}, { close: () => {} });
+  let current = null;
   const get = (e) => (typeof items === "function" ? items(e) : items);
-  const open = (e, x, y) => { const list = get(e); if (list?.length) menu(null, list, { ...opts, at: { x, y } }).then((v) => opts.onSelect?.(v, e)); };
+  const open = (e, x, y) => {
+    const list = get(e);
+    if (!list?.length) return;
+    const m = current = menu(null, list, { ...menuOpts, at: { x, y } });
+    m.then((v) => { if (current === m) current = null; opts.onSelect?.(v, e); });
+  };
   // Android also fires contextmenu on a long-press: whichever comes first opens the menu, once
   const onCtx = (e) => { e.preventDefault(); const already = lp.fired; cancel(); if (!already) open(e, e.clientX, e.clientY); lp.fired = false; };
   const lp = { timer: 0, x: 0, y: 0, fired: false };
@@ -162,11 +188,17 @@ function contextMenu(el, items, opts = {}) {
   el.addEventListener("touchmove", onMove, { passive: true });
   el.addEventListener("touchend", onEnd);
   el.addEventListener("touchcancel", cancel);
-  return () => {
+  const detach = () => {
+    cancel();
     el.removeEventListener("contextmenu", onCtx);
     el.removeEventListener("touchstart", onStart);
     el.removeEventListener("touchmove", onMove);
     el.removeEventListener("touchend", onEnd);
     el.removeEventListener("touchcancel", cancel);
+    signal?.removeEventListener("abort", onAbort);
   };
+  const close = () => current?.close();
+  const onAbort = () => { detach(); close(); };
+  signal?.addEventListener("abort", onAbort, { once: true });
+  return Object.assign(detach, { close });
 }

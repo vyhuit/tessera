@@ -40,6 +40,9 @@
     box-shadow: 0 -1px 0 var(--tess-color-line);
   }
   .tess-sheet__foot[hidden] { display: none; }
+  /* Error line (sheet.setError / a failed busy action): stays above the scrolling content */
+  .tess-sheet__error { flex: none; margin: 0 var(--tess-space-4) var(--tess-space-2); }
+  .tess-sheet__error[hidden] { display: none; }
   .tess-sheet__panel:has(> .tess-sheet__foot:not([hidden])) > .tess-sheet__body { padding-bottom: var(--tess-space-4); }
   /* Tall: fixed height on phones (forms that switch sections shouldn't make the sheet jump) */
   dialog.tess-sheet--tall .tess-sheet__panel { height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - var(--tess-kb, 0px) - 12px)); }
@@ -137,6 +140,7 @@
   .tess-dialog__field { margin-top: var(--tess-space-4); text-align: left; }
   .tess-dialog__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--tess-space-2); margin-top: var(--tess-space-5); }
   .tess-dialog__actions--stack { grid-auto-flow: row; }
+  .tess-dialog__error { margin-top: var(--tess-space-3); font-size: var(--tess-text-sm); color: var(--tess-color-bad); line-height: var(--tess-leading-normal); }
 
   /* Toast — top centre, never covers the tab bar / keyboard */
   .tess-toaster {

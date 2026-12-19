@@ -2,13 +2,21 @@
 // Imperative:  const s = Tessera.sheet({ title, content, actions, onClose });  s.setContent(html); s.close();
 // Gestures: drag down to close (bottom sheet / centred card), drag right to close (side panel on wide screens).
 // Variants: side (docks right on wide screens — edit next to the page), tall (fixed ~90% height on phones), footer (sticky bottom bar).
+// Async actions (opt-in, `busy: true` on the sheet or on one action): Tessera runs onClick(sheet) and waits for it.
+//   While it runs: every action and the close control are disabled, the clicked one shows a spinner; Esc, backdrop
+//   and drag do nothing. Resolved → the sheet closes (closed resolves with the value), unless it resolved to `false`
+//   or `{ keepOpen: true }`. Rejected/thrown → the sheet stays open and shows the error's message above the content.
+//   Without `busy` the return value is ignored, as before 1.8. sheet.close() from code always works.
+//   sheet.setError(message | null) shows/clears that error line yourself (e.g. a validation message).
 // Declarative: <tess-sheet id="x" heading="Title">…<button slot="actions">Save</button></tess-sheet>
 //              <button data-tess-open="x">Open</button>   ·   document.getElementById("x").open()
 const mqSheetMobile = matchMedia("(max-width: 719.98px)");
 
 class Sheet {
-  constructor({ title = "", content = "", actions = null, footer = null, side = false, tall = false, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "" } = {}) {
+  constructor({ title = "", content = "", actions = null, footer = null, side = false, tall = false, closeLabel = t("close"), dismissible = true, onClose = null, keep = false, mount = document.body, className = "", busy = false } = {}) {
     this.keep = keep;
+    this.busyActions = busy;
+    this.busy = false;
     this.onClose = onClose;
     this.dismissible = dismissible;
     const d = document.createElement("dialog");
@@ -18,6 +26,7 @@ class Sheet {
     d.innerHTML = `<div class="tess-sheet__panel">
       <div class="tess-sheet__grab" aria-hidden="true"></div>
       <div class="tess-sheet__bar"><span class="tess-sheet__start"></span><h2 class="tess-sheet__title" id="${tid}" tabindex="-1" autofocus></h2><span class="tess-sheet__end"></span></div>
+      <div class="tess-sheet__error tess-banner tess-tone-bad" role="alert" hidden><tess-icon name="alert-circle"></tess-icon><div class="tess-banner__main"></div></div>
       <div class="tess-sheet__body"></div><div class="tess-sheet__foot" hidden></div></div>`;
     this.el = d;
     this.panel = d.querySelector(".tess-sheet__panel");
@@ -26,18 +35,20 @@ class Sheet {
     this.titleEl = d.querySelector(".tess-sheet__title");
     this.startEl = d.querySelector(".tess-sheet__start");
     this.endEl = d.querySelector(".tess-sheet__end");
+    this.errorEl = d.querySelector(".tess-sheet__error");
     if (dismissible) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tess-btn tess-btn--ghost"; b.textContent = closeLabel;
-      b.addEventListener("click", () => this.close());
+      b.addEventListener("click", () => this.#dismiss());
       this.startEl.append(b);
+      this.closeBtn = b;
     }
     this.setTitle(title);
     this.setContent(content);
     this.setActions(actions);
     this.setFooter(footer);
-    d.addEventListener("cancel", (e) => { e.preventDefault(); if (this.dismissible) this.close(); });
-    d.addEventListener("click", (e) => { if (e.target === d && this.dismissible) this.close(); });
+    d.addEventListener("cancel", (e) => { e.preventDefault(); this.#dismiss(); });
+    d.addEventListener("click", (e) => { if (e.target === d) this.#dismiss(); });
     this.#drag();
     mount.append(d);
     this.closed = new Promise((r) => { this._resolve = r; });
@@ -51,7 +62,14 @@ class Sheet {
     this.foot.hidden = footer == null || footer === false || footer === "";
     return this;
   }
-  // actions: Node | HTML string | [{ label, onClick, primary, tone }]
+  // An error line above the content (role="alert"); null/"" hides it
+  setError(message) {
+    const m = message == null || message === false ? "" : String(message);
+    this.errorEl.querySelector(".tess-banner__main").textContent = m;
+    this.errorEl.hidden = !m;
+    return this;
+  }
+  // actions: Node | HTML string | [{ label, onClick, primary, tone, busy }]
   setActions(actions) {
     this.endEl.replaceChildren();
     if (Array.isArray(actions)) {
@@ -61,12 +79,46 @@ class Sheet {
         b.className = `tess-btn tess-btn--ghost${a.tone === "danger" ? " tess-btn--danger-soft" : ""}`;
         if (a.primary !== false) b.style.fontWeight = "700";
         b.textContent = a.label;
-        b.addEventListener("click", () => a.onClick?.(this));
+        b.addEventListener("click", () => {
+          if (this.busy) return;
+          if (a.busy ?? this.busyActions) this.#run(a, b);
+          else a.onClick?.(this);
+        });
         this.endEl.append(b);
       }
     } else if (actions) this.endEl.append(toNode(actions));
     return this;
   }
+
+  // busy action: lock the sheet, wait for onClick, then close / keep open / show the error
+  async #run(a, b) {
+    this.busy = true;
+    this.setError(null);
+    const others = [...this.endEl.querySelectorAll("button"), this.closeBtn].filter((x) => x && x !== b && !x.disabled);
+    others.forEach((x) => { x.disabled = true; });
+    b.classList.add("is-busy");
+    b.setAttribute("aria-busy", "true");
+    this.el.setAttribute("aria-busy", "true");
+    let result, failed = false;
+    try { result = await a.onClick?.(this); }
+    catch (e) { failed = true; result = e; }
+    this.busy = false;
+    others.forEach((x) => { x.disabled = false; });
+    b.classList.remove("is-busy");
+    b.removeAttribute("aria-busy");
+    this.el.removeAttribute("aria-busy");
+    const open = this.el.open && !this._closing;
+    if (failed) {
+      const msg = (result && result.message) || (typeof result === "string" && result) || t("error");
+      if (open) { this.setError(msg); this.errorEl.scrollIntoView?.({ block: "nearest" }); }
+      else toast(msg, { tone: "bad" });   // closed from code meanwhile: still tell the user
+      return;
+    }
+    if (result === false || result?.keepOpen) return;
+    if (open) this.close(result);
+  }
+
+  #dismiss() { if (this.dismissible && !this.busy) this.close(); }
 
   open() {
     if (this.el.open) return this;
@@ -101,7 +153,7 @@ class Sheet {
   #drag() {
     const d = this.el, panel = this.panel;
     dragGesture(panel, (e) => {
-      if (!this.dismissible || this._closing) return null;
+      if (!this.dismissible || this._closing || this.busy) return null;
       const side = d.classList.contains("tess-sheet--side") && !mqSheetMobile.matches;
       const axis = side ? "x" : "y";
       if (!canDragFrom(e.target, panel, axis, 1)) return null;
